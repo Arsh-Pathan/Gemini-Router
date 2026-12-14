@@ -1,0 +1,19 @@
+{
+  "gemini-router-pre-invocation": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./scripts/router-hook.mjs",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./scripts/router-hook.mjs",
+        "timeout": 10
+      }
+    ]
+  }
+}

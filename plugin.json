@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "gemini-router",
+  "displayName": "Gemini Router",
+  "version": "1.0.0",
+  "description": "Dynamically analyzes prompt complexity, reasoning, coding difficulty, and context length to route tasks to optimal Gemini models with overrides, fallbacks, and an interactive Studio UI.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open Gemini Router Studio to test prompts and inspect routing telemetry",
+    "Analyze this prompt and recommend the optimal Gemini model and thinking level",
+    "Switch Gemini Router to cost-saver preset with free-tier-only routing"
+  ],
+  "author": {
+    "name": "Arsh Pathan",
+    "url": "https://github.com/Arsh-Pathan"
+  },
+  "homepage": "https://github.com/Arsh-Pathan/gemini-router",
+  "repository": "https://github.com/Arsh-Pathan/gemini-router",
+  "license": "MIT",
+  "keywords": [
+    "router",
+    "model-selection",
+    "gemini-4",
+    "flash-lite",
+    "cost-optimization",
+    "fallback",
+    "mcp-app"
+  ]
+}

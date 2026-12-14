@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Gemini Router Card</title>
+  <!-- INLINE_CSS -->
+</head>
+<body>
+  <article class="card">
+    <header class="card-top">
+      <div class="title-wrap">
+        <span id="tier-pill" class="tier-pill tier-balanced">BALANCED</span>
+        <div>
+          <h1 id="model-title">Gemini Router</h1>
+          <p id="model-sub" class="mono">Analyzing prompt...</p>
+        </div>
+      </div>
+      <div class="savings">
+        <span class="label">Est. Savings</span>
+        <strong id="savings-val" class="mono">—</strong>
+      </div>
+    </header>
+
+    <div class="meta-strip mono">
+      <span id="meta-score">Score: —</span>
+      <span id="meta-thinking">Thinking: —</span>
+      <span id="meta-subagent">Subagent: —</span>
+      <span id="meta-tokens">Context: —</span>
+    </div>
+
+    <div class="bars">
+      <div class="bar-item">
+        <span>Complexity</span>
+        <progress id="p-complexity" max="100" value="0"></progress>
+        <span id="v-complexity" class="mono">0</span>
+      </div>
+      <div class="bar-item">
+        <span>Reasoning</span>
+        <progress id="p-reasoning" max="100" value="0"></progress>
+        <span id="v-reasoning" class="mono">0</span>
+      </div>
+      <div class="bar-item">
+        <span>Coding</span>
+        <progress id="p-coding" max="100" value="0"></progress>
+        <span id="v-coding" class="mono">0</span>
+      </div>
+      <div class="bar-item">
+        <span>Context</span>
+        <progress id="p-context" max="100" value="0"></progress>
+        <span id="v-context" class="mono">0</span>
+      </div>
+    </div>
+
+    <p id="rationale-text" class="rationale"></p>
+    <div class="fallback mono" id="fallback-text"></div>
+  </article>
+  <!-- INLINE_JS -->
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+dist-tmp/
+.env
+.env.*
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

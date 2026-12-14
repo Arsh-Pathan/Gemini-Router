@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Gemini Router Studio</title>
+  <!-- INLINE_CSS -->
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <defs>
+            <linearGradient id="prismGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="50%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+          <polygon points="32,8 56,50 8,50" fill="none" stroke="url(#prismGrad)" stroke-width="4" stroke-linejoin="round" />
+          <line x1="6" y1="32" x2="25" y2="32" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <line x1="39" y1="26" x2="58" y2="18" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
+          <line x1="41" y1="32" x2="58" y2="32" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
+          <line x1="39" y1="38" x2="58" y2="46" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <div>
+          <h1>Gemini Router</h1>
+          <p class="subtitle">Dynamic Multi-Axis Model Telemetry &amp; Control</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span id="pill-mode" class="pill pill-neutral">Auto Routing</span>
+        <span id="pill-preset" class="pill pill-accent">balanced</span>
+        <span id="pill-api" class="pill pill-neutral">Offline / Dry-Run Ready</span>
+      </div>
+    </header>
+
+    <div class="tabs-bar">
+      <div class="tablist" role="tablist" aria-label="Gemini Router Sections">
+        <button type="button" role="tab" id="tab-analyzer" aria-selected="true" tabindex="0">Analyzer</button>
+        <button type="button" role="tab" id="tab-preferences" aria-selected="false" tabindex="-1">Overrides &amp; Rules</button>
+        <button type="button" role="tab" id="tab-fallback" aria-selected="false" tabindex="-1">Fallback &amp; Health</button>
+        <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">Analytics</button>
+      </div>
+    </div>
+
+    <main class="panels">
+      <!-- TAB 1: ANALYZER & PLAYGROUND -->
+      <section id="panel-analyzer" role="tabpanel" aria-labelledby="tab-analyzer" tabindex="0">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Prompt Inspector</h2>
+              <div class="sample-chips" aria-label="Sample Prompts">
+                <button type="button" class="chip-btn" data-sample="simple">Simple</button>
+                <button type="button" class="chip-btn" data-sample="coding">Coding</button>
+                <button type="button" class="chip-btn" data-sample="proof">Deep Reasoning</button>
+              </div>
+            </div>
+            <label class="field-label" for="prompt-input">Prompt or inline directive (<code>@model:carbon</code>, <code>@tier:lite</code>, <code>@route:auto</code>)</label>
+            <textarea id="prompt-input" rows="5" placeholder="Paste any prompt to inspect complexity, reasoning, coding difficulty, context pressure, selected Gemini model, and cost savings..."></textarea>
+
+            <div class="controls-row">
+              <div class="slider-wrap">
+                <label class="field-label" for="ctx-slider">
+                  Simulated Context Tokens: <strong id="ctx-value" class="mono">Auto</strong>
+                </label>
+                <input id="ctx-slider" type="range" min="0" max="600000" step="4000" value="0" />
+              </div>
+              <div class="btn-group">
+                <button type="button" id="btn-analyze" class="btn btn-primary">Classify &amp; Route</button>
+                <button type="button" id="btn-attach-ctx" class="btn btn-secondary" hidden>Attach to Prompt</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Routing Decision</h2>
+              <span id="decision-tier-badge" class="tier-badge tier-balanced">—</span>
+            </div>
+
+            <div class="decision-hero">
+              <div>
+                <div class="model-name" id="decision-model">Run an analysis to preview</div>
+                <div class="model-meta mono" id="decision-meta">Waiting for input</div>
+              </div>
+              <div class="savings-box">
+                <span class="savings-label">vs. Carbon Baseline</span>
+                <span class="savings-val mono" id="decision-savings">—</span>
+              </div>
+            </div>
+
+            <!-- Optical Prism Pipeline SVG -->
+            <div class="pipeline-viz" aria-label="Routing Pipeline">
+              <div class="pipe-node">
+                <span class="pipe-k">Tokens</span>
+                <span class="pipe-v mono" id="pipe-tokens">—</span>
+              </div>
+              <span class="pipe-arrow" aria-hidden="true">→</span>
+              <div class="pipe-node">
+                <span class="pipe-k">Score</span>
+                <span class="pipe-v mono" id="pipe-score">—</span>
+              </div>
+              <span class="pipe-arrow" aria-hidden="true">→</span>
+              <div class="pipe-node pipe-node-active">
+                <span class="pipe-k">Subagent</span>
+                <span class="pipe-v mono" id="pipe-subagent">—</span>
+              </div>
+              <span class="pipe-arrow" aria-hidden="true">→</span>
+              <div class="pipe-node">
+                <span class="pipe-k">Thinking</span>
+                <span class="pipe-v mono" id="pipe-thinking">—</span>
+              </div>
+            </div>
+
+            <div class="axes-grid">
+              <div class="axis-row">
+                <span>Complexity</span>
+                <progress id="bar-complexity" max="100" value="0"></progress>
+                <span class="mono" id="val-complexity">0</span>
+              </div>
+              <div class="axis-row">
+                <span>Reasoning</span>
+                <progress id="bar-reasoning" max="100" value="0"></progress>
+                <span class="mono" id="val-reasoning">0</span>
+              </div>
+              <div class="axis-row">
+                <span>Coding</span>
+                <progress id="bar-coding" max="100" value="0"></progress>
+                <span class="mono" id="val-coding">0</span>
+              </div>
+              <div class="axis-row">
+                <span>Context</span>
+                <progress id="bar-context" max="100" value="0"></progress>
+                <span class="mono" id="val-context">0</span>
+              </div>
+            </div>
+
+            <div id="decision-signals" class="signal-list"></div>
+            <p id="decision-rationale" class="rationale"></p>
+            <div class="fallback-line">
+              <span class="field-label">Fallback Chain:</span>
+              <span id="decision-fallback" class="mono">—</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: OVERRIDES & PREFERENCES -->
+      <section id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" hidden>
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Manual Override</h2>
+              <select id="override-scope" aria-label="Override Scope">
+                <option value="global">Global Default</option>
+                <option value="session">Active Session</option>
+              </select>
+            </div>
+            <p class="help-text">Pin a specific Gemini model or restore automatic prompt-based routing. Inline directives (<code>@model:carbon</code>) always take top precedence.</p>
+            <div class="override-grid" id="override-buttons">
+              <button type="button" class="ovr-btn" data-model="">Auto (Dynamic)</button>
+              <button type="button" class="ovr-btn" data-model="gemini-3.5-flash-lite">3.5 Flash-Lite</button>
+              <button type="button" class="ovr-btn" data-model="gemini-3.1-flash-lite">3.1 Flash-Lite</button>
+              <button type="button" class="ovr-btn" data-model="gemini-4-hydrogen">4 Hydrogen</button>
+              <button type="button" class="ovr-btn" data-model="gemini-4-argon">4 Argon</button>
+              <button type="button" class="ovr-btn" data-model="gemini-4-neon">4 Neon</button>
+              <button type="button" class="ovr-btn" data-model="gemini-4-carbon">4 Carbon</button>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Routing Preset</h3>
+            <div class="preset-grid" id="preset-buttons">
+              <button type="button" class="preset-btn" data-preset="balanced">
+                <strong>Balanced</strong>
+                <span>Optimal speed/quality split</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="speed-first">
+                <strong>Speed First</strong>
+                <span>Favors Flash-Lite &amp; Hydrogen</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="cost-saver">
+                <strong>Cost Saver</strong>
+                <span>Aggressive token savings</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="quality-first">
+                <strong>Quality First</strong>
+                <span>Elevates Neon &amp; Carbon</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Scoring Weights &amp; Guards</h2>
+              <button type="button" id="btn-save-prefs" class="btn btn-primary">Save Preferences</button>
+            </div>
+
+            <div class="sliders-stack">
+              <label class="slider-item">
+                <span>Complexity Weight <strong id="w-complexity-val" class="mono">25%</strong></span>
+                <input type="range" id="w-complexity" min="0" max="100" value="25" />
+              </label>
+              <label class="slider-item">
+                <span>Reasoning Weight <strong id="w-reasoning-val" class="mono">35%</strong></span>
+                <input type="range" id="w-reasoning" min="0" max="100" value="35" />
+              </label>
+              <label class="slider-item">
+                <span>Coding Weight <strong id="w-coding-val" class="mono">25%</strong></span>
+                <input type="range" id="w-coding" min="0" max="100" value="25" />
+              </label>
+              <label class="slider-item">
+                <span>Context Weight <strong id="w-context-val" class="mono">15%</strong></span>
+                <input type="range" id="w-context" min="0" max="100" value="15" />
+              </label>
+            </div>
+
+            <div class="thresholds-row">
+              <label>Balanced >= <input type="number" id="t-balanced" min="5" max="90" value="24" /></label>
+              <label>Frontier >= <input type="number" id="t-frontier" min="10" max="95" value="52" /></label>
+              <label>Deep >= <input type="number" id="t-deep" min="15" max="100" value="76" /></label>
+            </div>
+
+            <div class="toggles-stack">
+              <label class="check-row">
+                <input type="checkbox" id="chk-free-tier" />
+                <span><strong>Free Tier Only</strong> — constrain auto-routing to Flash-Lite &amp; 4 Hydrogen</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-hook-inject" checked />
+                <span><strong>Auto-Inject Hook Guidance</strong> — classify prompts on PreInvocation</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-badge" checked />
+                <span><strong>Show Inline Routing Badge</strong> — render routing summary in chat</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="chk-fallback-ovr" checked />
+                <span><strong>Fallback on Overrides</strong> — cascade if pinned model errors</span>
+              </label>
+            </div>
+            <p id="prefs-status" class="status-note" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: FALLBACK & HEALTH -->
+      <section id="panel-fallback" role="tabpanel" aria-labelledby="tab-fallback" hidden>
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Model Circuit Breakers</h2>
+              <button type="button" id="btn-reset-circuits" class="btn btn-secondary">Reset All</button>
+            </div>
+            <div id="circuit-list" class="circuit-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Fallback Cascade Drill</h2>
+              <span class="pill pill-neutral">Safe Dry-Run</span>
+            </div>
+            <p class="help-text">Inject a synthetic failure on the primary selected model to verify automatic retry and fallback cascade behavior without spending API tokens.</p>
+            <div class="drill-controls">
+              <button type="button" class="btn btn-secondary drill-btn" data-err="rate_limit_429">Simulate 429 Rate Limit</button>
+              <button type="button" class="btn btn-secondary drill-btn" data-err="overloaded_503">Simulate 503 Overload</button>
+              <button type="button" class="btn btn-secondary drill-btn" data-err="timeout">Simulate Timeout</button>
+              <button type="button" class="btn btn-secondary drill-btn" data-err="quota_exceeded">Simulate Quota Exceeded</button>
+            </div>
+            <div id="drill-output" class="drill-output">
+              <p class="help-text">Click any fault scenario above to inspect the live attempt trace.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ANALYTICS -->
+      <section id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Routed</span>
+            <strong class="kpi-value mono" id="kpi-total">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Avg Complexity Score</span>
+            <strong class="kpi-value mono" id="kpi-score">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Est. Cost Savings</span>
+            <strong class="kpi-value mono" id="kpi-savings">0%</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Fallback Rate</span>
+            <strong class="kpi-value mono" id="kpi-fallback">0%</strong>
+          </div>
+        </div>
+
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head">
+              <h2>Model Distribution</h2>
+              <button type="button" id="btn-refresh-analytics" class="btn btn-secondary">Refresh</button>
+            </div>
+            <div id="model-dist" class="dist-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Recent Routing Decisions</h2>
+              <button type="button" id="btn-clear-history" class="btn btn-danger">Clear</button>
+            </div>
+            <div class="table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Prompt</th>
+                    <th>Model</th>
+                    <th>Score</th>
+                    <th>Savings</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <!-- INLINE_JS -->
+</body>
+</html>

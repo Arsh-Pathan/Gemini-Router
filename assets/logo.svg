@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
+  <defs>
+    <linearGradient id="gr-prism-stroke" x1="36" y1="36" x2="220" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+    <linearGradient id="gr-prism-fill" x1="60" y1="48" x2="180" y2="208" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.12" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded backdrop badge for legibility on both light and dark UI surfaces -->
+  <rect x="26" y="26" width="204" height="204" rx="44" fill="#0F172A" stroke="url(#gr-prism-stroke)" stroke-width="6" />
+
+  <!-- Incoming prompt beam -->
+  <line x1="46" y1="128" x2="94" y2="128" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round" />
+  <circle cx="46" cy="128" r="7" fill="#38BDF8" />
+
+  <!-- Central optical prism -->
+  <polygon points="128,62 174,186 82,186" fill="url(#gr-prism-fill)" stroke="url(#gr-prism-stroke)" stroke-width="8" stroke-linejoin="round" />
+
+  <!-- Refracted tier lanes: Lite (Emerald), Balanced (Blue), Deep (Amber) -->
+  <line x1="150" y1="106" x2="206" y2="78" stroke="#10B981" stroke-width="9" stroke-linecap="round" />
+  <circle cx="208" cy="77" r="7" fill="#10B981" />
+
+  <line x1="158" y1="128" x2="208" y2="128" stroke="#60A5FA" stroke-width="9" stroke-linecap="round" />
+  <circle cx="208" cy="128" r="7" fill="#60A5FA" />
+
+  <line x1="166" y1="152" x2="206" y2="178" stroke="#F59E0B" stroke-width="9" stroke-linecap="round" />
+  <circle cx="208" cy="179" r="7" fill="#F59E0B" />
+</svg>
