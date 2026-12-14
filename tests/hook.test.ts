@@ -132,4 +132,62 @@ describe("Antigravity Lifecycle Hook (scripts/router-hook.mjs)", () => {
     expect(runHook({ hookEventName: "SessionStart" }, dataDir)).toEqual({});
     expect(runHook("{ broken json", dataDir)).toEqual({});
   });
+
+  it("keeps scripts/router-hook.mjs slim (< 200 KB without @google/genai)", () => {
+    const stat = fs.statSync(HOOK_SCRIPT);
+    expect(stat.size).toBeLessThan(200 * 1024);
+  });
+
+  it("allows repeated 'continue' prompts when initialNumSteps advances across turns", () => {
+    const dataDir = makeDataDir();
+
+    const turn1 = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-steps",
+        invocationNum: 0,
+        initialNumSteps: 1,
+        lastUserInput: "continue",
+      },
+      dataDir
+    );
+    expect(turn1.injectSteps).toBeDefined();
+
+    // Exact same initialNumSteps + prompt -> debounced
+    const sameTurnDuplicate = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-steps",
+        invocationNum: 0,
+        initialNumSteps: 1,
+        lastUserInput: "continue",
+      },
+      dataDir
+    );
+    expect(sameTurnDuplicate).toEqual({});
+
+    // Advanced initialNumSteps -> allowed again
+    const turn2 = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-steps",
+        invocationNum: 0,
+        initialNumSteps: 2,
+        lastUserInput: "continue",
+      },
+      dataDir
+    );
+    expect(turn2.injectSteps).toBeDefined();
+  });
+
+  it("fails open with {} on oversized (> 2 MB) stdin payload", () => {
+    const dataDir = makeDataDir();
+    const oversizedPayload = JSON.stringify({
+      hookEventName: "PreInvocation",
+      conversationId: "conv-big",
+      invocationNum: 0,
+      lastUserInput: "x".repeat(2 * 1024 * 1024 + 4096),
+    });
+    expect(runHook(oversizedPayload, dataDir)).toEqual({});
+  });
 });

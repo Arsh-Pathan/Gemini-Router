@@ -1,31 +1,32 @@
-import { MODEL_CATALOG } from "../catalog/models.js";
+import { z } from "zod";
+import { MODEL_CATALOG, clampThinkingLevelForModel } from "../catalog/models.js";
 import type {
   ClassificationResult,
   RouterPreferences,
   RoutingTier,
 } from "../types.js";
+import { log } from "../utils/logger.js";
 import {
   buildFallbackChain,
   computeCostEstimate,
+  isModelEligible,
   pickEligibleModelForTier,
+  selectThinkingLevel,
 } from "./engine.js";
 
-const TIER_MAP: Record<string, RoutingTier> = {
-  lite: "lite",
-  balanced: "balanced",
-  frontier: "frontier",
-  deep: "deep",
-};
-
-interface DecisionsApiResponse {
-  answers?: {
-    routing_tier?: {
-      type?: string;
-      choice?: string;
-      confidence?: number;
-    };
-  };
-}
+const DecisionsApiResponseSchema = z.object({
+  answers: z
+    .object({
+      routing_tier: z
+        .object({
+          type: z.string().optional(),
+          choice: z.enum(["lite", "balanced", "frontier", "deep"]).optional(),
+          confidence: z.number().finite().min(0).max(1).optional(),
+        })
+        .optional(),
+    })
+    .optional(),
+});
 
 /**
  * Optional hybrid classification refinement using Gemini Decisions API (gemini-decision-1, v1beta).
@@ -82,16 +83,39 @@ export async function refineWithDecisionApi(
     );
 
     if (!response.ok) {
-      return localResult;
+      const reason = `Decisions API returned HTTP ${response.status}`;
+      log("warn", "decision_api_error", { status: response.status, reason });
+      return {
+        ...localResult,
+        hybridFailureReason: reason,
+      };
     }
 
-    const data = (await response.json()) as DecisionsApiResponse;
-    const answer = data.answers?.routing_tier;
-    const chosenTier = answer?.choice ? TIER_MAP[answer.choice] : undefined;
-    const apiConfidence = typeof answer?.confidence === "number" ? answer.confidence : 0;
+    const rawJson: unknown = await response.json();
+    const parsed = DecisionsApiResponseSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      const reason = "Decisions API response failed schema validation";
+      log("warn", "decision_api_error", {
+        reason,
+        issues: parsed.error.issues.slice(0, 3),
+      });
+      return {
+        ...localResult,
+        hybridFailureReason: reason,
+      };
+    }
+
+    const answer = parsed.data.answers?.routing_tier;
+    const chosenTier: RoutingTier | undefined = answer?.choice;
+    const apiConfidence = answer?.confidence ?? 0;
 
     if (!chosenTier || apiConfidence < 0.6) {
-      return localResult;
+      return {
+        ...localResult,
+        hybridFailureReason: !chosenTier
+          ? "Decisions API omitted routing_tier choice"
+          : `Decisions API confidence too low (${apiConfidence.toFixed(2)} < 0.60)`,
+      };
     }
 
     const refinedModel = pickEligibleModelForTier(
@@ -100,7 +124,26 @@ export async function refineWithDecisionApi(
       localResult.totalContextTokens,
       localResult.dimensions
     );
+
+    if (!isModelEligible(refinedModel, prefs, localResult.totalContextTokens)) {
+      const reason = `Refined model "${refinedModel}" is not eligible under current policy`;
+      log("warn", "decision_api_error", { reason, refinedModel });
+      return {
+        ...localResult,
+        hybridFailureReason: reason,
+      };
+    }
+
     const spec = MODEL_CATALOG[refinedModel];
+    const thinkingLevel = clampThinkingLevelForModel(
+      refinedModel,
+      selectThinkingLevel(
+        refinedModel,
+        spec.tier,
+        localResult.dimensions,
+        localResult.weightedScore
+      )
+    );
     const fallbackChain = buildFallbackChain(
       refinedModel,
       prefs,
@@ -120,14 +163,26 @@ export async function refineWithDecisionApi(
       selectedModelDisplay: spec.displayName,
       antigravityTier: spec.antigravityTier,
       subagentTarget: spec.subagentName,
-      confidence: Math.round(Math.max(localResult.confidence, apiConfidence) * 100) / 100,
+      thinkingLevel,
+      confidence:
+        Math.round(Math.max(localResult.confidence, apiConfidence) * 100) / 100,
       classifierUsed: "hybrid-decision-1",
       fallbackChain,
       costEstimate,
       rationale: `${localResult.rationale}; refined via gemini-decision-1 (${chosenTier}, conf=${apiConfidence.toFixed(2)})`,
     };
-  } catch {
-    return localResult;
+  } catch (err) {
+    const reason =
+      err instanceof Error
+        ? err.name === "AbortError"
+          ? "Decisions API request timed out"
+          : err.message
+        : String(err);
+    log("warn", "decision_api_error", { error: err });
+    return {
+      ...localResult,
+      hybridFailureReason: reason,
+    };
   } finally {
     clearTimeout(timer);
   }

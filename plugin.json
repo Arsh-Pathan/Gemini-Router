@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "gemini-router",
   "displayName": "Gemini Router",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Dynamically analyzes prompt complexity, reasoning, coding difficulty, and context length to route tasks to optimal Gemini models with overrides, fallbacks, and an interactive Studio UI.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

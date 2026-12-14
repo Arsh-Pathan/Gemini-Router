@@ -1,15 +1,12 @@
 import crypto from "node:crypto";
-import {
-  resolveModelIdentifier,
-  resolveTierIdentifier,
-} from "../catalog/models.js";
 import { refineWithDecisionApi } from "../classifier/decision-api.js";
-import { classifyPromptCore } from "../classifier/engine.js";
-import { RouterStore } from "../storage/store.js";
+import { computeModelCost } from "../classifier/engine.js";
 import type {
+  BudgetConfig,
+  BudgetLedger,
   CircuitStoreData,
   ClassificationResult,
-  OverrideRule,
+  DeclarativeRule,
   OverrideStoreData,
   PromptAnalysisInput,
   RouteExecutionResult,
@@ -17,118 +14,110 @@ import type {
   RoutingAnalyticsSummary,
   SimulatedErrorType,
   TelemetryEntry,
-  ThinkingLevel,
 } from "../types.js";
-import { createInitialCircuitStore } from "./circuit-breaker.js";
+import { sanitizeSessionId } from "../utils/security.js";
+import { evaluateBudget, DEFAULT_BUDGET_CONFIG } from "./budget.js";
+import {
+  createInitialCircuitStore,
+  projectEffectiveCircuitStore,
+  releaseHalfOpenLease,
+  tryAcquireHalfOpenLease,
+} from "./circuit-breaker.js";
 import {
   createInteractionsExecutor,
   type ModelExecutorFn,
 } from "./executor.js";
-import { executeWithFallback } from "./fallback.js";
-import {
-  parseInlineDirectives,
-  resolveEffectiveOverride,
-} from "./overrides.js";
-import {
-  createDefaultPreferences,
-  validateAndMergePreferences,
-} from "./preferences.js";
+import { executeWithFallback, FallbackExhaustedError } from "./fallback.js";
+import { LightweightGeminiRouter } from "./lightweight.js";
+import { validateAndMergePreferences } from "./preferences.js";
 
-export class GeminiRouter {
-  readonly store: RouterStore;
+export class GeminiRouter extends LightweightGeminiRouter {
   private readonly executor: ModelExecutorFn;
 
   constructor(options?: { dataDir?: string; executor?: ModelExecutorFn }) {
-    this.store = new RouterStore(options?.dataDir);
+    super(options);
     this.executor = options?.executor ?? createInteractionsExecutor();
   }
 
-  getPreferences(): RouterPreferences {
-    return this.store.getPreferences();
-  }
-
-  updatePreferences(
+  override updatePreferences(
     patch: Parameters<typeof validateAndMergePreferences>[1]
   ): RouterPreferences {
-    const current = this.store.getPreferences();
-    const merged = validateAndMergePreferences(current, patch);
-    return this.store.savePreferences(merged);
+    return this.store.updatePreferencesAtomic((current) => {
+      // If blockedModels is updated explicitly (e.g. from Studio toggle) without allowedModels,
+      // keep allowedModels free of newly enabled models / prune blocked models cleanly when needed.
+      const nextPatch = { ...patch };
+      if (
+        patch.blockedModels &&
+        patch.allowedModels === undefined &&
+        current.allowedModels.length > 0
+      ) {
+        const nextBlockedSet = new Set(patch.blockedModels);
+        const previouslyBlocked = new Set(current.blockedModels);
+        const reEnabled = [...previouslyBlocked].filter(
+          (m) => !nextBlockedSet.has(m)
+        );
+        if (reEnabled.length > 0) {
+          nextPatch.allowedModels = Array.from(
+            new Set([...current.allowedModels, ...reEnabled])
+          );
+        }
+      }
+      return validateAndMergePreferences(current, nextPatch);
+    });
   }
 
-  resetPreferences(preset: RouterPreferences["preset"] = "balanced"): RouterPreferences {
-    return this.store.savePreferences(createDefaultPreferences(preset));
-  }
-
-  getOverrides(): OverrideStoreData {
+  override getOverrides(): OverrideStoreData {
     return this.store.getOverrides();
-  }
-
-  setOverride(options: {
-    scope: "global" | "session";
-    sessionId?: string;
-    model?: string | null;
-    tier?: string | null;
-    thinkingLevel?: ThinkingLevel | null;
-    reason?: string;
-    clear?: boolean;
-  }): { overrides: OverrideStoreData; substitutionNotice?: string } {
-    const data = this.store.getOverrides();
-    const sid = options.sessionId || "default";
-
-    if (options.clear || (options.model === null && options.tier === null)) {
-      if (options.scope === "global") {
-        data.global = null;
-      } else {
-        delete data.sessions[sid];
-      }
-      return { overrides: this.store.saveOverrides(data) };
-    }
-
-    let substitutionNotice: string | undefined;
-    const rule: OverrideRule = {
-      updatedAt: new Date().toISOString(),
-      reason: options.reason,
-    };
-
-    if (options.model) {
-      const res = resolveModelIdentifier(options.model);
-      if (!res.modelId) {
-        throw new Error(`Unknown Gemini model identifier: "${options.model}"`);
-      }
-      rule.model = res.modelId;
-      substitutionNotice = res.substitutionNotice;
-    }
-
-    if (options.tier) {
-      const tier = resolveTierIdentifier(options.tier);
-      if (!tier) {
-        throw new Error(`Unknown routing tier: "${options.tier}"`);
-      }
-      rule.tier = tier;
-    }
-
-    if (options.thinkingLevel) {
-      rule.thinkingLevel = options.thinkingLevel;
-    }
-
-    if (options.scope === "global") {
-      data.global = rule;
-    } else {
-      data.sessions[sid] = rule;
-    }
-
-    return {
-      overrides: this.store.saveOverrides(data),
-      substitutionNotice,
-    };
   }
 
   getCircuitStore(): CircuitStoreData {
     return this.store.getCircuitStore();
   }
 
+  getEffectiveCircuitStore(now: Date = new Date()): CircuitStoreData {
+    return projectEffectiveCircuitStore(this.store.getCircuitStore(), now);
+  }
+
   resetCircuits(): CircuitStoreData {
     return this.store.saveCircuitStore(createInitialCircuitStore());
+  }
+
+  updateBudget(patch: Partial<BudgetConfig>): BudgetConfig {
+    const current = this.store.getPreferences();
+    const mergedBudget: BudgetConfig = {
+      ...(current.budget ?? DEFAULT_BUDGET_CONFIG),
+      ...patch,
+    };
+    const updated = this.updatePreferences({ budget: mergedBudget });
+    return updated.budget ?? mergedBudget;
+  }
+
+  override getBudgetStatus(now: Date = new Date()): {
+    config: BudgetConfig | undefined;
+    ledger: BudgetLedger;
+    evaluation: ReturnType<typeof evaluateBudget>;
+  } {
+    return super.getBudgetStatus(now);
+  }
+
+  upsertRule(rule: DeclarativeRule): DeclarativeRule[] {
+    const current = this.store.getPreferences();
+    const existing = [...(current.rules ?? [])];
+    const idx = existing.findIndex((r) => r.id === rule.id);
+    if (idx >= 0) {
+      existing[idx] = rule;
+    } else {
+      existing.push(rule);
+    }
+    const updated = this.updatePreferences({ rules: existing });
+    return updated.rules ?? [];
+  }
+
+  deleteRule(ruleId: string): DeclarativeRule[] {
+    const current = this.store.getPreferences();
+    const next = (current.rules ?? []).filter((r) => r.id !== ruleId);
+    const updated = this.updatePreferences({ rules: next });
+    return updated.rules ?? [];
   }
 
   async classify(
@@ -140,20 +129,8 @@ export class GeminiRouter {
     }
   ): Promise<ClassificationResult> {
     const prefs = this.store.getPreferences();
-    const overrideData = this.store.getOverrides();
-    const inline = parseInlineDirectives(input.prompt);
-    const resolvedOverride = resolveEffectiveOverride({
-      inline,
-      explicitOverride: input.explicitOverride,
-      storeData: overrideData,
-      sessionId: input.sessionId,
-    });
-
-    const localResult = classifyPromptCore({
-      input,
-      cleanedPrompt: inline.cleanedPrompt || input.prompt,
-      prefs,
-      resolvedOverride,
+    const localResult = await this.classifyLocal(input, {
+      recordTelemetry: false,
     });
 
     const finalResult = options?.skipHybridApi
@@ -161,10 +138,11 @@ export class GeminiRouter {
       : await refineWithDecisionApi(localResult, prefs);
 
     if (options?.recordTelemetry) {
+      const sanitizedSid = sanitizeSessionId(input.sessionId);
       this.store.appendTelemetry({
         id: crypto.randomUUID(),
         timestamp: finalResult.timestamp,
-        sessionId: input.sessionId,
+        sessionId: sanitizedSid,
         promptPreview: finalResult.promptPreview,
         selectedModel: finalResult.selectedModel,
         executedModel: finalResult.selectedModel,
@@ -179,6 +157,9 @@ export class GeminiRouter {
         savingsUsd: finalResult.costEstimate.savingsUsd,
         totalContextTokens: finalResult.totalContextTokens,
         source: options.source ?? "mcp_classify",
+        status: "success",
+        routeCategory: finalResult.routeCategory,
+        budgetAction: finalResult.budgetAction,
       });
     }
 
@@ -199,48 +180,157 @@ export class GeminiRouter {
     const prefs = this.store.getPreferences();
     const classification = await this.classify(input, { recordTelemetry: false });
     const circuitStore = this.store.getCircuitStore();
+    const sanitizedSid = sanitizeSessionId(input.sessionId);
 
-    const { result, updatedCircuitStore } = await executeWithFallback({
-      classification,
-      prefs,
-      circuitStore,
-      executor: this.executor,
-      systemInstruction: options?.systemInstruction,
-      dryRun: options?.dryRun,
-      simulateError: options?.simulateError,
-      simulateFailModels: options?.simulateFailModels,
-    });
+    const shouldPersistCircuits =
+      options?.persistCircuitState === true ||
+      (options?.persistCircuitState !== false && !options?.simulateError);
 
-    if (options?.persistCircuitState !== false && !options?.simulateError) {
-      this.store.saveCircuitStore(updatedCircuitStore);
-    } else if (options?.persistCircuitState === true) {
-      this.store.saveCircuitStore(updatedCircuitStore);
+    try {
+      const { result, updatedCircuitStore } = await executeWithFallback({
+        classification,
+        prefs,
+        circuitStore,
+        executor: this.executor,
+        systemInstruction: options?.systemInstruction,
+        dryRun: options?.dryRun,
+        simulateError: options?.simulateError,
+        simulateFailModels: options?.simulateFailModels,
+        acquireHalfOpenLease: shouldPersistCircuits
+          ? (model) => {
+              let acquired = false;
+              this.store.updateCircuitStoreAtomic((latest) => {
+                const res = tryAcquireHalfOpenLease(latest, model, 30_000);
+                acquired = res.acquired;
+                return res.store;
+              });
+              return acquired;
+            }
+          : undefined,
+        releaseHalfOpenLease: shouldPersistCircuits
+          ? (model) => {
+              this.store.updateCircuitStoreAtomic((latest) =>
+                releaseHalfOpenLease(latest, model)
+              );
+            }
+          : undefined,
+      });
+
+      if (shouldPersistCircuits) {
+        const touched = new Set<ClassificationResult["selectedModel"]>([
+          classification.selectedModel,
+          result.executedModel,
+          ...result.attempts.map((a) => a.model),
+        ]);
+        this.store.updateCircuitStoreAtomic((latest) => {
+          const merged = { ...latest };
+          for (const m of touched) {
+            merged[m] = updatedCircuitStore[m];
+          }
+          return merged;
+        });
+      }
+
+      const inputTok =
+        result.usage?.inputTokens ??
+        classification.costEstimate.estimatedInputTokens;
+      const outputTok =
+        result.usage?.outputTokens ??
+        classification.costEstimate.estimatedOutputTokens;
+      const actualCostUsd = computeModelCost(
+        result.executedModel,
+        inputTok,
+        outputTok
+      );
+      const baselineCostUsd = computeModelCost(
+        "gemini-4-carbon",
+        inputTok,
+        outputTok
+      );
+      const savingsUsd = Number(
+        Math.max(0, baselineCostUsd - actualCostUsd).toFixed(6)
+      );
+      const savingsPercent =
+        baselineCostUsd > 0
+          ? Math.round((savingsUsd / baselineCostUsd) * 1000) / 10
+          : 0;
+
+      result.actualCostUsd = actualCostUsd;
+
+      if (!options?.dryRun && !options?.simulateError) {
+        this.store.recordBudgetSpend(actualCostUsd, inputTok + outputTok);
+      }
+
+      this.store.appendTelemetry({
+        id: crypto.randomUUID(),
+        timestamp: classification.timestamp,
+        sessionId: sanitizedSid,
+        promptPreview: classification.promptPreview,
+        selectedModel: classification.selectedModel,
+        executedModel: result.executedModel,
+        tier: classification.tier,
+        thinkingLevel:
+          result.executedThinkingLevel ?? classification.thinkingLevel,
+        weightedScore: classification.weightedScore,
+        dimensions: classification.dimensions,
+        overrideApplied: classification.overrideApplied,
+        overrideSource: classification.overrideSource,
+        fallbackTriggered: result.fallbackTriggered,
+        savingsPercent,
+        savingsUsd,
+        totalContextTokens: classification.totalContextTokens,
+        source: options?.source ?? "mcp_execute",
+        status: "success",
+        actualCostUsd,
+        routeCategory: classification.routeCategory,
+        budgetAction: classification.budgetAction,
+      });
+
+      return result;
+    } catch (err) {
+      if (err instanceof FallbackExhaustedError) {
+        if (shouldPersistCircuits) {
+          const touched = new Set(err.attempts.map((a) => a.model));
+          this.store.updateCircuitStoreAtomic((latest) => {
+            const merged = { ...latest };
+            for (const m of touched) {
+              merged[m] = err.updatedCircuitStore[m];
+            }
+            return merged;
+          });
+        }
+
+        this.store.appendTelemetry({
+          id: crypto.randomUUID(),
+          timestamp: classification.timestamp,
+          sessionId: sanitizedSid,
+          promptPreview: classification.promptPreview,
+          selectedModel: classification.selectedModel,
+          executedModel: classification.selectedModel,
+          tier: classification.tier,
+          thinkingLevel: classification.thinkingLevel,
+          weightedScore: classification.weightedScore,
+          dimensions: classification.dimensions,
+          overrideApplied: classification.overrideApplied,
+          overrideSource: classification.overrideSource,
+          fallbackTriggered: err.attempts.some(
+            (a) => a.model !== classification.selectedModel
+          ),
+          savingsPercent: 0,
+          savingsUsd: 0,
+          totalContextTokens: classification.totalContextTokens,
+          source: options?.source ?? "mcp_execute",
+          status: "failed",
+          actualCostUsd: 0,
+          routeCategory: classification.routeCategory,
+          budgetAction: classification.budgetAction,
+        });
+      }
+      throw err;
     }
-
-    this.store.appendTelemetry({
-      id: crypto.randomUUID(),
-      timestamp: classification.timestamp,
-      sessionId: input.sessionId,
-      promptPreview: classification.promptPreview,
-      selectedModel: classification.selectedModel,
-      executedModel: result.executedModel,
-      tier: classification.tier,
-      thinkingLevel: classification.thinkingLevel,
-      weightedScore: classification.weightedScore,
-      dimensions: classification.dimensions,
-      overrideApplied: classification.overrideApplied,
-      overrideSource: classification.overrideSource,
-      fallbackTriggered: result.fallbackTriggered,
-      savingsPercent: classification.costEstimate.savingsPercent,
-      savingsUsd: classification.costEstimate.savingsUsd,
-      totalContextTokens: classification.totalContextTokens,
-      source: options?.source ?? "mcp_execute",
-    });
-
-    return result;
   }
 
-  getAnalytics(recentLimit = 25): RoutingAnalyticsSummary {
+  override getAnalytics(recentLimit = 25): RoutingAnalyticsSummary {
     return this.store.getAnalytics(recentLimit);
   }
 

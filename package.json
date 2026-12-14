@@ -1,6 +1,6 @@
 {
   "name": "gemini-router",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Intelligent Google Antigravity plugin for dynamic prompt classification, Gemini model routing, overrides, fallback cascades, and interactive MCP App telemetry.",
   "type": "module",
   "main": "scripts/mcp-server.mjs",
@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval": "node eval/benchmark.mjs",
+    "proxy": "node scripts/router-proxy.mjs",
     "validate": "agy plugin validate ."
   },
   "keywords": [

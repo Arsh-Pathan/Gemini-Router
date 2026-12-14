@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const SERVER_SCRIPT = path.resolve(process.cwd(), "scripts/mcp-server.mjs");
 const tempDirs: string[] = [];
 
-async function connectClient() {
+async function connectClient(extraEnv?: Record<string, string>) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "gemini-router-mcp-"));
   tempDirs.push(dataDir);
 
@@ -20,12 +20,18 @@ async function connectClient() {
       ...process.env,
       PLUGIN_ROOT: process.cwd(),
       PLUGIN_DATA: dataDir,
+      ...extraEnv,
     },
   });
 
   const client = new Client({ name: "vitest-mcp-client", version: "1.0.0" });
   await client.connect(transport);
   return { client, transport, dataDir };
+}
+
+function getFirstTextContent(res: unknown): string {
+  const arr = (res as { content?: Array<{ type: string; text?: string }> })?.content;
+  return arr?.[0]?.text ?? "";
 }
 
 afterEach(() => {
@@ -232,6 +238,184 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         (appSim.structuredContent as { execution: { fallbackTriggered: boolean } })
           .execution.fallbackTriggered
       ).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("supports manage_routing_rules and configure_budget end-to-end", async () => {
+    const { client, dataDir } = await connectClient();
+    try {
+      const listEmpty = await client.callTool({
+        name: "manage_routing_rules",
+        arguments: { action: "list" },
+      });
+      expect(listEmpty.isError).not.toBe(true);
+      expect(
+        (listEmpty.structuredContent as { rules: unknown[] }).rules
+      ).toEqual([]);
+
+      const upsertRes = await client.callTool({
+        name: "manage_routing_rules",
+        arguments: {
+          action: "upsert",
+          rule: {
+            id: "billing-rule",
+            name: "Billing escalations",
+            enabled: true,
+            priority: 100,
+            match: { pattern: "\\bbilling\\b" },
+            action: { model: "gemini-4-argon", thinkingLevel: "high" },
+            reason: "Escalate billing logic",
+          },
+        },
+      });
+      expect(upsertRes.isError).not.toBe(true);
+      expect(
+        (upsertRes.structuredContent as { rules: Array<{ id: string }> }).rules
+      ).toHaveLength(1);
+
+      const matchedCls = await client.callTool({
+        name: "classify_prompt",
+        arguments: { prompt: "Check billing state", recordTelemetry: false },
+      });
+      expect(matchedCls.isError).not.toBe(true);
+      expect(
+        (
+          matchedCls.structuredContent as {
+            selectedModel: string;
+            matchedRuleId: string;
+          }
+        ).selectedModel
+      ).toBe("gemini-4-argon");
+      expect(
+        (matchedCls.structuredContent as { matchedRuleId: string }).matchedRuleId
+      ).toBe("billing-rule");
+
+      const catRes = await client.callTool({
+        name: "manage_routing_rules",
+        arguments: {
+          action: "set_category_routes",
+          categoryRoutes: { background: "3.1-flash-lite" },
+        },
+      });
+      expect(catRes.isError).not.toBe(true);
+      expect(
+        (
+          catRes.structuredContent as {
+            categoryRoutes: Record<string, string>;
+          }
+        ).categoryRoutes.background
+      ).toBe("gemini-3.1-flash-lite");
+
+      const delRes = await client.callTool({
+        name: "manage_routing_rules",
+        arguments: { action: "delete", ruleId: "billing-rule" },
+      });
+      expect(delRes.isError).not.toBe(true);
+      expect(
+        (delRes.structuredContent as { rules: unknown[] }).rules
+      ).toHaveLength(0);
+
+      // Seed today's budget ledger to verify configure_budget + hardAction=block
+      const now = new Date();
+      fs.writeFileSync(
+        path.join(dataDir, "budget.json"),
+        JSON.stringify({
+          schemaVersion: 1,
+          dailyDate: now.toISOString().slice(0, 10),
+          dailySpendUsd: 2.0,
+          dailyTokens: 10000,
+          monthlyKey: now.toISOString().slice(0, 7),
+          monthlySpendUsd: 2.0,
+          monthlyTokens: 10000,
+          updatedAt: now.toISOString(),
+        }),
+        "utf8"
+      );
+
+      const budgetRes = await client.callTool({
+        name: "configure_budget",
+        arguments: {
+          enabled: true,
+          dailyLimitUsd: 1.0,
+          monthlyLimitUsd: 10.0,
+          softLimitRatio: 0.8,
+          hardAction: "block",
+        },
+      });
+      expect(budgetRes.isError).not.toBe(true);
+      expect(
+        (
+          budgetRes.structuredContent as {
+            evaluation: { action: string };
+          }
+        ).evaluation.action
+      ).toBe("blocked");
+
+      const blockedCls = await client.callTool({
+        name: "classify_prompt",
+        arguments: { prompt: "Hello" },
+      });
+      expect(blockedCls.isError).toBe(true);
+      expect(getFirstTextContent(blockedCls)).toContain("[BUDGET_EXCEEDED]");
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("returns structured isError: true for invalid sessionId or unknown model", async () => {
+    const { client } = await connectClient();
+    try {
+      const badSession = await client.callTool({
+        name: "set_routing_override",
+        arguments: {
+          scope: "session",
+          sessionId: "__proto__",
+          model: "argon",
+        },
+      });
+      expect(badSession.isError).toBe(true);
+      expect(getFirstTextContent(badSession)).toContain("[INVALID_SESSION_ID]");
+
+      const badModel = await client.callTool({
+        name: "set_routing_override",
+        arguments: {
+          scope: "global",
+          model: "nonexistent-model-xyz",
+        },
+      });
+      expect(badModel.isError).toBe(true);
+      expect(getFirstTextContent(badModel)).toContain(
+        "Unknown Gemini model identifier"
+      );
+
+      const badPrefModel = await client.callTool({
+        name: "configure_preferences",
+        arguments: {
+          blockedModels: ["not-a-real-model"],
+        },
+      });
+      expect(badPrefModel.isError).toBe(true);
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("rejects path traversal in GEMINI_ROUTER_STUDIO_HTML outside assets/", async () => {
+    const traversalTarget = path.resolve(process.cwd(), "package.json");
+    const { client } = await connectClient({
+      GEMINI_ROUTER_STUDIO_HTML: traversalTarget,
+    });
+    try {
+      const studioHtml = await client.readResource({
+        uri: "ui://gemini-router/studio.html",
+      });
+      const first = studioHtml.contents[0];
+      expect(first).toBeDefined();
+      const text = first && "text" in first ? first.text : "";
+      expect(text).toContain("<title>Gemini Router Settings</title>");
+      expect(text).not.toContain('"name": "gemini-router"');
     } finally {
       await client.close();
     }

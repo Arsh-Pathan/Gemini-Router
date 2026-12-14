@@ -16,6 +16,13 @@ export type RoutingPreset =
   | "speed-first"
   | "custom";
 export type ClassifierMode = "local" | "hybrid";
+export type RouteCategory =
+  | "default"
+  | "background"
+  | "think"
+  | "longContext"
+  | "webSearch"
+  | "code";
 export type OverrideSource =
   | "inline"
   | "request"
@@ -71,7 +78,64 @@ export interface FallbackPolicy {
   chains: Record<GeminiModelId, GeminiModelId[]>;
 }
 
+export interface DeclarativeRule {
+  id: string;
+  name: string;
+  enabled: boolean;
+  priority: number;
+  match: {
+    pattern?: string;
+    category?: RouteCategory;
+    minContextTokens?: number;
+    maxContextTokens?: number;
+    minWords?: number;
+    maxWords?: number;
+  };
+  action: {
+    model?: GeminiModelId;
+    tier?: RoutingTier;
+    thinkingLevel?: ThinkingLevel;
+  };
+  reason?: string;
+}
+
+export interface BudgetConfig {
+  enabled: boolean;
+  dailyLimitUsd: number;
+  monthlyLimitUsd: number;
+  softLimitRatio: number;
+  hardAction: "downgrade" | "block";
+}
+
+export interface BudgetLedger {
+  schemaVersion: number;
+  dailyDate: string;
+  dailySpendUsd: number;
+  dailyTokens: number;
+  monthlyKey: string;
+  monthlySpendUsd: number;
+  monthlyTokens: number;
+  updatedAt: string;
+}
+
+export interface HysteresisConfig {
+  enabled: boolean;
+  scoreMargin: number;
+  stickyTurns: number;
+  shortFollowUpMaxWords: number;
+  sessionTtlMs: number;
+}
+
+export interface SessionMomentumEntry {
+  lastTier: RoutingTier;
+  lastModel: GeminiModelId;
+  lastScore: number;
+  stickyRemaining: number;
+  updatedAt: string;
+}
+
 export interface RouterPreferences {
+  schemaVersion?: number;
   preset: RoutingPreset;
   weights: DimensionWeights;
   thresholds: TierThresholds;
@@ -83,6 +147,13 @@ export interface RouterPreferences {
   showRoutingBadge: boolean;
   classifierMode: ClassifierMode;
   fallback: FallbackPolicy;
+  hysteresis?: HysteresisConfig;
+  rules?: DeclarativeRule[];
+  categoryRoutes?: Partial<Record<RouteCategory, GeminiModelId>>;
+  longContextThreshold?: number;
+  customRouterPath?: string;
+  budget?: BudgetConfig;
+  redactPromptPreviews?: boolean;
 }
 
 export interface OverrideRule {
@@ -90,10 +161,12 @@ export interface OverrideRule {
   tier?: RoutingTier;
   thinkingLevel?: ThinkingLevel;
   updatedAt: string;
+  expiresAt?: string;
   reason?: string;
 }
 
 export interface OverrideStoreData {
+  schemaVersion?: number;
   global?: OverrideRule | null;
   sessions: Record<string, OverrideRule>;
 }
@@ -141,6 +214,8 @@ export interface CostEstimate {
   baselineCarbonCostUsd: number;
   savingsUsd: number;
   savingsPercent: number;
+  implicitCacheEligible?: boolean;
+  estimatedCachedCostUsd?: number;
 }
 
 export interface ClassificationResult {
@@ -167,6 +242,12 @@ export interface ClassificationResult {
   rationale: string;
   costEstimate: CostEstimate;
   timestamp: string;
+  matchedRuleId?: string;
+  routeCategory?: RouteCategory;
+  hysteresisApplied?: boolean;
+  budgetAction?: "none" | "soft_downgrade" | "hard_downgrade" | "blocked";
+  warnings?: string[];
+  hybridFailureReason?: string;
 }
 
 export type CircuitState = "closed" | "open" | "half-open";
@@ -178,6 +259,7 @@ export interface ModelCircuitRecord {
   lastError?: string;
   openedAt?: string;
   cooldownUntil?: string;
+  halfOpenProbeUntil?: string;
   totalSuccesses: number;
   totalFailures: number;
 }
@@ -197,6 +279,7 @@ export interface ExecutionAttempt {
 export interface RouteExecutionResult {
   classification: ClassificationResult;
   executedModel: GeminiModelId;
+  executedThinkingLevel?: ThinkingLevel;
   fallbackTriggered: boolean;
   dryRun: boolean;
   attempts: ExecutionAttempt[];
@@ -207,6 +290,7 @@ export interface RouteExecutionResult {
     outputTokens?: number;
     totalTokens?: number;
   };
+  actualCostUsd?: number;
   totalDurationMs: number;
 }
 
@@ -227,7 +311,11 @@ export interface TelemetryEntry {
   savingsPercent: number;
   savingsUsd: number;
   totalContextTokens: number;
-  source: "hook" | "mcp_classify" | "mcp_execute" | "ui";
+  source: "hook" | "mcp_classify" | "mcp_execute" | "ui" | "proxy";
+  status?: "success" | "failed";
+  actualCostUsd?: number;
+  routeCategory?: RouteCategory;
+  budgetAction?: string;
 }
 
 export interface RoutingAnalyticsSummary {

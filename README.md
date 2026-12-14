@@ -24,14 +24,14 @@ Gemini Router analyzes every incoming prompt across four weighted dimensions —
 
 ## Features
 
-- **Dynamic 4-Axis Prompt Classifier**: Evaluates structural signals, domain patterns, code blocks, stack traces, and token/transcript context pressure in `< 5ms` locally, with optional hybrid calibration via the Gemini Decisions API (`gemini-decision-1`, `v1beta`).
-- **Peak-Escalation Guard**: Prevents short-but-hard prompts (e.g., lock-free proofs, race-condition diagnosis, threat models) from being under-routed due to low token count.
-- **Official Antigravity Lifecycle Hook (`PreInvocation`)**: Automatically classifies prompts at turn start (`invocationNum === 0`, SHA-256 debounced), injects concise routing + subagent guidance, and renders an optional inline routing badge.
-- **Manual Overrides & Inline Directives**: Override any single prompt with `@model:carbon`, `@tier:lite`, `@thinking:xhigh`, or `@route:auto`, or pin persistent global/session overrides.
-- **Customizable Preferences & Presets**: Choose `balanced`, `speed-first`, `cost-saver`, `quality-first`, or `custom` dimension weights, tier thresholds, `freeTierOnly` constraints, and model allow/block lists.
-- **Resilient Fallback Cascades & Circuit Breakers**: Exponential backoff retries on transient `429` / `503` / timeout errors, immediate cascade on non-retryable quota/tier errors, per-model circuit breakers with cooldown recovery, and built-in `dryRun` fault drills.
-- **Primary Session Agent & Tiered Subagents**: Includes `gemini-router` (`mainAgent: true` for `/agents` and `agy --agent gemini-router`) plus tiered execution subagents `router-fast` (`flash_lite`), `router-balanced` (`flash`), and `router-reasoning` (`pro`).
-- **Interactive Settings & Tuning Control Center**: Self-contained HTML/CSS/JS views (`ui://gemini-router/studio.html` and `ui://gemini-router/card.html`) for Antigravity's side panel (`aux_pane`), full-page sidebar (`global`), and inline chat cards, built with `@modelcontextprotocol/ext-apps` and Modern Web Guidance theming/accessibility patterns.
+- **Dynamic 4-Axis Prompt Classifier (95.83% Benchmark Accuracy)**: Evaluates structural complexity, reasoning depth, coding difficulty, and context pressure (`p50 = 0.298ms`, `0%` severe `deep -> lite` under-routing) with negation/quoted-text immunity, CJK/multi-language support, and byte-exact whitespace preservation.
+- **Session Hysteresis & Momentum**: Retains tier continuity across short multi-turn follow-ups (e.g., `"Now fix line 42"`) and dead-zone boundary bands while breaking cleanly on explicit trivial requests or overrides.
+- **Declarative Rules & Budget Governance**: Priority-ordered regex/context rules, CCR-style category routes (`default`, `background`, `think`, `longContext`, `webSearch`, `code`), optional sandboxed custom JS router hook, and daily/monthly USD spend caps (`soft_downgrade` & `hard_downgrade`/`block`).
+- **Loopback Gemini HTTP Proxy (`scripts/router-proxy.mjs`)**: Drop-in `GOOGLE_GEMINI_BASE_URL` gateway on `127.0.0.1:8787` supporting `:generateContent`, SSE `:streamGenerateContent`, `/v1beta/interactions`, `/healthz`, and Prometheus `/metrics`.
+- **Peak-Escalation Guard & Preset Calibration**: Prevents short-but-hard prompts from under-routing while respecting `balanced`, `cost-saver`, `speed-first`, and `quality-first` preferences.
+- **Slim Antigravity Lifecycle Hook (`PreInvocation`, 128 KB)**: Automatically classifies prompts on turn start (`invocationNum === 0`, step-aware debounce), prunes expired state on `SessionStart`, and injects concise routing + subagent guidance.
+- **Resilient Fallback Cascades & Single-Flight Circuit Breakers**: Hardened `@google/genai` executor (`maxRetries: 0`, `AbortController` timeouts, `interaction.status` verification), atomic half-open probe leases across processes, full-jitter backoff, advisory file locks, and corrupt-config quarantine recovery.
+- **Interactive Settings & Tuning Control Center**: Self-contained HTML/CSS/JS views (`ui://gemini-router/studio.html` and `ui://gemini-router/card.html`) for Antigravity's side panel (`aux_pane`), full-page sidebar (`global`), and inline chat cards.
 
 ---
 
@@ -81,7 +81,7 @@ agy plugin list
 
 ### Option 2: Install from a local clone
 
-The repository commits pre-built standalone runtime bundles (`scripts/mcp-server.mjs`, `scripts/router-hook.mjs`, `assets/router-app.html`, `assets/router-card.html`), so no `npm install` is required for end-user installation:
+The repository commits pre-built standalone runtime bundles (`scripts/mcp-server.mjs`, `scripts/router-hook.mjs`, `scripts/router-proxy.mjs`, `assets/router-app.html`, `assets/router-card.html`), so no `npm install` is required for end-user installation:
 
 ```bash
 git clone https://github.com/Arsh-Pathan/gemini-router.git
@@ -130,24 +130,44 @@ Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the
 | :--- | :--- |
 | `open_router_studio` | Launches the interactive Studio MCP App (`aux_pane` & `global`). Accepts `{}` or `{ initialPrompt, tab }`. |
 | `classify_prompt` | Analyzes prompt across all 4 axes and renders an inline routing card (`ui://gemini-router/card.html`). |
-| `route_and_execute` | Routes and executes a prompt via `@google/genai` Interactions API with retries, circuit breakers, and fallbacks (`dryRun` & `simulateError` supported). |
-| `set_routing_override` | Sets or clears `global` or `session` overrides. |
-| `configure_preferences` | Reads or updates presets, dimension weights, thresholds, `freeTierOnly`, allowed/blocked models, and hook flags. |
+| `route_and_execute` | Routes and executes a prompt via `@google/genai` Interactions API with retries, single-flight circuit breakers, and fallbacks (`dryRun` & `simulateError` supported). |
+| `set_routing_override` | Sets or clears `global` or `session` overrides (with optional `expiresAt` TTL). |
+| `configure_preferences` | Reads or updates presets, weights, thresholds, `freeTierOnly`, allowed/blocked models, hysteresis, and hook flags. |
+| `manage_routing_rules` | Lists, upserts, or removes priority declarative rules and category routes (`background`, `think`, `longContext`, `webSearch`, `code`). |
+| `configure_budget` | Inspects or sets daily/monthly USD spend limits, soft-downgrade ratio, and hard-limit behavior. |
 | `get_routing_analytics` | Returns aggregate metrics, distribution, fallback rate, and estimated cost savings. |
+
+### 6. Local Gemini HTTP Proxy (CLI / External SDK Routing)
+
+Start the loopback gateway and point Antigravity CLI or any Google GenAI SDK client at `127.0.0.1:8787`:
+
+```bash
+export GEMINI_API_KEY="your-gemini-api-key"
+npm run proxy
+# In another shell:
+export GOOGLE_GEMINI_BASE_URL="http://127.0.0.1:8787"
+```
+
+Exposes `POST /v1beta/models/:model:generateContent`, `POST /v1beta/models/:model:streamGenerateContent` (SSE), `POST /v1beta/interactions`, `GET /healthz`, and `GET /metrics` (Prometheus & JSON).
 
 ---
 
-## Development & Testing
+## Development, Benchmarks & Testing
 
 ```bash
 npm install
 npm run typecheck   # tsc --noEmit
-npm run build       # Bundles MCP server, hook runner, and single-file MCP App UIs
-npm test            # Runs 25 Vitest unit & integration tests
+npm run build       # Bundles MCP server, slim hook, HTTP proxy, and MCP App UIs
+npm test            # Runs 95 Vitest unit, concurrency, security, proxy, hook & MCP tests
+npm run eval        # Runs the 120-prompt offline classification benchmark
 npm run validate    # Runs agy plugin validate .
 ```
 
-Latest verified test results: **5/5 test files passing (25/25 tests)**, **0 `tsc` errors**, and **`agy plugin validate --strict .` passed with 0 findings**. Full report in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
+Latest verified results (v2.0.0):
+- **Tests**: **10/10 files passing (95/95 tests)**, **0 `tsc` errors** — see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)
+- **Offline Benchmark**: **95.83% accuracy (115/120)**, **0 `deep -> lite` under-routing**, **`p50 = 0.298ms`** — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- **Strict Validation**: **`agy plugin validate --strict .`** passed with **0 findings**
+- **CI**: Automated GitHub Actions verification on both `ubuntu-latest` and `windows-latest` ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 
 ---
 

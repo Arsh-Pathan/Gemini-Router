@@ -1,0 +1,765 @@
+[
+  {
+    "id": "lite-01",
+    "category": "lite_greeting",
+    "prompt": "Hi, how are you?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-02",
+    "category": "lite_lookup",
+    "prompt": "What is the HTTP status code for Not Found?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-03",
+    "category": "lite_translate",
+    "prompt": "Translate 'Good morning' to Japanese.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-04",
+    "category": "lite_format",
+    "prompt": "Format these 3 names as a JSON array: Alice, Bob, Charlie.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-05",
+    "category": "lite_summary",
+    "prompt": "Summarize briefly what DNS does.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-06",
+    "category": "lite_lookup",
+    "prompt": "Who invented the World Wide Web?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-07",
+    "category": "lite_lookup",
+    "prompt": "When was Python 3.0 released?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-08",
+    "category": "lite_syntax",
+    "prompt": "How do I print hello world in Bash?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-09",
+    "category": "lite_syntax",
+    "prompt": "What is the git status command used for?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-10",
+    "category": "lite_format",
+    "prompt": "Convert 42 degrees Celsius to Fahrenheit.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-11",
+    "category": "lite_meta_error",
+    "prompt": "What does Error: 404 mean?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-12",
+    "category": "lite_meta_define",
+    "prompt": "Define idempotency in one sentence.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-13",
+    "category": "lite_meta_spell",
+    "prompt": "How do you spell kubernetes?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-14",
+    "category": "lite_meta_rephrase",
+    "prompt": "Rephrase 'the database index is slow' for a status page update.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-15",
+    "category": "lite_quoted_trap",
+    "prompt": "Translate 'formal proof of deadlock' to Spanish.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-16",
+    "category": "lite_quoted_trap",
+    "prompt": "Translate 'security audit of cryptographic key rotation' into French.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-17",
+    "category": "lite_quoted_trap",
+    "prompt": "Format the phrase \"distributed consensus and race condition\" in title case.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-18",
+    "category": "lite_quoted_trap",
+    "prompt": "Count the words in 'microservice schema design architecture migration plan'.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-19",
+    "category": "lite_editorial_trap",
+    "prompt": "fix typo in comment above architecture diagram",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-20",
+    "category": "lite_editorial_trap",
+    "prompt": "Fix spelling mistake in commit message about microservice deployment.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-21",
+    "category": "lite_negation_trap",
+    "prompt": "Say hello in Python; do not prove correctness or design an architecture.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-22",
+    "category": "lite_negation_trap",
+    "prompt": "List 3 colors as JSON without security audit or threat model.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-23",
+    "category": "lite_negation_trap",
+    "prompt": "Give me a quick one-liner to center a div, no need to build a full-stack pipeline.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-24",
+    "category": "lite_negation_trap",
+    "prompt": "Explain what a port number is, skip distributed consensus or race condition details.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-25",
+    "category": "lite_negation_trap",
+    "prompt": "Write a greeting email, avoid technical architecture jargon and benchmark analysis.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-26",
+    "category": "lite_false_positive_streaming",
+    "prompt": "What are the most popular video streaming platforms in Europe?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-27",
+    "category": "lite_false_positive_index",
+    "prompt": "What is the index of Tuesday in a zero-based week array?",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-28",
+    "category": "lite_cjk",
+    "prompt": "你好，请把 'Good morning' 翻译成中文。",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-29",
+    "category": "lite_cjk",
+    "prompt": "こんにちは、HTTP 404 とは何ですか？",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "lite-30",
+    "category": "lite_cjk",
+    "prompt": "안녕하세요, 이 문장을 영어로 번역해 주세요.",
+    "expectedTier": "lite"
+  },
+  {
+    "id": "bal-01",
+    "category": "balanced_ts",
+    "prompt": "Implement a TypeScript rate limiter middleware with unit tests in Vitest.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-02",
+    "category": "balanced_express",
+    "prompt": "Refactor this Express route handler to validate query parameters with Zod and return 400 on invalid input.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-03",
+    "category": "balanced_sql",
+    "prompt": "Write a SQL migration and Postgres index for a users table with email lookup and pagination.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-04",
+    "category": "balanced_python",
+    "prompt": "Write a Python FastAPI endpoint for user registration with Pydantic validation and pytest coverage.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-05",
+    "category": "balanced_go",
+    "prompt": "Implement a Golang HTTP healthcheck handler that pings Postgres and returns structured JSON.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-06",
+    "category": "balanced_java",
+    "prompt": "Create a Java Spring Boot controller for paginated product search with unit tests.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-07",
+    "category": "balanced_csharp",
+    "prompt": "Write a C# ASP.NET Core middleware that logs request duration and correlation IDs.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-08",
+    "category": "balanced_ruby",
+    "prompt": "Implement a Ruby on Rails background job to export CSV reports and send an email.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-09",
+    "category": "balanced_php",
+    "prompt": "Write a PHP Laravel form request validator and route handler for updating user profiles.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-10",
+    "category": "balanced_swift",
+    "prompt": "Implement a SwiftUI list view with pull-to-refresh and async URLSession JSON decoding.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-11",
+    "category": "balanced_kotlin",
+    "prompt": "Write a Kotlin coroutine repository function that retries failed HTTP calls with backoff.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-12",
+    "category": "balanced_bash",
+    "prompt": "Write a Bash shell script that rotates log files older than 7 days and compresses them.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-13",
+    "category": "balanced_docker",
+    "prompt": "Create a multi-stage Dockerfile for a Node.js TypeScript service running as a non-root user.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-14",
+    "category": "balanced_terraform",
+    "prompt": "Write a Terraform HCL module for an S3 bucket with versioning and server-side encryption.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-15",
+    "category": "balanced_k8s",
+    "prompt": "Create a Kubernetes deployment and readiness probe manifest for an API service using Helm.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-16",
+    "category": "balanced_graphql",
+    "prompt": "Write a GraphQL resolver in TypeScript with cursor-based pagination and mock tests.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-17",
+    "category": "balanced_react",
+    "prompt": "Implement a React debounced search hook with cleanup and TypeScript generics.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-18",
+    "category": "balanced_unfenced_py",
+    "prompt": "Clean up this Python function:\ndef fetch_users(db):\n    rows = db.execute('SELECT id, name FROM users')\n    return [{'id': r[0], 'name': r[1]} for r in rows]",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-19",
+    "category": "balanced_unfenced_ts",
+    "prompt": "Add error handling to this snippet:\nexport async function getUser(id: string) {\n  const res = await fetch(`/api/users/${id}`);\n  return res.json();\n}",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-20",
+    "category": "balanced_unfenced_go",
+    "prompt": "Add context timeout support:\nfunc loadConfig(path string) ([]byte, error) {\n    data, err := os.ReadFile(path)\n    return data, err\n}",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-21",
+    "category": "balanced_unfenced_sql",
+    "prompt": "Review this query for missing filters:\nCREATE TABLE orders (\n  id SERIAL PRIMARY KEY,\n  user_id INT NOT NULL\n);\nSELECT * FROM orders WHERE user_id = 42;",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-22",
+    "category": "balanced_fenced_small",
+    "prompt": "Simplify this function:\n```ts\nexport function sum(nums: number[]) {\n  let total = 0;\n  for (const n of nums) total += n;\n  return total;\n}\n```",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-23",
+    "category": "balanced_testing",
+    "prompt": "Write Jest unit tests for a password strength validator function covering edge cases.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-24",
+    "category": "balanced_redis",
+    "prompt": "Implement a Redis sliding-window cache helper in Node.js with JSON serialization.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-25",
+    "category": "balanced_auth",
+    "prompt": "Add bearer token authentication middleware to an Express API and test unauthorized paths.",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-26",
+    "category": "balanced_cjk",
+    "prompt": "请用 TypeScript 实现一个带单元测试的速率限制器中间件。",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-27",
+    "category": "balanced_hysteresis",
+    "prompt": "now add input validation",
+    "expectedTier": "balanced",
+    "previousMomentum": {
+      "lastTier": "balanced",
+      "lastModel": "gemini-4-hydrogen",
+      "lastScore": 36,
+      "stickyRemaining": 2,
+      "updatedAt": "2026-12-14T15:10:00Z"
+    }
+  },
+  {
+    "id": "bal-28",
+    "category": "balanced_moderate_ctx",
+    "prompt": "Summarize the API routes in this OpenAPI file.",
+    "contextTokens": 18000,
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-29",
+    "category": "balanced_unclosed_fence",
+    "prompt": "Fix syntax in this snippet:\n```python\ndef greet(name):\n    print(f'Hello {name}')",
+    "expectedTier": "balanced"
+  },
+  {
+    "id": "bal-30",
+    "category": "balanced_inline_override",
+    "prompt": "@tier:balanced @thinking:medium\n    def parse_row(line):\n        return line.strip().split(',')",
+    "expectedTier": "balanced",
+    "expectedModel": "gemini-4-hydrogen",
+    "expectedCleanedPrompt": "\n    def parse_row(line):\n        return line.strip().split(',')"
+  },
+  {
+    "id": "front-01",
+    "category": "frontier_rust_deadlock",
+    "prompt": "Why does this Rust async worker deadlock under contention? Diagnose root cause:\n```rust\nasync fn process(lock: Arc<Mutex<State>>) {\n  let guard = lock.lock().await;\n  tokio::time::sleep(Duration::from_millis(50)).await;\n  nested_call(lock.clone()).await;\n}\n```\nError: panic: deadlock detected at src/worker.rs:42:10",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-02",
+    "category": "frontier_js_stacktrace",
+    "prompt": "Diagnose why this Node.js worker crashes intermittently under load:\nTypeError: Cannot read properties of undefined (reading 'socket')\n    at ConnectionPool.acquire (src/pool/connection.ts:118:23)\n    at async QueryRunner.exec (src/db/runner.ts:54:12)",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-03",
+    "category": "frontier_py_traceback",
+    "prompt": "Investigate this flaky memory leak and traceback in our asyncio consumer:\nTraceback (most recent call last):\n  File \"worker/consumer.py\", line 89, in handle_batch\n    await self.flush()\nRuntimeError: Task got Future attached to a different loop",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-04",
+    "category": "frontier_java_exception",
+    "prompt": "Root cause analysis for this JVM thread stall and exception during high throughput:\nException in thread \"pool-4-thread-12\" java.util.ConcurrentModificationException\n\tat java.base/java.util.HashMap$HashIterator.nextNode(HashMap.java:1597)",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-05",
+    "category": "frontier_systems_cpp",
+    "prompt": "Optimize a lock-free C++ ring buffer using SIMD intrinsics and analyze false sharing across CPU cache lines.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-06",
+    "category": "frontier_systems_wasm",
+    "prompt": "Design and implement a WebAssembly AST bytecode compiler with custom linear memory allocator in Rust.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-07",
+    "category": "frontier_systems_cuda",
+    "prompt": "Optimize a CUDA matrix reduction shader kernel to eliminate warp divergence and shared memory bank conflicts.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-08",
+    "category": "frontier_systems_ebpf",
+    "prompt": "Implement an eBPF socket filter and gRPC telemetry collector with strict latency budgets.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-09",
+    "category": "frontier_concurrency_debug",
+    "prompt": "Why is our distributed job scheduler failing with duplicate executions when two workers race on lease renewal?",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-10",
+    "category": "frontier_perf_bottleneck",
+    "prompt": "Analyze query plan bottlenecks and transaction isolation level regressions in a high-throughput Postgres sharding layer.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-11",
+    "category": "frontier_refactor_arch",
+    "prompt": "Refactor our monolithic order pipeline into an event-driven circuit breaker and state machine with backward-compatible API contracts and integration tests.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-12",
+    "category": "frontier_streaming_sse",
+    "prompt": "Implement an SSE token streaming parser and WebSocket backpressure scheduler in TypeScript with property-based tests.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-13",
+    "category": "frontier_large_ctx",
+    "prompt": "Synthesize all dependency bottlenecks across the repository modules and propose a migration plan.",
+    "contextTokens": 210000,
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-14",
+    "category": "frontier_large_ctx_files",
+    "prompt": "Analyze the architecture across all attached service modules and identify regression risks.",
+    "contextTokens": 95000,
+    "attachedFiles": 6,
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-15",
+    "category": "frontier_go_race",
+    "prompt": "Diagnose this intermittent Golang goroutine deadlock and channel corruption under stress testing.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-16",
+    "category": "frontier_hysteresis_followup",
+    "prompt": "What about edge cases?",
+    "expectedTier": "frontier",
+    "previousMomentum": {
+      "lastTier": "frontier",
+      "lastModel": "gemini-4-neon",
+      "lastScore": 64,
+      "stickyRemaining": 2,
+      "updatedAt": "2026-12-14T15:10:00Z"
+    }
+  },
+  {
+    "id": "front-17",
+    "category": "frontier_hysteresis_followup2",
+    "prompt": "Try fixing the null check.",
+    "expectedTier": "frontier",
+    "previousMomentum": {
+      "lastTier": "frontier",
+      "lastModel": "gemini-4-argon",
+      "lastScore": 60,
+      "stickyRemaining": 1,
+      "updatedAt": "2026-12-14T15:10:00Z"
+    }
+  },
+  {
+    "id": "front-18",
+    "category": "frontier_cjk",
+    "prompt": "为什么这个高并发 Go 微服务架构在压测下出现死锁和内存泄漏？请排查根因并重构。",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-19",
+    "category": "frontier_cjk_jp",
+    "prompt": "分散マイクロサービスのデッドロックの原因を調査し、リファクタリング案を設計してください。",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-20",
+    "category": "frontier_cjk_kr",
+    "prompt": "분산 아키텍처의 데드락과 레이스 컨디션 원인을 분석하고 구현을 리팩토링해 주세요.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-21",
+    "category": "frontier_parser",
+    "prompt": "Build a recursive-descent parser and typechecker for a subset of TypeScript with detailed error recovery.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-22",
+    "category": "frontier_mcp_sdk",
+    "prompt": "Design and implement an MCP server plugin with multi-stage circuit breaker fallback, schema validation, and e2e tests.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-23",
+    "category": "frontier_corrupt",
+    "prompt": "Investigate why our SQLite WAL file suffers silent data corruption after unexpected SIGKILL restarts.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-24",
+    "category": "frontier_orchestrate",
+    "prompt": "Design a multi-stage deployment orchestration workflow with automatic failover and observability trade-offs.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-25",
+    "category": "frontier_idempotent",
+    "prompt": "Implement idempotent webhook processing with distributed Redis locks, Postgres transactions, and edge-case tests.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-26",
+    "category": "frontier_unfenced_rust",
+    "prompt": "Diagnose the lifetime and borrow checker conflict in this async Rust Tokio actor:\npub fn spawn_actor(tx: mpsc::Sender<Msg>) -> JoinHandle<()> {\n    tokio::spawn(async move {\n        while let Some(msg) = rx.recv().await {\n            handle_msg(&mut state, msg).await;\n        }\n    })\n}",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-27",
+    "category": "frontier_compare",
+    "prompt": "Evaluate and benchmark gRPC streaming versus WebSockets for a multi-tenant telemetry pipeline with strict SLA constraints.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-28",
+    "category": "frontier_jwt_oauth",
+    "prompt": "Investigate why OAuth JWT signature validation fails intermittently behind our Kubernetes ingress reverse proxy.",
+    "expectedTier": "frontier"
+  },
+  {
+    "id": "front-29",
+    "category": "frontier_inline_yaml",
+    "prompt": "@model:neon @thinking:xhigh\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: router-worker\n  labels:\n    app: router",
+    "expectedTier": "frontier",
+    "expectedModel": "gemini-4-neon",
+    "expectedCleanedPrompt": "\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: router-worker\n  labels:\n    app: router"
+  },
+  {
+    "id": "front-30",
+    "category": "frontier_route_auto_override_ignore",
+    "prompt": "@route:auto Why is our Rust Tokio parser failing with a subtle race condition and memory leak?",
+    "expectedTier": "frontier",
+    "expectedCleanedPrompt": "Why is our Rust Tokio parser failing with a subtle race condition and memory leak?"
+  },
+  {
+    "id": "deep-01",
+    "category": "deep_proof_raft",
+    "prompt": "Prove linearizability and diagnose subtle race conditions and memory barriers in a Raft consensus state machine, including a formal threat model.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-02",
+    "category": "deep_security_audit",
+    "prompt": "Perform an exhaustive security audit and architectural design for a multi-tenant OAuth + WebAssembly plugin sandbox.\nRequirements:\n1. Prevent SSRF, XSS, CSRF, and privilege escalation across tenants.\n2. Guarantee idempotent event delivery with distributed lock invariants.\n3. Analyze cryptographic key rotation edge cases and trade-offs.\n4. Provide step-by-step migration plan and acceptance criteria.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-03",
+    "category": "deep_proof_induction",
+    "prompt": "Prove by induction that this lock-free atomic ring buffer has no deadlock or race condition.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-04",
+    "category": "deep_proof_mergesort",
+    "prompt": "Prove by induction that merge sort runs in O(n log n) worst-case time and establish the exact recurrence theorem.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-05",
+    "category": "deep_math_eigen",
+    "prompt": "Prove the spectral theorem for real symmetric matrices using eigenvalue and eigenvector orthogonality.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-06",
+    "category": "deep_math_bijection",
+    "prompt": "Give a formal bijection proof for the Catalan numbers theorem and derive its asymptotic O(4^n / n^(3/2)) bound.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-07",
+    "category": "deep_math_convex",
+    "prompt": "Prove strong duality for this convex optimization problem using KKT invariants and derive a counterexample when Slater's condition fails.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-08",
+    "category": "deep_math_nash",
+    "prompt": "Prove the existence of a mixed-strategy Nash equilibrium in finite normal-form games via Kakutani's fixed-point theorem.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-09",
+    "category": "deep_math_nphard",
+    "prompt": "Prove that 3-SAT reduces in polynomial time to Vertex Cover, establishing NP-hardness rigorously.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-10",
+    "category": "deep_math_amortized",
+    "prompt": "Prove the amortized O(alpha(n)) time complexity of union-find with path compression and union by rank.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-11",
+    "category": "deep_crypto_zkp",
+    "prompt": "Design a zero-knowledge proof protocol for range verification, audit cryptographic soundness, and analyze side-channel vulnerabilities.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-12",
+    "category": "deep_distributed_paxos",
+    "prompt": "Formally prove safety and serializability of Multi-Paxos under Byzantine message reordering and network partitions.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-13",
+    "category": "deep_memory_model",
+    "prompt": "Prove happens-before ordering in a C++ acquire-release memory barrier queue and identify potential livelock invariants.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-14",
+    "category": "deep_security_threat",
+    "prompt": "Conduct a comprehensive threat model and vulnerability audit of our multi-tenant JWT signature, SSRF proxy, and privilege escalation boundaries.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-15",
+    "category": "deep_bayesian",
+    "prompt": "Derive the Bayesian posterior for a hierarchical Markov Chain Monte Carlo model and prove ergodicity conditions.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-16",
+    "category": "deep_differential",
+    "prompt": "Prove existence and uniqueness of solutions to this nonlinear partial differential equation under Lipschitz boundary constraints.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-17",
+    "category": "deep_compiler_proof",
+    "prompt": "Prove type soundness (progress and preservation lemmas) for a linear type system with region-based memory allocation.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-18",
+    "category": "deep_massive_ctx_audit",
+    "prompt": "Perform a full-repo security audit across every module, trace exploit chains (XSS, CSRF, SQL injection), and synthesize all architectural invariants.",
+    "contextTokens": 450000,
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-19",
+    "category": "deep_cjk_proof",
+    "prompt": "请设计一个多租户零知识认证架构，进行完整的安全审计与漏洞威胁建模，并证明分布式锁的线性一致性。",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-20",
+    "category": "deep_cjk_jp_proof",
+    "prompt": "分散コンセンサスアルゴリズムの線形化可能性を証明し、セキュリティ監査と脆弱性評価を実施してください。",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-21",
+    "category": "deep_cjk_kr_proof",
+    "prompt": "분산 락 프로토콜의 선형화 가능성을 증명하고 보안 감사 및 취약점 위협 모델을 설계하세요.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-22",
+    "category": "deep_multi_axis_spec",
+    "prompt": "Architect a globally distributed multi-tenant payment ledger with strict idempotency invariants, serializability guarantees, cryptographic audit logs, and an exhaustive failover migration plan:\n1. Zero double-spend under split-brain\n2. Formal proof of ledger conservation\n3. Threat model against replay and privilege escalation\n4. End-to-end SLA observability",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-23",
+    "category": "deep_crypto_sidechannel",
+    "prompt": "Analyze timing side-channel exploits in constant-time elliptic curve cryptography and prove branch-free invariant preservation.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-24",
+    "category": "deep_lemma_cap",
+    "prompt": "Prove the FLP impossibility theorem lemma for asynchronous consensus protocols with one crash failure.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-25",
+    "category": "deep_rust_unsafe_proof",
+    "prompt": "Formally verify memory safety invariants for an unsafe Rust lock-free work-stealing deque:\n```rust\npub unsafe fn steal<T>(deque: *mut Deque<T>) -> Option<T> {\n  let t = (*deque).top.load(Ordering::Acquire);\n  fence(Ordering::SeqCst);\n  let b = (*deque).bottom.load(Ordering::Acquire);\n  if t < b { Some(ptr::read((*deque).buf.add(t))) } else { None }\n}\n```\nProve there is no data race or use-after-free under weak memory ordering.",
+    "expectedTier": "deep"
+  },
+  {
+    "id": "deep-26",
+    "category": "deep_hysteresis_followup",
+    "prompt": "Show the inductive step too.",
+    "expectedTier": "deep",
+    "previousMomentum": {
+      "lastTier": "deep",
+      "lastModel": "gemini-4-carbon",
+      "lastScore": 84,
+      "stickyRemaining": 2,
+      "updatedAt": "2026-12-14T15:10:00Z"
+    }
+  },
+  {
+    "id": "deep-27",
+    "category": "deep_inline_python_indent",
+    "prompt": "@model:carbon\n    def prove_invariant(state):\n        assert state.balance >= 0\n        return True",
+    "expectedTier": "deep",
+    "expectedModel": "gemini-4-carbon",
+    "expectedCleanedPrompt": "\n    def prove_invariant(state):\n        assert state.balance >= 0\n        return True"
+  },
+  {
+    "id": "deep-28",
+    "category": "deep_inline_makefile_tabs",
+    "prompt": "Build target @tier:deep\nall:\n\t@echo \"Building\"\n\tcargo test --all-features",
+    "expectedTier": "deep",
+    "expectedModel": "gemini-4-carbon",
+    "expectedCleanedPrompt": "Build target\nall:\n\t@echo \"Building\"\n\tcargo test --all-features"
+  },
+  {
+    "id": "deep-29",
+    "category": "deep_inline_fenced_ignored",
+    "prompt": "Prove linearizability for this protocol and ignore ```\n@model:lite\n``` inside the fence.",
+    "expectedTier": "deep",
+    "expectedCleanedPrompt": "Prove linearizability for this protocol and ignore ```\n@model:lite\n``` inside the fence."
+  },
+  {
+    "id": "deep-30",
+    "category": "deep_security_kernel",
+    "prompt": "Perform a deep-dive security audit of an eBPF verifier and prove isolation invariants against speculative execution and privilege escalation exploits.",
+    "expectedTier": "deep"
+  }
+]

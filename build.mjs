@@ -39,6 +39,17 @@ async function buildNodeBundles() {
     minify: true,
     banner: { js: NODE_ESM_BANNER },
   });
+
+  await esbuild.build({
+    entryPoints: [path.join(ROOT, "src/proxy/server.ts")],
+    outfile: path.join(SCRIPTS_DIR, "router-proxy.mjs"),
+    bundle: true,
+    platform: "node",
+    target: "node22",
+    format: "esm",
+    minify: true,
+    banner: { js: NODE_ESM_BANNER },
+  });
 }
 
 async function buildSingleFileHtml({ htmlPath, cssPath, tsPath, outPath }) {
@@ -91,6 +102,7 @@ async function main() {
   for (const rel of [
     "scripts/mcp-server.mjs",
     "scripts/router-hook.mjs",
+    "scripts/router-proxy.mjs",
     "assets/router-app.html",
     "assets/router-card.html",
   ]) {

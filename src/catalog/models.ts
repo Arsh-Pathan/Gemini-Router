@@ -208,9 +208,8 @@ export function resolveModelIdentifier(raw: string): ModelResolution {
     return {};
   }
 
-  const direct = MODEL_ALIASES[normalized];
-  if (direct) {
-    return { modelId: direct };
+  if (Object.prototype.hasOwnProperty.call(MODEL_ALIASES, normalized)) {
+    return { modelId: MODEL_ALIASES[normalized] };
   }
 
   if (DEPRECATED_MODEL_REGEX.test(normalized)) {
@@ -224,8 +223,20 @@ export function resolveModelIdentifier(raw: string): ModelResolution {
 }
 
 export function resolveTierIdentifier(raw: string): RoutingTier | undefined {
-  return TIER_ALIASES[raw.trim().toLowerCase()];
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized || !Object.prototype.hasOwnProperty.call(TIER_ALIASES, normalized)) {
+    return undefined;
+  }
+  return TIER_ALIASES[normalized];
 }
+
+const THINKING_ORDER: ThinkingLevel[] = [
+  "minimal",
+  "low",
+  "medium",
+  "high",
+  "xhigh",
+];
 
 export function clampThinkingLevelForModel(
   modelId: GeminiModelId,
@@ -235,12 +246,40 @@ export function clampThinkingLevelForModel(
   if (spec.supportedThinking.includes(requested)) {
     return requested;
   }
-  if (requested === "minimal" && spec.supportedThinking.includes("low")) {
-    return "low";
+
+  const reqIdx = THINKING_ORDER.indexOf(requested);
+  if (reqIdx === -1) {
+    return spec.defaultThinking;
   }
-  if (requested === "xhigh" && spec.supportedThinking.includes("high")) {
-    return "high";
+
+  const maxSupportedIdx = Math.max(
+    ...spec.supportedThinking.map((t) => THINKING_ORDER.indexOf(t))
+  );
+  const minSupportedIdx = Math.min(
+    ...spec.supportedThinking.map((t) => THINKING_ORDER.indexOf(t))
+  );
+
+  // When requesting above max supported (e.g. "high" on gemini-3.1-flash-lite),
+  // walk downward first; when below min supported (e.g. "minimal" on hydrogen), walk upward first.
+  const searchDownFirst = reqIdx >= maxSupportedIdx;
+  const searchUpFirst = reqIdx <= minSupportedIdx;
+
+  for (let offset = 1; offset < THINKING_ORDER.length; offset++) {
+    const down = THINKING_ORDER[reqIdx - offset];
+    const up = THINKING_ORDER[reqIdx + offset];
+
+    if (searchDownFirst) {
+      if (down && spec.supportedThinking.includes(down)) return down;
+      if (up && spec.supportedThinking.includes(up)) return up;
+    } else if (searchUpFirst) {
+      if (up && spec.supportedThinking.includes(up)) return up;
+      if (down && spec.supportedThinking.includes(down)) return down;
+    } else {
+      if (down && spec.supportedThinking.includes(down)) return down;
+      if (up && spec.supportedThinking.includes(up)) return up;
+    }
   }
+
   return spec.defaultThinking;
 }
 

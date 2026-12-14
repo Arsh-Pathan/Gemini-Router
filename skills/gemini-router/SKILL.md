@@ -25,3 +25,5 @@ Use the `gemini-router_router` MCP tools to classify prompts, inspect routing de
    Call `route_and_execute` when executing a prompt directly against the Gemini API with automatic retries, circuit breakers, and fallback cascades (`dryRun: true` or `simulateError` can be used for safe verification).
 5. **View routing telemetry**:
    Call `get_routing_analytics` to summarize routed prompts, fallback rate, and estimated savings vs. always using `gemini-4-carbon`.
+6. **Optional local HTTP gateway (`scripts/router-proxy.mjs`)**:
+   Start `npm run proxy` (default `http://127.0.0.1:8787`) and point `GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8787` for CLI/SDK routing with SSE streaming passthrough, `/healthz`, and `/metrics`.

@@ -1,25 +1,15 @@
-# Gemini Router Architecture
+# Gemini Router v2.0 Architecture
 
-Gemini Router is a native Google Antigravity plugin that dynamically evaluates incoming prompts across four orthogonal dimensions and routes each task to the optimal Gemini model tier, `thinking_level`, Antigravity subagent, and fallback chain.
+Gemini Router is a production-hardened Google Antigravity plugin and optional loopback Gemini HTTP gateway that analyzes incoming prompts across four dimensions — while accounting for multi-turn session momentum, declarative rules, cost budgets, and per-model circuit health.
 
-## 1. Multi-Dimensional Prompt Classifier
+## 1. Multi-Dimensional Prompt Classifier (`src/classifier/`)
 
-Every prompt is analyzed in `< 5ms` locally (`src/classifier/`), with optional hybrid calibration via `gemini-decision-1` (`v1beta` Decisions API):
+Every prompt is analyzed locally in sub-millisecond median latency (`p50 = 0.298 ms`), with optional hybrid calibration via `gemini-decision-1` (`v1beta` Decisions API):
 
-1. **Complexity (`0–100`)**: Word/clause density, structured requirement lists, multi-step orchestration, strict invariants, and system-level scope, balanced against damping signals for greetings, short lookups, and simple formatting.
-2. **Reasoning (`0–100`)**: Formal mathematical proofs, algorithmic complexity, concurrency/race-condition diagnosis, distributed consensus, security/threat modeling, and root-cause debugging.
-3. **Coding Difficulty (`0–100`)**: Code block count and line volume, stack traces, systems/compiler/GPU keywords, database query/index engineering, refactoring, and verification suites.
-4. **Context Length (`0–100`)**: Token estimation across prose (`~4.0 chars/token`), code blocks (`~3.2 chars/token`), Antigravity transcript byte size, and attached files, mapped along a non-linear pressure curve up to `1M` tokens.
-
-### Weighted Scoring & Peak-Escalation Guard
-
-```text
-weightedScore = Σ(dimensionScore_i * normalizedWeight_i)
-```
-
-Short prompts can have low context scores while demanding frontier reasoning (e.g., `"Prove by induction that this lock-free ring buffer cannot deadlock"`). To prevent under-routing:
-- When `context < 20`, content-weighted scoring prevents near-zero context length from dragging down pure reasoning or coding scores.
-- **Peak-Escalation Guard** automatically promotes prompts with severe single-axis demand (`reasoning >= 78`, `coding >= 74`, or multi-axis `reasoning >= 68 && complexity >= 62`) to `frontier` or `deep`.
+1. **Structural Prose vs. Code Separation (`tokenizer.ts`)**: A linear-time CommonMark line scanner separates fenced code blocks (```` ``` ````) — including unclosed fences without backtracking — from natural-language instruction prose. Token estimation adapts to script density (CJK/Kana/Hangul/Arabic/Devanagari `~1.6 chars/tok`, code `~3.2 chars/tok`, Latin prose `~4.0 chars/tok`), and Antigravity JSONL transcripts are discounted (`bytes / 8.5`) to avoid inflating context scores with metadata keys.
+2. **Hardened Signal Extraction (`signals.ts`)**: Evaluates complexity, reasoning, coding difficulty (including unfenced syntax-density heuristics and 15+ languages), and context pressure while applying 36-char clause-bounded negation windowing, quoted-literal exclusion, and translation/definition dampening.
+3. **Preset-Aware Peak-Escalation Guard (`engine.ts`)**: Prevents short-but-hard prompts from being under-routed due to near-zero context tokens, scaling cutoffs relative to active preset aggressiveness (`cost-saver`, `speed-first`, `balanced`, `quality-first`) and custom thresholds. Throws explicit `RouterPolicyError` (`NO_ELIGIBLE_MODEL`, `CONTEXT_WINDOW_EXCEEDED`) instead of violating policy constraints, and estimates Gemini 4 implicit context-cache savings (`>= 4,096` tokens).
+4. **Validated Hybrid Calibration (`decision-api.ts`)**: Validates Decisions API JSON strictly with Zod (rejecting `NaN` / out-of-range confidence), enforces allowlist/blocklist/context eligibility, and recomputes + clamps `thinkingLevel` after any model refinement.
 
 ## 2. Official Gemini Model Ladder
 
@@ -32,43 +22,36 @@ Short prompts can have low context scores while demanding frontier reasoning (e.
 | `frontier` (reason) | `gemini-4-neon` | `pro` | `router-reasoning` | `low`, `medium`, `high`, `xhigh` | 1M / 1M | $3.00 / $15.00 |
 | `deep` | `gemini-4-carbon` | `pro` | `router-reasoning` | `low`, `medium`, `high` | 1M / 1M | $4.00 / $20.00 |
 
-Deprecated model IDs (`gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`) are automatically substituted with `gemini-4-hydrogen` with a visible substitution notice.
+Deprecated model IDs (`gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`) automatically substitute to `gemini-4-hydrogen` with an inline notice. Ordered `clampThinkingLevelForModel` clamps toward the nearest supported effort level (e.g., `high` -> `medium` on `gemini-3.1-flash-lite`).
 
-## 3. Override Precedence
-
-Overrides resolve deterministically in strict order:
-1. **Inline Directive**: `@model:<id|alias>`, `@tier:<lite|balanced|frontier|deep>`, `@thinking:<level>`, or `@route:auto` (which bypasses session/global pins for that single turn).
-2. **Request Explicit Override**: Parameters passed directly to `classify_prompt` or `route_and_execute`.
-3. **Session Override**: Persisted per `conversationId` / `sessionId` in `overrides.json`.
-4. **Global Override**: Persisted globally in `overrides.json`.
-5. **Dynamic Auto-Routing**: Default multi-axis classifier + preference constraints (`freeTierOnly`, `allowedModels`, `blockedModels`).
-
-## 4. Fallback Cascade & Circuit Breaker
+## 3. Routing Pipeline: Overrides, Rules, Hysteresis & Budgets
 
 ```text
-Primary Model ──[Retryable: 429 / 503 / Timeout]──▶ Exponential Backoff Retry
-      │                                                       │
-      ▼ [Non-Retryable or Retries Exhausted]                  ▼ [Retry Failed]
-Record Failure (Circuit Breaker) ◀────────────────────────────┘
-      │
-      ├──[consecutiveFailures >= threshold]──▶ Circuit OPEN (skip during cooldown)
-      │                                              │
-      ▼                                              ▼ [cooldown elapsed]
-Cascade to Next Eligible Model in Fallback Chain     HALF-OPEN probe on next call
+Prompt + Context
+  │
+  ├──▶ 1. Linear Inline Directive Parser (@model / @tier / @thinking / @route:auto)
+  │        └─ Ignores code fences & inline backticks; preserves Python/YAML indentation byte-for-byte
+  ├──▶ 2. Override Precedence: inline > request > session (incl. Studio "default") > global
+  ├──▶ 3. Budget Guardrail (auto mode): soft_downgrade (>= softLimitRatio) | hard_downgrade | block
+  ├──▶ 4. Rules & Categories: optional custom JS hook (500ms timeout) > priority rules > categoryRoutes
+  ├──▶ 5. Session Hysteresis: dead-zone scoreMargin + stickyTurns short follow-up retention
+  └──▶ 6. Eligible Model Selection + Thinking Effort + Fallback Chain
 ```
 
-## 5. Antigravity Integration Surfaces
+## 4. Executor, Fallback Cascade & Single-Flight Circuit Breakers
 
-- **Lifecycle Hooks (`hooks.json` -> `scripts/router-hook.mjs`)**: Runs on `SessionStart` and `PreInvocation` (`invocationNum === 0`, SHA-256 prompt-debounced per conversation). Emits strict `PreInvocationHookResult` protojson with `systemMessage` guidance and optional `metadata.user_markdown` routing badge.
-- **MCP Server (`mcp_config.json` -> `scripts/mcp-server.mjs`)**: Exposes `open_router_studio`, `classify_prompt`, `route_and_execute`, `set_routing_override`, `configure_preferences`, `get_routing_analytics`, plus `visibility: ["app"]` internal tools for the interactive UI.
-- **MCP App UI (`assets/router-app.html`, `assets/router-card.html`)**: Uses `@modelcontextprotocol/ext-apps` over `ui://gemini-router/*` (`text/html;profile=mcp-app`) with `aux_pane` and `global` entrypoints, dynamic host theming (`applyDocumentTheme` + `applyHostStyleVariables`), and capability-gated `updateModelContext`.
-- **Custom Subagents (`agents/*.md`)**: `router-fast` (`flash_lite`), `router-balanced` (`flash`), `router-reasoning` (`pro`).
-- **Skills & Rules**: `/gemini-router`, `/route-config`, and `rules/AGENTS.md`.
+- **Hardened Interactions Executor (`executor.ts`)**: Caches `GoogleGenAI` instances per key, enforces `maxRetries: 0` at the SDK layer (so router retry budgets are exact), bounds calls with `AbortController` + timeout, checks `interaction.status === "completed"` and non-empty outputs, retries `xhigh -> high` on unsupported invalid-argument errors while reporting `executedThinkingLevel`, and scrubs all secrets from error messages.
+- **Granular Error Classification**: Fails fast without cascading or tripping circuits on `401/403` (`auth_error`) and `400` (`invalid_request`); cascades immediately on `quota_exceeded`; restricts `context_overflow` cascades strictly to larger context windows; retries transient `429`/`5xx`/network errors with full-jitter backoff + `Retry-After` honoring.
+- **Single-Flight Half-Open Leases (`circuit-breaker.ts`, `fallback.ts`)**: Persists `halfOpenProbeUntil` leases atomically prior to probing so concurrent processes do not stampede a recovering model; always releases the lease cleanly on non-tripping failures and persists tripped states even when all candidates exhaust (`FallbackExhaustedError`).
 
-## 6. Persistent Storage (`${PLUGIN_DATA}`)
+## 5. Concurrent Storage & Security (`src/storage/`, `src/utils/`)
 
-- `config.json`: Zod-validated preferences, presets, weights, thresholds, and fallback chains (atomic temp-file + rename writes).
-- `overrides.json`: Global and per-session manual override rules.
-- `circuit-state.json`: Per-model circuit breaker counters, timestamps, and cooldown windows.
-- `history.jsonl`: Append-only routing telemetry (capped at 1,000 recent entries).
-- `hook-state.json`: Per-conversation prompt hash debounce map.
+- **Advisory File Locking (`lock.ts`)**: Exclusive `O_CREAT | O_EXCL` `.lock` files with PID/timestamp metadata, `Atomics.wait` jittered backoff, stale-lock verification/reaping, Windows `EPERM`/`EBUSY` rename retries, and orphan `.tmp` cleanup.
+- **Schema Migration & Quarantine (`store.ts`)**: Migrates v1 configs to `schemaVersion: 2`; quarantines corrupt JSON files to `*.corrupt.<ts>` rather than wiping user settings; trims `history.jsonl` cleanly under lock once > 512 KB; enforces strict `0o700` dir / `0o600` file modes on POSIX.
+- **Secret Scrubbing & Prototype Safety (`logger.ts`, `security.ts`)**: Scrubs Google API keys (`AIza...`), bearer tokens, `?key=` params, and credential assignments from logs, telemetry previews, and circuit errors; blocks `__proto__`/`constructor`/`toString` injection and unexpanded `${PLUGIN_DATA}` literals.
+
+## 6. Antigravity Surfaces & Loopback HTTP Proxy
+
+- **Slim Lifecycle Hook (`src/hook/main.ts` -> `scripts/router-hook.mjs`, 128.1 KB)**: Uses `LightweightGeminiRouter` (zero `@google/genai` SDK dependency) with a 2 MB stdin cap, 3s timeout, `initialNumSteps`-aware debouncing, and `SessionStart` expired-state pruning.
+- **MCP Server & Studio UI (`src/mcp/server.ts`, `assets/router-app.html`, `assets/router-card.html`)**: Exposes `open_router_studio`, `classify_prompt`, `route_and_execute`, `set_routing_override`, `configure_preferences`, `get_routing_analytics`, `manage_routing_rules`, `configure_budget`, and internal `app_*` tools with graceful `SIGINT`/`SIGTERM` shutdown.
+- **Local Gemini Routing Proxy (`src/proxy/server.ts` -> `scripts/router-proxy.mjs`)**: Loopback HTTP gateway (`127.0.0.1:8787`) supporting `/v1beta/models/*:generateContent`, `:streamGenerateContent` (true SSE streaming), `/v1beta/interactions`, `/healthz`, and Prometheus/JSON `/metrics` for Antigravity CLI (`GOOGLE_GEMINI_BASE_URL`) and external Gemini SDK clients.
