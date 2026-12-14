@@ -87,6 +87,9 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("GEMINI 4 HYDROGEN");
         expect("text" in first && first.text).toContain("#000000");
         expect("text" in first && first.text).toContain("data-theme");
+        expect("text" in first && first.text).toContain("composer-pill");
+        expect("text" in first && first.text).toContain("dark-popover");
+        expect("text" in first && first.text).toContain("router-rail");
       }
 
       const cardHtml = await client.readResource({

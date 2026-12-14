@@ -61,13 +61,14 @@ function render(c: CardResult) {
     c.costEstimate.savingsPercent > 0 ? `-${c.costEstimate.savingsPercent}%` : "0%";
 
   $("meta-score").textContent = `SCORE: ${c.weightedScore}/100`;
-  $("meta-thinking").textContent = `THINKING: ${formatUpperNoHyphens(c.thinkingLevel)}`;
+  $("meta-thinking").textContent = `THINKING EFFORT: ${formatUpperNoHyphens(c.thinkingLevel)}`;
   $("meta-subagent").textContent = `SUBAGENT: ${formatUpperNoHyphens(c.subagentTarget)}`;
   $("meta-tokens").textContent = `CONTEXT: ~${c.totalContextTokens.toLocaleString()} TOK`;
 
   for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
-    ($(`p-${axis}`) as HTMLProgressElement).value = c.dimensions[axis];
-    $(`v-${axis}`).textContent = String(c.dimensions[axis]);
+    const val = Math.max(0, Math.min(100, c.dimensions[axis]));
+    $(`p-${axis}`).style.width = `${val}%`;
+    $(`v-${axis}`).textContent = String(val);
   }
 
   $("rationale-text").textContent = c.rationale;

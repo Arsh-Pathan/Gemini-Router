@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -19,6 +19,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -36,7 +37,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -44,22 +45,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -75,13 +76,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -89,6 +90,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -106,7 +108,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -114,22 +116,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -144,13 +146,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -158,6 +160,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -175,7 +178,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -183,22 +186,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -213,13 +216,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -227,6 +230,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -244,7 +248,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -252,22 +256,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -282,13 +286,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -296,6 +300,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -313,7 +318,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -321,22 +326,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -351,13 +356,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -365,6 +370,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -382,7 +388,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -390,22 +396,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -420,13 +426,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -434,6 +440,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -451,7 +458,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -459,22 +466,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -514,13 +521,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -528,6 +535,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -545,7 +553,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -553,22 +561,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -583,13 +591,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -597,6 +605,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -614,7 +623,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -622,22 +631,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -652,13 +661,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -666,6 +675,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -683,7 +693,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -691,22 +701,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -721,13 +731,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -735,6 +745,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -752,7 +763,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -760,22 +771,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -790,13 +801,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -804,6 +815,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -821,7 +833,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -829,22 +841,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -859,13 +871,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
   <title>Gemini Router Card</title>
-  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#f7f7f9, #0e0e11);--agy-surface-alt: light-dark(#f1f1f4, #141418);--agy-text: light-dark(#111114, #f5f5f7);--agy-muted: light-dark(#5c5c68, #9b9ba8);--agy-border: light-dark(rgba(17, 17, 20, .11), rgba(255, 255, 255, .1));--agy-accent: light-dark(#2563eb, #60a5fa);--agy-good: light-dark(#059669, #34d399);--agy-warn: light-dark(#d97706, #fbbf24);@media(prefers-color-scheme:dark){--agy-surface: #0e0e11;--agy-surface-alt: #141418;--agy-text: #f5f5f7;--agy-muted: #9b9ba8;--agy-border: rgba(255, 255, 255, .1);--agy-accent: #60a5fa}accent-color:var(--agy-accent)}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);font-size:13px}.mono{font-family:JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:13px 15px}.card-arch{position:absolute;right:10px;bottom:8px;width:78px;height:78px;opacity:.04;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:700;letter-spacing:.03em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.05em;border:1px solid var(--agy-border)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:14px}.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:11px;letter-spacing:.03em}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:6px;font-size:12px}.bar-item progress{width:100%;height:7px}.rationale{margin:9px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:11px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
+  <style>:root{color-scheme:light dark;--agy-surface: light-dark(#ffffff, #141417);--agy-surface-alt: light-dark(#f3f4f7, #1b1b1f);--agy-text: light-dark(#141416, #ececef);--agy-muted: light-dark(#5f6368, #8e9099);--agy-border: light-dark(rgba(0, 0, 0, .09), rgba(255, 255, 255, .09));--agy-track: light-dark(rgba(0, 0, 0, .08), rgba(255, 255, 255, .1));--agy-fill: light-dark(#141417, #e4e4e7);--agy-accent: light-dark(#1a73e8, #a8c7fa);--agy-good: light-dark(#188038, #68c179);--agy-warn: light-dark(#b06000, #d8b554);@media(prefers-color-scheme:dark){--agy-surface: #141417;--agy-surface-alt: #1b1b1f;--agy-text: #ececef;--agy-muted: #8e9099;--agy-border: rgba(255, 255, 255, .09);--agy-track: rgba(255, 255, 255, .1);--agy-fill: #e4e4e7;--agy-accent: #a8c7fa;--agy-good: #68c179;--agy-warn: #d8b554}}*{box-sizing:border-box}body{margin:0;padding:6px;background:transparent;color:var(--color-text-primary, var(--agy-text));font-family:var(--font-sans, "Google Sans Flex", "Google Sans", system-ui, -apple-system, sans-serif);font-size:13px;-webkit-font-smoothing:antialiased}.mono{font-family:Google Sans Code,JetBrains Mono,ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}.card{position:relative;overflow:hidden;isolation:isolate;background:var(--color-background-secondary, var(--agy-surface));border:1px solid var(--color-border-primary, var(--agy-border));border-radius:14px;padding:14px 16px}.card-arch{position:absolute;right:12px;bottom:8px;width:72px;height:72px;opacity:.045;color:var(--agy-text);pointer-events:none;z-index:-1}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.title-wrap{display:flex;align-items:center;gap:10px}.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:14.5px;font-weight:600;letter-spacing:.025em}#model-sub{margin:2px 0 0;font-size:10.5px;letter-spacing:.04em;color:var(--color-text-secondary, var(--agy-muted))}.tier-pill{padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.05em;border:1px solid var(--agy-border);background:var(--agy-surface-alt)}.tier-lite{color:var(--agy-good)}.tier-balanced{color:var(--agy-accent)}.tier-frontier{color:light-dark(#6d28d9,#c4b5fd)}.tier-deep{color:var(--agy-warn)}.savings{text-align:right}.savings .label{display:block;font-size:10px;letter-spacing:.05em;color:var(--color-text-secondary, var(--agy-muted))}.savings strong{color:var(--agy-good);font-size:13.5px}.meta-strip{display:flex;flex-wrap:wrap;gap:12px;margin:11px 0;padding:7px 10px;border-radius:10px;background:var(--color-background-primary, var(--agy-surface-alt));border:1px solid var(--color-border-primary, var(--agy-border));font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 16px}.bar-item{display:grid;grid-template-columns:74px 1fr 28px;align-items:center;gap:8px;font-size:12px}.meter-track{height:5px;border-radius:999px;background:var(--agy-track);overflow:hidden}.meter-fill{height:100%;width:0%;border-radius:999px;background:var(--agy-fill);transition:width .25s ease}.rationale{margin:10px 0 4px;font-size:12px;color:var(--color-text-secondary, var(--agy-muted))}.fallback{font-size:10.5px;letter-spacing:.03em;color:var(--color-text-secondary, var(--agy-muted))}
 </style>
 </head>
 <body>
   <article class="card">
     <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
-      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+      <path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor" />
     </svg>
     <header class="card-top">
       <div class="title-wrap">
@@ -873,6 +885,7 @@
           <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
           <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
           <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+          <path d="M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z" fill="#EA4335"/>
         </svg>
         <div>
           <div class="title-row">
@@ -890,7 +903,7 @@
 
     <div class="meta-strip mono">
       <span id="meta-score">SCORE: —</span>
-      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-thinking">THINKING EFFORT: —</span>
       <span id="meta-subagent">SUBAGENT: —</span>
       <span id="meta-tokens">CONTEXT: —</span>
     </div>
@@ -898,22 +911,22 @@
     <div class="bars">
       <div class="bar-item">
         <span>Complexity</span>
-        <progress id="p-complexity" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-complexity"></div></div>
         <span id="v-complexity" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Reasoning</span>
-        <progress id="p-reasoning" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-reasoning"></div></div>
         <span id="v-reasoning" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Coding</span>
-        <progress id="p-coding" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-coding"></div></div>
         <span id="v-coding" class="mono">0</span>
       </div>
       <div class="bar-item">
         <span>Context</span>
-        <progress id="p-context" max="100" value="0"></progress>
+        <div class="meter-track"><div class="meter-fill" id="p-context"></div></div>
         <span id="v-context" class="mono">0</span>
       </div>
     </div>
@@ -961,7 +974,7 @@ Boolean requesting whether a visible border and background is provided by the ho
 - omitted: host decides border`)}),Tx=s.object({method:s.literal("ui/request-display-mode"),params:s.object({mode:vr.describe("The display mode being requested.")})}),Xg=s.object({mode:vr.describe("The display mode that was actually set. May differ from requested if not supported.")}).passthrough(),eh=s.union([s.literal("model"),s.literal("app")]).describe("Tool visibility scope - who can access the tool."),Ox=s.object({resourceUri:s.string().optional(),visibility:s.array(eh).optional().describe(`Who can access this tool. Default: ["model", "app"]
 - "model": Tool visible to and callable by the agent
 - "app": Tool callable by the app from this server only`),csp:s.never().optional(),permissions:s.never().optional()}),Nx=s.object({mimeTypes:s.array(s.string()).optional().describe('Array of supported MIME types for UI resources.\nMust include `"text/html;profile=mcp-app"` for MCP Apps support.')}),Ux=s.object({method:s.literal("ui/download-file"),params:s.object({contents:s.array(s.union([vc,bc])).describe("Resource contents to download \u2014 embedded (inline data) or linked (host fetches). Uses standard MCP resource types.")})}),Ex=s.object({method:s.literal("ui/message"),params:s.object({role:s.literal("user").describe('Message role, currently only "user" is supported.'),content:s.array($t).describe("Message content blocks (text, image, etc.).")})}),Dx=s.object({method:s.literal("ui/notifications/sandbox-resource-ready"),params:s.object({html:s.string().describe("HTML content to load into the inner iframe."),sandbox:s.string().optional().describe("Optional override for the inner iframe's sandbox attribute."),csp:Ic.optional().describe("CSP configuration from resource metadata."),permissions:jc.optional().describe("Sandbox permissions from resource metadata.")})}),th=s.object({method:s.literal("ui/notifications/tool-result"),params:xt.describe("Standard MCP tool execution result.")}),ed=s.object({toolInfo:s.object({id:bt.optional().describe("JSON-RPC id of the tools/call request."),tool:ho.describe("Tool definition including name, inputSchema, etc.")}).optional().describe("Metadata of the tool call that instantiated this App."),theme:Cg.optional().describe("Current color theme preference."),styles:Kg.optional().describe("Style configuration for theming the app."),displayMode:vr.optional().describe("How the UI is currently displayed."),availableDisplayModes:s.array(vr).optional().describe("Display modes the host supports."),containerDimensions:s.union([s.object({height:s.number().describe("Fixed container height in pixels.")}),s.object({maxHeight:s.union([s.number(),s.undefined()]).optional().describe("Maximum container height in pixels.")})]).and(s.union([s.object({width:s.number().describe("Fixed container width in pixels.")}),s.object({maxWidth:s.union([s.number(),s.undefined()]).optional().describe("Maximum container width in pixels.")})])).optional().describe(`Container dimensions. Represents the dimensions of the iframe or other
-container holding the app. Specify either width or maxWidth, and either height or maxHeight.`),locale:s.string().optional().describe("User's language and region preference in BCP 47 format."),timeZone:s.string().optional().describe("User's timezone in IANA format."),userAgent:s.string().optional().describe("Host application identifier."),platform:s.union([s.literal("web"),s.literal("desktop"),s.literal("mobile")]).optional().describe("Platform type for responsive design decisions."),deviceCapabilities:s.object({touch:s.boolean().optional().describe("Whether the device supports touch input."),hover:s.boolean().optional().describe("Whether the device supports hover interactions.")}).optional().describe("Device input capabilities."),safeAreaInsets:s.object({top:s.number().describe("Top safe area inset in pixels."),right:s.number().describe("Right safe area inset in pixels."),bottom:s.number().describe("Bottom safe area inset in pixels."),left:s.number().describe("Left safe area inset in pixels.")}).optional().describe("Mobile safe area boundaries in pixels.")}).passthrough(),rh=s.object({method:s.literal("ui/notifications/host-context-changed"),params:ed.describe("Partial context update containing only changed fields.")}),Zx=s.object({method:s.literal("ui/update-model-context"),params:s.object({content:s.array($t).optional().describe("Context content blocks (text, image, etc.)."),structuredContent:s.record(s.string(),s.unknown().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.")})}),Rx=s.object({method:s.literal("ui/initialize"),params:s.object({appInfo:lr.describe("App identification (name and version)."),appCapabilities:Yg.describe("Features and capabilities this app provides."),protocolVersion:s.string().describe("Protocol version this app supports.")})}),nh=s.object({protocolVersion:s.string().describe('Negotiated protocol version string (e.g., "2025-11-21").'),hostInfo:lr.describe("Host application identification and version."),hostCapabilities:Qg.describe("Features and capabilities provided by the host."),hostContext:ed.describe("Rich context about the host environment.")}).passthrough(),oh={target:"draft-2020-12"};async function Ym(t,r){let n=t["~standard"];if(n.jsonSchema)return n.jsonSchema[r](oh);if(n.vendor==="zod"){let{z:i}=await Promise.resolve().then(()=>(ar(),oc));return i.toJSONSchema(t,{io:r})}throw Error(`Schema (vendor: ${n.vendor}) does not implement Standard JSON Schema (~standard.jsonSchema). Use a library that does (zod v4, ArkType, Valibot) or wrap your schema accordingly.`)}async function Xm(t,r,n=""){let i=await t["~standard"].validate(r);if(i.issues){let e=i.issues.map(o=>{let a=o.path?.map(c=>typeof c=="object"?c.key:c).join(".");return a?`${a}: ${o.message}`:o.message}).join("; ");throw Error(n+e)}return i.value}function td(t){let r=document.documentElement;r.setAttribute("data-theme",t),r.style.colorScheme=t}function rd(t,r=document.documentElement){for(let[n,i]of Object.entries(t))i!==void 0&&r.style.setProperty(n,i)}var bo=class t extends Sc{_appInfo;_capabilities;options;_hostCapabilities;_hostInfo;_hostContext;_registeredTools={};_initializedSent=!1;_assertInitialized(r){if(this._initializedSent)return;let n=`[ext-apps] App.${r}() called before connect() completed the ui/initialize handshake. Await app.connect() before calling this method, or move data loading to an ontoolresult handler.`;if(this.options?.strict)throw Error(n);console.warn(`${n}. This will throw in a future release.`)}eventSchemas={toolinput:Hg,toolinputpartial:Jg,toolresult:th,toolcancelled:Bg,hostcontextchanged:rh};static ONE_SHOT_EVENTS=new Set(["toolinput","toolinputpartial","toolresult","toolcancelled"]);_everHadListener=new Set;_assertHandlerTiming(r){if(!t.ONE_SHOT_EVENTS.has(r)||this._everHadListener.has(r)||(this._everHadListener.add(r),!this._initializedSent))return;let n=`[ext-apps] "${String(r)}" handler registered after connect() completed the ui/initialize handshake. The host may have already sent this notification. Register handlers before calling app.connect().`;if(this.options?.strict)throw Error(n);console.warn(n)}setEventHandler(r,n){n&&this._assertHandlerTiming(r),super.setEventHandler(r,n)}addEventListener(r,n){this._assertHandlerTiming(r),super.addEventListener(r,n)}onEventDispatch(r,n){r==="hostcontextchanged"&&(this._hostContext={...this._hostContext,...n})}constructor(r,n={},i={autoResize:!0}){super(i),this._appInfo=r,this._capabilities=n,this.options=i,i.allowUnsafeEval||s.config({jitless:!0}),this.setRequestHandler(_t,e=>(console.log("Received ping:",e.params),{})),this.setEventHandler("hostcontextchanged",void 0)}registerCapabilities(r){if(this.transport)throw Error("Cannot register capabilities after transport is established");this._capabilities=Gm(this._capabilities,r)}registerTool(r,n,i){if(this._registeredTools[r])throw Error(`Tool ${r} is already registered`);let e=this,o=()=>{e._initializedSent&&e._capabilities.tools?.listChanged&&e.sendToolListChanged()},a=n.inputSchema!==void 0,c={title:n.title,description:n.description,inputSchema:n.inputSchema,outputSchema:n.outputSchema,annotations:n.annotations,_meta:n._meta,enabled:!0,enable(){this.enabled=!0,o()},disable(){this.enabled=!1,o()},update(d){Object.assign(this,d),o()},remove(){e._registeredTools[r]===c&&(delete e._registeredTools[r],o())},handler:async(d,g)=>{if(!c.enabled)throw Error(`Tool ${r} is disabled`);let h;if(a){let p=c.inputSchema,x=p?await Xm(p,d??{},`Invalid input for tool ${r}: `):d??{};h=await i(x,g)}else h=await i(g);return c.outputSchema&&!h.isError&&(h.structuredContent=await Xm(c.outputSchema,h.structuredContent,`Invalid output for tool ${r}: `)),h}};return this._registeredTools[r]=c,!this._capabilities.tools&&!this.transport&&this.registerCapabilities({tools:{listChanged:!0}}),this.ensureToolHandlersInitialized(),o(),c}_toolHandlersInitialized=!1;ensureToolHandlersInitialized(){this._toolHandlersInitialized||(this._toolHandlersInitialized=!0,this.oncalltool=async(r,n)=>{let i=this._registeredTools[r.name];if(!i)throw Error(`Tool ${r.name} not found`);return i.handler(r.arguments,n)},this.onlisttools=async(r,n)=>({tools:await Promise.all(Object.entries(this._registeredTools).filter(([i,e])=>e.enabled).map(async([i,e])=>{let o={name:i,title:e.title,description:e.description,inputSchema:e.inputSchema?await Ym(e.inputSchema,"input"):{type:"object",properties:{}}};return e.outputSchema&&(o.outputSchema=await Ym(e.outputSchema,"output")),e.annotations&&(o.annotations=e.annotations),e._meta&&(o._meta=e._meta),o}))}))}async sendToolListChanged(r={}){this._assertInitialized("sendToolListChanged"),await this.notification({method:"notifications/tools/list_changed",params:r})}getHostCapabilities(){return this._hostCapabilities}getHostVersion(){return this._hostInfo}getHostContext(){return this._hostContext}get ontoolinput(){return this.getEventHandler("toolinput")}set ontoolinput(r){this.setEventHandler("toolinput",r)}get ontoolinputpartial(){return this.getEventHandler("toolinputpartial")}set ontoolinputpartial(r){this.setEventHandler("toolinputpartial",r)}get ontoolresult(){return this.getEventHandler("toolresult")}set ontoolresult(r){this.setEventHandler("toolresult",r)}get ontoolcancelled(){return this.getEventHandler("toolcancelled")}set ontoolcancelled(r){this.setEventHandler("toolcancelled",r)}get onhostcontextchanged(){return this.getEventHandler("hostcontextchanged")}set onhostcontextchanged(r){this.setEventHandler("hostcontextchanged",r)}_onteardown;get onteardown(){return this._onteardown}set onteardown(r){this.warnIfRequestHandlerReplaced("onteardown",this._onteardown,r),this._onteardown=r,this.replaceRequestHandler(Gg,(n,i)=>{if(!this._onteardown)throw Error("No onteardown handler set");return this._onteardown(n.params,i)})}_oncalltool;get oncalltool(){return this._oncalltool}set oncalltool(r){this.warnIfRequestHandlerReplaced("oncalltool",this._oncalltool,r),this._oncalltool=r,this.replaceRequestHandler(yc,(n,i)=>{if(!this._oncalltool)throw Error("No oncalltool handler set");return this._oncalltool(n.params,i)})}_onlisttools;get onlisttools(){return this._onlisttools}set onlisttools(r){this.warnIfRequestHandlerReplaced("onlisttools",this._onlisttools,r),this._onlisttools=r,this.replaceRequestHandler(_c,(n,i)=>{if(!this._onlisttools)throw Error("No onlisttools handler set");return this._onlisttools(n.params,i)})}assertCapabilityForMethod(r){switch(r){case"sampling/createMessage":if(!this._hostCapabilities?.sampling)throw Error(`Host does not support sampling (required for ${r})`);break}}assertRequestHandlerCapability(r){switch(r){case"tools/call":case"tools/list":if(!this._capabilities.tools)throw Error(`Client does not support tool capability (required for ${r})`);return;case"ping":case"ui/resource-teardown":return;default:throw Error(`No handler for method ${r} registered`)}}assertNotificationCapability(r){}assertTaskCapability(r){throw Error("Tasks are not supported in MCP Apps")}assertTaskHandlerCapability(r){throw Error("Task handlers are not supported in MCP Apps")}async callServerTool(r,n){if(this._assertInitialized("callServerTool"),typeof r=="string")throw Error(`callServerTool() expects an object as its first argument, but received a string ("${r}"). Did you mean: callServerTool({ name: "${r}", arguments: { ... } })?`);return await this.request({method:"tools/call",params:r},xt,{onprogress:()=>{},resetTimeoutOnProgress:!0,...n})}async readServerResource(r,n){return this._assertInitialized("readServerResource"),await this.request({method:"resources/read",params:r},pc,n)}async listServerResources(r,n){return this._assertInitialized("listServerResources"),await this.request({method:"resources/list",params:r},mc,n)}async createSamplingMessage(r,n){this._assertInitialized("createSamplingMessage");let i=r.tools?xc:$c;return await this.request({method:"sampling/createMessage",params:r},i,n)}sendMessage(r,n){return this._assertInitialized("sendMessage"),this.request({method:"ui/message",params:r},Fg,n)}sendLog(r){return this.notification({method:"notifications/message",params:r})}updateModelContext(r,n){return this._assertInitialized("updateModelContext"),this.request({method:"ui/update-model-context",params:r},io,n)}openLink(r,n){return this._assertInitialized("openLink"),this.request({method:"ui/open-link",params:r},qg,n)}sendOpenLink=this.openLink;downloadFile(r,n){return this._assertInitialized("downloadFile"),this.request({method:"ui/download-file",params:r},Vg,n)}requestTeardown(r={}){return this.notification({method:"ui/notifications/request-teardown",params:r})}requestDisplayMode(r,n){return this._assertInitialized("requestDisplayMode"),this.request({method:"ui/request-display-mode",params:r},Xg,n)}sendSizeChanged(r){return this.notification({method:"ui/notifications/size-changed",params:r})}setupSizeChangedNotifications(){let r=!1,n=0,i=0,e=()=>{r||(r=!0,requestAnimationFrame(()=>{r=!1;let a=document.documentElement,c=a.style.height;a.style.height="max-content";let d=Math.ceil(a.getBoundingClientRect().height);a.style.height=c;let g=Math.ceil(window.innerWidth);(g!==n||d!==i)&&(n=g,i=d,this.sendSizeChanged({width:g,height:d}))}))};e();let o=new ResizeObserver(e);return o.observe(document.documentElement),o.observe(document.body),()=>o.disconnect()}async connect(r=new wc(window.parent,window.parent),n){if(this.transport)throw Error("App is already connected. Call close() before connecting again.");this._initializedSent=!1,await super.connect(r);try{let i=await this.request({method:"ui/initialize",params:{appCapabilities:this._capabilities,appInfo:this._appInfo,protocolVersion:Rg}},nh,n);if(i===void 0)throw Error(`Server sent invalid initialize result: ${i}`);this._hostCapabilities=i.hostCapabilities,this._hostInfo=i.hostInfo,this._hostContext=i.hostContext,await this.notification({method:"ui/notifications/initialized"}),this._initializedSent=!0,this.options?.autoResize&&this.setupSizeChangedNotifications()}catch(i){throw this.close(),i}}};var br=new bo({name:"Gemini Router Card",version:"1.0.0"},{});function ce(t){let r=document.getElementById(t);if(!r)throw new Error(`Missing #${t}`);return r}function zt(t){return t.trim().replace(/[-_]+/g," ").replace(/\s+/g," ").toUpperCase()}function nd(t){t&&(t.theme&&td(t.theme),t.styles?.variables&&rd(t.styles.variables))}function ih(t){let r=ce("tier-pill");r.textContent=zt(t.tier),r.className=`tier-pill tier-${t.tier}`,ce("model-title").textContent=zt(t.selectedModelDisplay||t.selectedModel),ce("model-sub").textContent=t.overrideApplied?`OVERRIDE ${zt(t.overrideSource)}`:"ANTIGRAVITY AUTO ROUTED",ce("savings-val").textContent=t.costEstimate.savingsPercent>0?`-${t.costEstimate.savingsPercent}%`:"0%",ce("meta-score").textContent=`SCORE: ${t.weightedScore}/100`,ce("meta-thinking").textContent=`THINKING: ${zt(t.thinkingLevel)}`,ce("meta-subagent").textContent=`SUBAGENT: ${zt(t.subagentTarget)}`,ce("meta-tokens").textContent=`CONTEXT: ~${t.totalContextTokens.toLocaleString()} TOK`;for(let n of["complexity","reasoning","coding","context"])ce(`p-${n}`).value=t.dimensions[n],ce(`v-${n}`).textContent=String(t.dimensions[n]);ce("rationale-text").textContent=t.rationale,ce("fallback-text").textContent=t.fallbackChain.length>0?`FALLBACK: ${t.fallbackChain.map(zt).join(" \u2192 ")}`:"FALLBACK: DISABLED"}br.ontoolinput=({arguments:t})=>{let r=typeof t?.prompt=="string"?t.prompt:"";r&&(ce("model-sub").textContent=`ROUTING: "${r.slice(0,60)}${r.length>60?"...":""}"`)};br.ontoolresult=t=>{t.structuredContent&&ih(t.structuredContent)};br.onhostcontextchanged=t=>nd(t);(async()=>(await br.connect(),nd(br.getHostContext())))();})();
+container holding the app. Specify either width or maxWidth, and either height or maxHeight.`),locale:s.string().optional().describe("User's language and region preference in BCP 47 format."),timeZone:s.string().optional().describe("User's timezone in IANA format."),userAgent:s.string().optional().describe("Host application identifier."),platform:s.union([s.literal("web"),s.literal("desktop"),s.literal("mobile")]).optional().describe("Platform type for responsive design decisions."),deviceCapabilities:s.object({touch:s.boolean().optional().describe("Whether the device supports touch input."),hover:s.boolean().optional().describe("Whether the device supports hover interactions.")}).optional().describe("Device input capabilities."),safeAreaInsets:s.object({top:s.number().describe("Top safe area inset in pixels."),right:s.number().describe("Right safe area inset in pixels."),bottom:s.number().describe("Bottom safe area inset in pixels."),left:s.number().describe("Left safe area inset in pixels.")}).optional().describe("Mobile safe area boundaries in pixels.")}).passthrough(),rh=s.object({method:s.literal("ui/notifications/host-context-changed"),params:ed.describe("Partial context update containing only changed fields.")}),Zx=s.object({method:s.literal("ui/update-model-context"),params:s.object({content:s.array($t).optional().describe("Context content blocks (text, image, etc.)."),structuredContent:s.record(s.string(),s.unknown().describe("Structured content for machine-readable context data.")).optional().describe("Structured content for machine-readable context data.")})}),Rx=s.object({method:s.literal("ui/initialize"),params:s.object({appInfo:lr.describe("App identification (name and version)."),appCapabilities:Yg.describe("Features and capabilities this app provides."),protocolVersion:s.string().describe("Protocol version this app supports.")})}),nh=s.object({protocolVersion:s.string().describe('Negotiated protocol version string (e.g., "2025-11-21").'),hostInfo:lr.describe("Host application identification and version."),hostCapabilities:Qg.describe("Features and capabilities provided by the host."),hostContext:ed.describe("Rich context about the host environment.")}).passthrough(),oh={target:"draft-2020-12"};async function Ym(t,r){let n=t["~standard"];if(n.jsonSchema)return n.jsonSchema[r](oh);if(n.vendor==="zod"){let{z:i}=await Promise.resolve().then(()=>(ar(),oc));return i.toJSONSchema(t,{io:r})}throw Error(`Schema (vendor: ${n.vendor}) does not implement Standard JSON Schema (~standard.jsonSchema). Use a library that does (zod v4, ArkType, Valibot) or wrap your schema accordingly.`)}async function Xm(t,r,n=""){let i=await t["~standard"].validate(r);if(i.issues){let e=i.issues.map(o=>{let a=o.path?.map(c=>typeof c=="object"?c.key:c).join(".");return a?`${a}: ${o.message}`:o.message}).join("; ");throw Error(n+e)}return i.value}function td(t){let r=document.documentElement;r.setAttribute("data-theme",t),r.style.colorScheme=t}function rd(t,r=document.documentElement){for(let[n,i]of Object.entries(t))i!==void 0&&r.style.setProperty(n,i)}var bo=class t extends Sc{_appInfo;_capabilities;options;_hostCapabilities;_hostInfo;_hostContext;_registeredTools={};_initializedSent=!1;_assertInitialized(r){if(this._initializedSent)return;let n=`[ext-apps] App.${r}() called before connect() completed the ui/initialize handshake. Await app.connect() before calling this method, or move data loading to an ontoolresult handler.`;if(this.options?.strict)throw Error(n);console.warn(`${n}. This will throw in a future release.`)}eventSchemas={toolinput:Hg,toolinputpartial:Jg,toolresult:th,toolcancelled:Bg,hostcontextchanged:rh};static ONE_SHOT_EVENTS=new Set(["toolinput","toolinputpartial","toolresult","toolcancelled"]);_everHadListener=new Set;_assertHandlerTiming(r){if(!t.ONE_SHOT_EVENTS.has(r)||this._everHadListener.has(r)||(this._everHadListener.add(r),!this._initializedSent))return;let n=`[ext-apps] "${String(r)}" handler registered after connect() completed the ui/initialize handshake. The host may have already sent this notification. Register handlers before calling app.connect().`;if(this.options?.strict)throw Error(n);console.warn(n)}setEventHandler(r,n){n&&this._assertHandlerTiming(r),super.setEventHandler(r,n)}addEventListener(r,n){this._assertHandlerTiming(r),super.addEventListener(r,n)}onEventDispatch(r,n){r==="hostcontextchanged"&&(this._hostContext={...this._hostContext,...n})}constructor(r,n={},i={autoResize:!0}){super(i),this._appInfo=r,this._capabilities=n,this.options=i,i.allowUnsafeEval||s.config({jitless:!0}),this.setRequestHandler(_t,e=>(console.log("Received ping:",e.params),{})),this.setEventHandler("hostcontextchanged",void 0)}registerCapabilities(r){if(this.transport)throw Error("Cannot register capabilities after transport is established");this._capabilities=Gm(this._capabilities,r)}registerTool(r,n,i){if(this._registeredTools[r])throw Error(`Tool ${r} is already registered`);let e=this,o=()=>{e._initializedSent&&e._capabilities.tools?.listChanged&&e.sendToolListChanged()},a=n.inputSchema!==void 0,c={title:n.title,description:n.description,inputSchema:n.inputSchema,outputSchema:n.outputSchema,annotations:n.annotations,_meta:n._meta,enabled:!0,enable(){this.enabled=!0,o()},disable(){this.enabled=!1,o()},update(d){Object.assign(this,d),o()},remove(){e._registeredTools[r]===c&&(delete e._registeredTools[r],o())},handler:async(d,g)=>{if(!c.enabled)throw Error(`Tool ${r} is disabled`);let h;if(a){let p=c.inputSchema,x=p?await Xm(p,d??{},`Invalid input for tool ${r}: `):d??{};h=await i(x,g)}else h=await i(g);return c.outputSchema&&!h.isError&&(h.structuredContent=await Xm(c.outputSchema,h.structuredContent,`Invalid output for tool ${r}: `)),h}};return this._registeredTools[r]=c,!this._capabilities.tools&&!this.transport&&this.registerCapabilities({tools:{listChanged:!0}}),this.ensureToolHandlersInitialized(),o(),c}_toolHandlersInitialized=!1;ensureToolHandlersInitialized(){this._toolHandlersInitialized||(this._toolHandlersInitialized=!0,this.oncalltool=async(r,n)=>{let i=this._registeredTools[r.name];if(!i)throw Error(`Tool ${r.name} not found`);return i.handler(r.arguments,n)},this.onlisttools=async(r,n)=>({tools:await Promise.all(Object.entries(this._registeredTools).filter(([i,e])=>e.enabled).map(async([i,e])=>{let o={name:i,title:e.title,description:e.description,inputSchema:e.inputSchema?await Ym(e.inputSchema,"input"):{type:"object",properties:{}}};return e.outputSchema&&(o.outputSchema=await Ym(e.outputSchema,"output")),e.annotations&&(o.annotations=e.annotations),e._meta&&(o._meta=e._meta),o}))}))}async sendToolListChanged(r={}){this._assertInitialized("sendToolListChanged"),await this.notification({method:"notifications/tools/list_changed",params:r})}getHostCapabilities(){return this._hostCapabilities}getHostVersion(){return this._hostInfo}getHostContext(){return this._hostContext}get ontoolinput(){return this.getEventHandler("toolinput")}set ontoolinput(r){this.setEventHandler("toolinput",r)}get ontoolinputpartial(){return this.getEventHandler("toolinputpartial")}set ontoolinputpartial(r){this.setEventHandler("toolinputpartial",r)}get ontoolresult(){return this.getEventHandler("toolresult")}set ontoolresult(r){this.setEventHandler("toolresult",r)}get ontoolcancelled(){return this.getEventHandler("toolcancelled")}set ontoolcancelled(r){this.setEventHandler("toolcancelled",r)}get onhostcontextchanged(){return this.getEventHandler("hostcontextchanged")}set onhostcontextchanged(r){this.setEventHandler("hostcontextchanged",r)}_onteardown;get onteardown(){return this._onteardown}set onteardown(r){this.warnIfRequestHandlerReplaced("onteardown",this._onteardown,r),this._onteardown=r,this.replaceRequestHandler(Gg,(n,i)=>{if(!this._onteardown)throw Error("No onteardown handler set");return this._onteardown(n.params,i)})}_oncalltool;get oncalltool(){return this._oncalltool}set oncalltool(r){this.warnIfRequestHandlerReplaced("oncalltool",this._oncalltool,r),this._oncalltool=r,this.replaceRequestHandler(yc,(n,i)=>{if(!this._oncalltool)throw Error("No oncalltool handler set");return this._oncalltool(n.params,i)})}_onlisttools;get onlisttools(){return this._onlisttools}set onlisttools(r){this.warnIfRequestHandlerReplaced("onlisttools",this._onlisttools,r),this._onlisttools=r,this.replaceRequestHandler(_c,(n,i)=>{if(!this._onlisttools)throw Error("No onlisttools handler set");return this._onlisttools(n.params,i)})}assertCapabilityForMethod(r){switch(r){case"sampling/createMessage":if(!this._hostCapabilities?.sampling)throw Error(`Host does not support sampling (required for ${r})`);break}}assertRequestHandlerCapability(r){switch(r){case"tools/call":case"tools/list":if(!this._capabilities.tools)throw Error(`Client does not support tool capability (required for ${r})`);return;case"ping":case"ui/resource-teardown":return;default:throw Error(`No handler for method ${r} registered`)}}assertNotificationCapability(r){}assertTaskCapability(r){throw Error("Tasks are not supported in MCP Apps")}assertTaskHandlerCapability(r){throw Error("Task handlers are not supported in MCP Apps")}async callServerTool(r,n){if(this._assertInitialized("callServerTool"),typeof r=="string")throw Error(`callServerTool() expects an object as its first argument, but received a string ("${r}"). Did you mean: callServerTool({ name: "${r}", arguments: { ... } })?`);return await this.request({method:"tools/call",params:r},xt,{onprogress:()=>{},resetTimeoutOnProgress:!0,...n})}async readServerResource(r,n){return this._assertInitialized("readServerResource"),await this.request({method:"resources/read",params:r},pc,n)}async listServerResources(r,n){return this._assertInitialized("listServerResources"),await this.request({method:"resources/list",params:r},mc,n)}async createSamplingMessage(r,n){this._assertInitialized("createSamplingMessage");let i=r.tools?xc:$c;return await this.request({method:"sampling/createMessage",params:r},i,n)}sendMessage(r,n){return this._assertInitialized("sendMessage"),this.request({method:"ui/message",params:r},Fg,n)}sendLog(r){return this.notification({method:"notifications/message",params:r})}updateModelContext(r,n){return this._assertInitialized("updateModelContext"),this.request({method:"ui/update-model-context",params:r},io,n)}openLink(r,n){return this._assertInitialized("openLink"),this.request({method:"ui/open-link",params:r},qg,n)}sendOpenLink=this.openLink;downloadFile(r,n){return this._assertInitialized("downloadFile"),this.request({method:"ui/download-file",params:r},Vg,n)}requestTeardown(r={}){return this.notification({method:"ui/notifications/request-teardown",params:r})}requestDisplayMode(r,n){return this._assertInitialized("requestDisplayMode"),this.request({method:"ui/request-display-mode",params:r},Xg,n)}sendSizeChanged(r){return this.notification({method:"ui/notifications/size-changed",params:r})}setupSizeChangedNotifications(){let r=!1,n=0,i=0,e=()=>{r||(r=!0,requestAnimationFrame(()=>{r=!1;let a=document.documentElement,c=a.style.height;a.style.height="max-content";let d=Math.ceil(a.getBoundingClientRect().height);a.style.height=c;let g=Math.ceil(window.innerWidth);(g!==n||d!==i)&&(n=g,i=d,this.sendSizeChanged({width:g,height:d}))}))};e();let o=new ResizeObserver(e);return o.observe(document.documentElement),o.observe(document.body),()=>o.disconnect()}async connect(r=new wc(window.parent,window.parent),n){if(this.transport)throw Error("App is already connected. Call close() before connecting again.");this._initializedSent=!1,await super.connect(r);try{let i=await this.request({method:"ui/initialize",params:{appCapabilities:this._capabilities,appInfo:this._appInfo,protocolVersion:Rg}},nh,n);if(i===void 0)throw Error(`Server sent invalid initialize result: ${i}`);this._hostCapabilities=i.hostCapabilities,this._hostInfo=i.hostInfo,this._hostContext=i.hostContext,await this.notification({method:"ui/notifications/initialized"}),this._initializedSent=!0,this.options?.autoResize&&this.setupSizeChangedNotifications()}catch(i){throw this.close(),i}}};var br=new bo({name:"Gemini Router Card",version:"1.0.0"},{});function ce(t){let r=document.getElementById(t);if(!r)throw new Error(`Missing #${t}`);return r}function zt(t){return t.trim().replace(/[-_]+/g," ").replace(/\s+/g," ").toUpperCase()}function nd(t){t&&(t.theme&&td(t.theme),t.styles?.variables&&rd(t.styles.variables))}function ih(t){let r=ce("tier-pill");r.textContent=zt(t.tier),r.className=`tier-pill tier-${t.tier}`,ce("model-title").textContent=zt(t.selectedModelDisplay||t.selectedModel),ce("model-sub").textContent=t.overrideApplied?`OVERRIDE ${zt(t.overrideSource)}`:"ANTIGRAVITY AUTO ROUTED",ce("savings-val").textContent=t.costEstimate.savingsPercent>0?`-${t.costEstimate.savingsPercent}%`:"0%",ce("meta-score").textContent=`SCORE: ${t.weightedScore}/100`,ce("meta-thinking").textContent=`THINKING EFFORT: ${zt(t.thinkingLevel)}`,ce("meta-subagent").textContent=`SUBAGENT: ${zt(t.subagentTarget)}`,ce("meta-tokens").textContent=`CONTEXT: ~${t.totalContextTokens.toLocaleString()} TOK`;for(let n of["complexity","reasoning","coding","context"]){let i=Math.max(0,Math.min(100,t.dimensions[n]));ce(`p-${n}`).style.width=`${i}%`,ce(`v-${n}`).textContent=String(i)}ce("rationale-text").textContent=t.rationale,ce("fallback-text").textContent=t.fallbackChain.length>0?`FALLBACK: ${t.fallbackChain.map(zt).join(" \u2192 ")}`:"FALLBACK: DISABLED"}br.ontoolinput=({arguments:t})=>{let r=typeof t?.prompt=="string"?t.prompt:"";r&&(ce("model-sub").textContent=`ROUTING: "${r.slice(0,60)}${r.length>60?"...":""}"`)};br.ontoolresult=t=>{t.structuredContent&&ih(t.structuredContent)};br.onhostcontextchanged=t=>nd(t);(async()=>(await br.connect(),nd(br.getHostContext())))();})();
 </script>
 </body>
 </html>

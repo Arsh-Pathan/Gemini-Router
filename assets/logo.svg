@@ -1,59 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" fill="none">
   <defs>
-    <!-- Smooth metallic Antigravity arch gradient legible on both #000000 dark and #FFFFFF light -->
-    <linearGradient id="agy-arch-grad" x1="128" y1="30" x2="128" y2="222" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9CA3AF" />
-      <stop offset="52%" stop-color="#6B7280" />
-      <stop offset="100%" stop-color="#374151" />
+    <!-- Tall parabolic Antigravity Arch gradient legible on pure black #000000, #0e0e10, and light #ffffff -->
+    <linearGradient id="agy-arch-fill" x1="128" y1="26" x2="128" y2="226" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4E6EC" />
+      <stop offset="48%" stop-color="#8B909D" />
+      <stop offset="100%" stop-color="#3E424C" />
     </linearGradient>
-    <linearGradient id="agy-arch-edge" x1="44" y1="40" x2="212" y2="216" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E5E7EB" stop-opacity="0.7" />
-      <stop offset="50%" stop-color="#9CA3AF" stop-opacity="0.35" />
-      <stop offset="100%" stop-color="#4B5563" stop-opacity="0.6" />
-    </linearGradient>
-    <!-- Four-color Gemini sparkle gradients matching Antigravity model picker -->
-    <linearGradient id="gemini-blue-red" x1="128" y1="122" x2="128" y2="196" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4285F4" />
-      <stop offset="100%" stop-color="#EA4335" />
-    </linearGradient>
-    <linearGradient id="gemini-yellow-green" x1="92" y1="158" x2="164" y2="158" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FBBC05" />
-      <stop offset="100%" stop-color="#34A853" />
+    <linearGradient id="agy-arch-rim" x1="48" y1="32" x2="208" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55" />
+      <stop offset="55%" stop-color="#9CA3AF" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#4B5563" stop-opacity="0.4" />
     </linearGradient>
   </defs>
 
-  <!-- Original Antigravity parabolic floating arch (~10% transparent padding) -->
+  <!-- Sculpted Antigravity Arch silhouette (~10% transparent padding) -->
   <path
-    d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z"
-    fill="url(#agy-arch-grad)"
-    stroke="url(#agy-arch-edge)"
-    stroke-width="3.5"
+    d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z"
+    fill="url(#agy-arch-fill)"
+    stroke="url(#agy-arch-rim)"
+    stroke-width="2.5"
     stroke-linejoin="round"
   />
 
-  <!-- Floating 4-color Gemini routing sparkle beneath the arch apex -->
-  <path
-    d="M 128 134 C 130.5 151, 137 157.5, 154 160 C 137 162.5, 130.5 169, 128 186 C 125.5 169, 119 162.5, 102 160 C 119 157.5, 125.5 151, 128 134 Z"
-    fill="url(#gemini-blue-red)"
-  />
-  <path
-    d="M 128 134 C 125.5 151, 119 157.5, 102 160 L 128 160 Z"
-    fill="#FBBC05"
-    opacity="0.92"
-  />
-  <path
-    d="M 154 160 C 137 162.5, 130.5 169, 128 186 L 128 160 Z"
-    fill="#34A853"
-    opacity="0.92"
-  />
-  <path
-    d="M 128 134 C 130.5 151, 137 157.5, 154 160 L 128 160 Z"
-    fill="#4285F4"
-    opacity="0.95"
-  />
-  <path
-    d="M 102 160 C 119 157.5, 125.5 151, 128 134 Z"
-    fill="#EA4335"
-    opacity="0.25"
-  />
+  <!-- Four-color Gemini Sparkle poised at the arch opening -->
+  <path d="M 128 140 C 130.4 156, 136 161.6, 152 164 C 136 166.4, 130.4 172, 128 188 C 125.6 172, 120 166.4, 104 164 C 120 161.6, 125.6 156, 128 140 Z" fill="#4285F4" />
+  <path d="M 128 140 C 125.6 156, 120 161.6, 104 164 L 128 164 Z" fill="#FBBC05" />
+  <path d="M 152 164 C 136 166.4, 130.4 172, 128 188 L 128 164 Z" fill="#34A853" />
+  <path d="M 128 164 L 104 164 C 120 166.4, 125.6 172, 128 188 Z" fill="#EA4335" />
 </svg>

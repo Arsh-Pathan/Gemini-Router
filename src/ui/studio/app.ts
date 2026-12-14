@@ -44,8 +44,8 @@ interface StudioState {
     allowFallbackOnOverride: boolean;
   };
   overrides: {
-    global?: { model?: string; tier?: string } | null;
-    sessions: Record<string, { model?: string; tier?: string }>;
+    global?: { model?: string; tier?: string; thinkingLevel?: string } | null;
+    sessions: Record<string, { model?: string; tier?: string; thinkingLevel?: string }>;
   };
   circuits: Record<
     string,
@@ -70,7 +70,6 @@ interface StudioState {
       savingsPercent: number;
     }>;
   };
-  hasApiKey: boolean;
   initialTab?: string;
   initialClassification?: ClassificationPayload | null;
 }
@@ -84,9 +83,10 @@ const SAMPLE_PROMPTS: Record<string, string> = {
 };
 
 const app = new App({ name: "Gemini Router Studio", version: "1.0.0" }, {});
-let latestClassification: ClassificationPayload | null = null;
 let currentState: StudioState | null = null;
-let themeMode: "auto" | "obsidian" | "light" = "auto";
+let themeMode: "auto" | "dark" | "light" = "auto";
+let simulatedContextTokens = 0;
+let pinnedThinking: string = "";
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -94,44 +94,68 @@ function $(id: string): HTMLElement {
   return el;
 }
 
-/** Formats any model, provider, subagent, or preset identifier in CAPITAL LETTERS WITHOUT HYPHENS. */
+/** Formats any provider, model, subagent, or preset identifier in CAPITAL LETTERS WITHOUT HYPHENS. */
 function formatUpperNoHyphens(value: string): string {
   return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
 }
 
 function applyContextTheme(ctx: ReturnType<App["getHostContext"]>) {
-  if (!ctx) return;
-  if (themeMode === "auto") {
-    if (ctx.theme) applyDocumentTheme(ctx.theme);
-    if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
-  }
+  if (!ctx || themeMode !== "auto") return;
+  if (ctx.theme) applyDocumentTheme(ctx.theme);
+  if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
 }
 
-function setThemeChoice(choice: "auto" | "obsidian" | "light") {
-  themeMode = choice;
+function setThemeMode(mode: "auto" | "dark" | "light") {
+  themeMode = mode;
   const root = document.documentElement;
-  if (choice === "auto") {
+  if (mode === "auto") {
     root.removeAttribute("data-theme");
     applyContextTheme(app.getHostContext());
   } else {
-    root.setAttribute("data-theme", choice);
+    root.setAttribute("data-theme", mode);
   }
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
-    btn.classList.toggle("active", btn.dataset.themeChoice === choice);
+  $("theme-label").textContent = mode.toUpperCase();
+}
+
+function closeAllPopovers() {
+  for (const pop of document.querySelectorAll<HTMLElement>(".dark-popover")) {
+    pop.hidden = true;
+  }
+  for (const btn of document.querySelectorAll<HTMLElement>("[aria-expanded]")) {
+    if (btn.id !== "btn-toggle-rail") {
+      btn.setAttribute("aria-expanded", "false");
+      btn.classList.remove("active");
+    }
   }
 }
 
-function switchTab(tabId: string) {
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+function togglePopover(btnId: string, popId: string) {
+  const pop = $(popId);
+  const btn = $(btnId);
+  const willOpen = pop.hidden;
+  closeAllPopovers();
+  if (willOpen) {
+    pop.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    btn.classList.add("active");
+  }
+}
+
+function switchRailTab(tabName: "telemetry" | "rules" | "health") {
+  const tabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.rail-tabs [role="tab"]')
+  );
+  const panels = Array.from(
+    document.querySelectorAll<HTMLElement>('.rail-body [role="tabpanel"]')
+  );
 
   for (const tab of tabs) {
-    const selected = tab.id === `tab-${tabId}`;
+    const selected = tab.id === `rtab-${tabName}`;
     tab.setAttribute("aria-selected", selected ? "true" : "false");
     tab.tabIndex = selected ? 0 : -1;
   }
   for (const panel of panels) {
-    const active = panel.id === `panel-${tabId}`;
+    const active = panel.id === `rpanel-${tabName}`;
     if (active) {
       panel.removeAttribute("hidden");
       panel.tabIndex = 0;
@@ -142,93 +166,280 @@ function switchTab(tabId: string) {
   }
 }
 
-function renderClassification(c: ClassificationPayload) {
-  latestClassification = c;
-  const badge = $("decision-tier-badge");
-  badge.textContent = formatUpperNoHyphens(c.tier);
-  badge.className = `tier-badge tier-${c.tier}`;
+function createSparkleSvg(): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
 
-  $("decision-model").textContent = formatUpperNoHyphens(
+  const paths = [
+    { d: "M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z", fill: "#4285F4" },
+    { d: "M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z", fill: "#FBBC05" },
+    { d: "M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z", fill: "#34A853" },
+    { d: "M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z", fill: "#EA4335" },
+  ];
+  for (const spec of paths) {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", spec.d);
+    p.setAttribute("fill", spec.fill);
+    svg.appendChild(p);
+  }
+  return svg;
+}
+
+function appendRoutingTurn(promptText: string, c: ClassificationPayload) {
+  $("welcome-hero").hidden = true;
+  const thread = $("chat-thread");
+  thread.hidden = false;
+
+  // User prompt bubble
+  const userRow = document.createElement("div");
+  userRow.className = "msg-user-row";
+  const bubble = document.createElement("div");
+  bubble.className = "msg-user-bubble";
+  bubble.textContent = promptText;
+  userRow.appendChild(bubble);
+
+  // Assistant Routing Card
+  const card = document.createElement("article");
+  card.className = "route-card";
+
+  const head = document.createElement("div");
+  head.className = "route-card-head";
+
+  const titleLeft = document.createElement("div");
+  titleLeft.className = "route-model-title";
+  const modelNameEl = document.createElement("span");
+  modelNameEl.className = "route-model-name";
+  modelNameEl.textContent = formatUpperNoHyphens(
     c.selectedModelDisplay || c.selectedModel
   );
-  $("decision-meta").textContent = c.overrideApplied
-    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}`
-    : `CONFIDENCE ${Math.round(c.confidence * 100)}%`;
+  titleLeft.append(createSparkleSvg(), modelNameEl);
 
-  const savingsEl = $("decision-savings");
-  savingsEl.textContent =
+  const badges = document.createElement("div");
+  badges.className = "route-badges";
+
+  const tierPill = document.createElement("span");
+  tierPill.className = `route-pill tier-${c.tier}`;
+  tierPill.textContent = formatUpperNoHyphens(c.tier);
+
+  const thinkPill = document.createElement("span");
+  thinkPill.className = "route-pill";
+  thinkPill.textContent = `THINKING ${formatUpperNoHyphens(c.thinkingLevel)}`;
+
+  const savPill = document.createElement("span");
+  savPill.className = "route-pill savings";
+  savPill.textContent =
     c.costEstimate.savingsPercent > 0
-      ? `-${c.costEstimate.savingsPercent}%`
-      : "0% BASELINE";
+      ? `-${c.costEstimate.savingsPercent}% SAVINGS`
+      : "BASELINE";
 
-  $("pipe-tokens").textContent = c.totalContextTokens.toLocaleString();
-  $("pipe-score").textContent = `${c.weightedScore}/100`;
-  $("pipe-subagent").textContent = formatUpperNoHyphens(c.subagentTarget);
-  $("pipe-thinking").textContent = formatUpperNoHyphens(c.thinkingLevel);
+  badges.append(tierPill, thinkPill, savPill);
+  head.append(titleLeft, badges);
 
-  for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
-    const val = c.dimensions[axis];
-    ($(`bar-${axis}`) as HTMLProgressElement).value = val;
-    $(`val-${axis}`).textContent = String(val);
+  // 4-axis sleek custom bars
+  const grid = document.createElement("div");
+  grid.className = "route-metrics-grid";
+  for (const [label, key] of [
+    ["COMPLEXITY", "complexity"],
+    ["REASONING", "reasoning"],
+    ["CODING", "coding"],
+    ["CONTEXT", "context"],
+  ] as const) {
+    const val = c.dimensions[key];
+    const cell = document.createElement("div");
+    cell.className = "metric-cell";
+
+    const top = document.createElement("div");
+    top.className = "metric-top";
+    const kEl = document.createElement("span");
+    kEl.textContent = label;
+    const vEl = document.createElement("span");
+    vEl.className = "mono";
+    vEl.textContent = String(val);
+    top.append(kEl, vEl);
+
+    const track = document.createElement("div");
+    track.className = "meter-track";
+    const fill = document.createElement("div");
+    fill.className = "meter-fill";
+    fill.style.width = `${Math.max(0, Math.min(100, val))}%`;
+    track.appendChild(fill);
+
+    cell.append(top, track);
+    grid.appendChild(cell);
   }
 
-  const signalsEl = $("decision-signals");
-  signalsEl.replaceChildren();
-  for (const sig of c.signals.slice(0, 5)) {
-    const span = document.createElement("span");
-    span.className = "signal-tag";
-    const sign = sig.impact >= 0 ? "+" : "";
-    span.textContent = `${sig.label} (${sign}${sig.impact})`;
-    signalsEl.appendChild(span);
-  }
-
-  $("decision-rationale").textContent = c.rationale;
-  $("decision-fallback").textContent =
+  const metaLine = document.createElement("div");
+  metaLine.className = "route-meta-line mono";
+  metaLine.textContent = `SCORE ${c.weightedScore}/100 · SUBAGENT ${formatUpperNoHyphens(
+    c.subagentTarget
+  )} · ~${c.totalContextTokens.toLocaleString()} TOK · FALLBACK: ${
     c.fallbackChain.length > 0
       ? c.fallbackChain.map(formatUpperNoHyphens).join(" → ")
-      : "DISABLED";
+      : "DISABLED"
+  }`;
 
-  const attachBtn = $("btn-attach-ctx") as HTMLButtonElement;
+  const signalsDiv = document.createElement("div");
+  signalsDiv.className = "route-signals";
+  for (const sig of c.signals.slice(0, 5)) {
+    const chip = document.createElement("span");
+    chip.className = "signal-chip";
+    chip.textContent = `${sig.label} (${sig.impact >= 0 ? "+" : ""}${sig.impact})`;
+    signalsDiv.appendChild(chip);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "route-actions";
+
+  const drillSlot = document.createElement("div");
+
+  for (const [errType, btnLabel] of [
+    ["rate_limit_429", "Simulate 429 Fallback"],
+    ["overloaded_503", "Simulate 503 Overload"],
+  ] as const) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "action-btn";
+    btn.textContent = btnLabel;
+    btn.addEventListener("click", async () => {
+      await runInlineDrill(c.cleanedPrompt, errType, drillSlot);
+    });
+    actions.appendChild(btn);
+  }
+
   const caps = app.getHostCapabilities();
-  attachBtn.hidden = !caps?.updateModelContext;
+  if (caps?.updateModelContext) {
+    const attachBtn = document.createElement("button");
+    attachBtn.type = "button";
+    attachBtn.className = "action-btn";
+    attachBtn.textContent = "Attach to Prompt";
+    attachBtn.addEventListener("click", async () => {
+      await app.updateModelContext({
+        content: [
+          {
+            type: "text",
+            text: `Gemini Router Plan: model=${c.selectedModel}, tier=${c.tier}, thinking=${c.thinkingLevel}, subagent=${c.subagentTarget}`,
+            _meta: {
+              "com.google.antigravity/ui": {
+                label: `Route -> ${formatUpperNoHyphens(c.selectedModelDisplay)}`,
+              },
+            },
+          } as unknown as { type: "text"; text: string },
+        ],
+      });
+      attachBtn.textContent = "Attached ✓";
+    });
+    actions.appendChild(attachBtn);
+  }
+
+  card.append(head, grid, metaLine, signalsDiv, actions, drillSlot);
+  thread.append(userRow, card);
+
+  const scroller = $("ag-scroll-area");
+  scroller.scrollTop = scroller.scrollHeight;
+}
+
+async function runInlineDrill(
+  prompt: string,
+  simulateError: string,
+  targetEl: HTMLElement
+) {
+  const res = await app.callServerTool({
+    name: "app_simulate_fallback",
+    arguments: { prompt, simulateError, persistCircuit: false },
+  });
+  const sc = res.structuredContent as {
+    execution?: {
+      executedModel: string;
+      fallbackTriggered: boolean;
+      classification: { selectedModel: string };
+      attempts: Array<{
+        model: string;
+        attemptNumber: number;
+        status: string;
+        error?: string;
+      }>;
+    };
+    analytics?: StudioState["analytics"];
+  };
+  if (sc?.execution) {
+    renderDrillInto(targetEl, sc.execution);
+  }
+  if (sc?.analytics && currentState) {
+    renderState({ ...currentState, analytics: sc.analytics });
+  }
+}
+
+function renderDrillInto(
+  container: HTMLElement,
+  ex: {
+    executedModel: string;
+    fallbackTriggered: boolean;
+    classification: { selectedModel: string };
+    attempts: Array<{
+      model: string;
+      attemptNumber: number;
+      status: string;
+      error?: string;
+    }>;
+  }
+) {
+  container.replaceChildren();
+  const box = document.createElement("div");
+  box.className = "drill-trace";
+
+  const head = document.createElement("div");
+  head.className = "mono";
+  head.textContent = `${formatUpperNoHyphens(
+    ex.classification.selectedModel
+  )} → ${formatUpperNoHyphens(ex.executedModel)} (${
+    ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"
+  })`;
+  box.appendChild(head);
+
+  for (const a of ex.attempts) {
+    const line = document.createElement("div");
+    line.className = "muted-xs mono";
+    line.style.marginTop = "4px";
+    line.textContent = `• ${formatUpperNoHyphens(a.model)} (#${a.attemptNumber}): ${a.status.toUpperCase()}${
+      a.error ? ` — ${a.error}` : ""
+    }`;
+    box.appendChild(line);
+  }
+  container.appendChild(box);
 }
 
 function renderState(state: StudioState) {
   currentState = state;
 
-  const activeOvr = state.overrides.global?.model || state.overrides.global?.tier;
-  $("pill-mode").textContent = activeOvr
-    ? `PINNED: ${formatUpperNoHyphens(activeOvr)}`
-    : "AUTO ROUTING";
-  $("pill-preset").textContent = formatUpperNoHyphens(state.preferences.preset);
-  $("pill-api").textContent = state.hasApiKey
-    ? "LIVE GEMINI API READY"
-    : "LOCAL / DRY RUN READY";
-
-  // Model picker active checkmark
   const scope = ($("override-scope") as HTMLSelectElement).value;
   const rule =
     scope === "global" ? state.overrides.global : state.overrides.sessions.default;
   const currentModel = rule?.model ?? "";
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".picker-row")) {
-    btn.classList.toggle("active", (btn.dataset.model ?? "") === currentModel);
+
+  $("model-trigger-label").textContent = currentModel
+    ? formatUpperNoHyphens(currentModel)
+    : "AUTO ROUTING";
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".model-opt")) {
+    opt.classList.toggle("selected", (opt.dataset.model ?? "") === currentModel);
   }
 
-  // Preset buttons
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-btn")) {
-    btn.classList.toggle("active", btn.dataset.preset === state.preferences.preset);
+  const presetLabel = formatUpperNoHyphens(state.preferences.preset);
+  $("hdr-preset-chip").textContent = presetLabel;
+  $("preset-trigger-label").textContent = presetLabel;
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".preset-opt")) {
+    opt.classList.toggle("selected", opt.dataset.preset === state.preferences.preset);
   }
 
-  // Weights & thresholds
+  // Rules sliders & toggles
   const w = state.preferences.weights;
-  const setSlider = (id: string, val: number) => {
-    ($(`w-${id}`) as HTMLInputElement).value = String(Math.round(val * 100));
-    $(`w-${id}-val`).textContent = `${Math.round(val * 100)}%`;
-  };
-  setSlider("complexity", w.complexity);
-  setSlider("reasoning", w.reasoning);
-  setSlider("coding", w.coding);
-  setSlider("context", w.context);
+  for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
+    const pct = Math.round(w[axis] * 100);
+    ($(`w-${axis}`) as HTMLInputElement).value = String(pct);
+    $(`w-${axis}-val`).textContent = `${pct}%`;
+  }
 
   ($("t-balanced") as HTMLInputElement).value = String(state.preferences.thresholds.balanced);
   ($("t-frontier") as HTMLInputElement).value = String(state.preferences.thresholds.frontier);
@@ -240,7 +451,7 @@ function renderState(state: StudioState) {
   ($("chk-fallback-ovr") as HTMLInputElement).checked =
     state.preferences.allowFallbackOnOverride;
 
-  // Circuits (safe DOM nodes, uppercase hyphen-free model names)
+  // Circuits (XSS-safe DOM nodes, uppercase hyphen-free model names)
   const circuitEl = $("circuit-list");
   circuitEl.replaceChildren();
   for (const [model, rec] of Object.entries(state.circuits)) {
@@ -253,22 +464,22 @@ function renderState(state: StudioState) {
     nameEl.textContent = formatUpperNoHyphens(model);
 
     const metaEl = document.createElement("div");
-    metaEl.className = "model-meta";
-    const errSuffix = rec.lastError ? ` · ${rec.lastError.slice(0, 48)}` : "";
-    metaEl.textContent = `OK: ${rec.totalSuccesses} · FAIL: ${rec.totalFailures}${errSuffix}`;
+    metaEl.className = "muted-xs mono";
+    const errSuffix = rec.lastError ? ` · ${rec.lastError.slice(0, 36)}` : "";
+    metaEl.textContent = `OK ${rec.totalSuccesses} · FAIL ${rec.totalFailures}${errSuffix}`;
     info.append(nameEl, metaEl);
 
     const stateEl = document.createElement("span");
     stateEl.className = `mono state-${rec.state}`;
-    const stateStrong = document.createElement("strong");
-    stateStrong.textContent = formatUpperNoHyphens(rec.state);
-    stateEl.appendChild(stateStrong);
+    const strong = document.createElement("strong");
+    strong.textContent = formatUpperNoHyphens(rec.state);
+    stateEl.appendChild(strong);
 
     row.append(info, stateEl);
     circuitEl.appendChild(row);
   }
 
-  // Analytics
+  // Telemetry KPIs & custom distribution bars
   const a = state.analytics;
   $("kpi-total").textContent = String(a.totalRouted);
   $("kpi-score").textContent = `${a.averageScore}/100`;
@@ -284,42 +495,44 @@ function renderState(state: StudioState) {
     const label = document.createElement("span");
     label.className = "mono";
     label.textContent = formatUpperNoHyphens(model);
-    const prog = document.createElement("progress");
-    prog.max = maxCount;
-    prog.value = count;
     const num = document.createElement("span");
     num.className = "mono";
     num.textContent = String(count);
-    row.append(label, prog, num);
+
+    const track = document.createElement("div");
+    track.className = "meter-track";
+    const fill = document.createElement("div");
+    fill.className = "meter-fill";
+    fill.style.width = `${Math.round((count / maxCount) * 100)}%`;
+    track.appendChild(fill);
+
+    row.append(label, num, track);
     distEl.appendChild(row);
   }
 
-  const tbody = $("history-tbody");
-  tbody.replaceChildren();
+  // Recent history
+  const histEl = $("history-list");
+  histEl.replaceChildren();
   if (a.recentDecisions.length === 0) {
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = 4;
-    td.className = "help-text";
-    td.textContent = "No routing decisions recorded yet.";
-    tr.appendChild(td);
-    tbody.appendChild(tr);
+    const empty = document.createElement("div");
+    empty.className = "muted-xs";
+    empty.textContent = "No routing decisions recorded yet.";
+    histEl.appendChild(empty);
   } else {
-    for (const item of a.recentDecisions.slice(0, 15)) {
-      const tr = document.createElement("tr");
-      const tdPrompt = document.createElement("td");
-      tdPrompt.textContent = item.promptPreview;
-      const tdModel = document.createElement("td");
-      tdModel.className = "mono";
-      tdModel.textContent = formatUpperNoHyphens(item.executedModel);
-      const tdScore = document.createElement("td");
-      tdScore.className = "mono";
-      tdScore.textContent = String(item.weightedScore);
-      const tdSav = document.createElement("td");
-      tdSav.className = "mono";
-      tdSav.textContent = `${item.savingsPercent}%`;
-      tr.append(tdPrompt, tdModel, tdScore, tdSav);
-      tbody.appendChild(tr);
+    for (const item of a.recentDecisions.slice(0, 12)) {
+      const card = document.createElement("div");
+      card.className = "history-item";
+      const p = document.createElement("div");
+      p.textContent = item.promptPreview;
+      const meta = document.createElement("div");
+      meta.className = "history-item-top mono";
+      const left = document.createElement("span");
+      left.textContent = formatUpperNoHyphens(item.executedModel);
+      const right = document.createElement("span");
+      right.textContent = `${item.weightedScore}/100 · -${item.savingsPercent}%`;
+      meta.append(left, right);
+      card.append(p, meta);
+      histEl.appendChild(card);
     }
   }
 }
@@ -331,23 +544,35 @@ async function refreshState() {
   }
 }
 
-async function runClassification() {
-  const prompt = ($("prompt-input") as HTMLTextAreaElement).value.trim();
-  if (!prompt) return;
-  const ctxTokens = Number(($("ctx-slider") as HTMLInputElement).value);
+async function submitPrompt(explicitText?: string) {
+  const textarea = $("prompt-input") as HTMLTextAreaElement;
+  const raw = (explicitText ?? textarea.value).trim();
+  if (!raw) return;
+
+  const effectivePrompt =
+    pinnedThinking && !raw.includes("@thinking:")
+      ? `@thinking:${pinnedThinking} ${raw}`
+      : raw;
+
+  if (!explicitText) {
+    textarea.value = "";
+    textarea.style.height = "auto";
+  }
+
   const res = await app.callServerTool({
     name: "app_test_prompt",
     arguments: {
-      prompt,
-      contextTokens: ctxTokens > 0 ? ctxTokens : undefined,
+      prompt: effectivePrompt,
+      contextTokens: simulatedContextTokens > 0 ? simulatedContextTokens : undefined,
       recordTelemetry: true,
     },
   });
+
   const sc = res.structuredContent as
     | { classification?: ClassificationPayload; analytics?: StudioState["analytics"] }
     | undefined;
   if (sc?.classification) {
-    renderClassification(sc.classification);
+    appendRoutingTurn(raw, sc.classification);
   }
   if (sc?.analytics && currentState) {
     renderState({ ...currentState, analytics: sc.analytics });
@@ -355,76 +580,122 @@ async function runClassification() {
 }
 
 function wireEvents() {
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
-    btn.addEventListener("click", () => {
-      const choice = (btn.dataset.themeChoice ?? "auto") as
-        | "auto"
-        | "obsidian"
-        | "light";
-      setThemeChoice(choice);
-    });
-  }
+  $("btn-new-chat").addEventListener("click", () => {
+    $("chat-thread").replaceChildren();
+    $("chat-thread").hidden = true;
+    $("welcome-hero").hidden = false;
+  });
 
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-  tabs.forEach((tab, idx) => {
-    const id = tab.id.replace("tab-", "");
-    tab.addEventListener("click", () => switchTab(id));
+  $("btn-theme-cycle").addEventListener("click", () => {
+    const order: Array<"auto" | "dark" | "light"> = ["auto", "dark", "light"];
+    const next = order[(order.indexOf(themeMode) + 1) % order.length] ?? "auto";
+    setThemeMode(next);
+  });
+
+  $("btn-toggle-rail").addEventListener("click", () => {
+    const rail = $("router-rail");
+    const btn = $("btn-toggle-rail");
+    const nextHidden = !rail.hidden;
+    rail.hidden = nextHidden;
+    btn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
+    btn.classList.toggle("active", !nextHidden);
+  });
+
+  // Rail tablist keyboard + click
+  const rTabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.rail-tabs [role="tab"]')
+  );
+  rTabs.forEach((tab, idx) => {
+    const id = tab.id.replace("rtab-", "") as "telemetry" | "rules" | "health";
+    tab.addEventListener("click", () => switchRailTab(id));
     tab.addEventListener("keydown", (e) => {
       let nextIdx = -1;
-      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
-      if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
-      if (e.key === "Home") nextIdx = 0;
-      if (e.key === "End") nextIdx = tabs.length - 1;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % rTabs.length;
+      if (e.key === "ArrowLeft") nextIdx = (idx - 1 + rTabs.length) % rTabs.length;
       if (nextIdx >= 0) {
         e.preventDefault();
-        const target = tabs[nextIdx];
+        const target = rTabs[nextIdx];
         if (target) {
           target.focus();
-          switchTab(target.id.replace("tab-", ""));
+          switchRailTab(
+            target.id.replace("rtab-", "") as "telemetry" | "rules" | "health"
+          );
         }
       }
     });
   });
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".chip-btn")) {
+  // Sample hero prompt chips
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".prompt-chip")) {
     btn.addEventListener("click", () => {
-      const key = btn.dataset.sample ?? "simple";
-      ($("prompt-input") as HTMLTextAreaElement).value = SAMPLE_PROMPTS[key] ?? "";
-      void runClassification();
+      const sample = SAMPLE_PROMPTS[btn.dataset.sample ?? "simple"] ?? "";
+      void submitPrompt(sample);
     });
   }
 
-  $("ctx-slider").addEventListener("input", (e) => {
-    const val = Number((e.target as HTMLInputElement).value);
-    $("ctx-value").textContent = val > 0 ? val.toLocaleString() : "AUTO";
+  // Composer textarea auto-grow + IME-safe Enter submit
+  const textarea = $("prompt-input") as HTMLTextAreaElement;
+  textarea.addEventListener("input", () => {
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(130, textarea.scrollHeight)}px`;
+  });
+  textarea.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      void submitPrompt();
+    }
+  });
+  $("btn-send").addEventListener("click", () => void submitPrompt());
+
+  // Popover toggles
+  $("btn-ctx-pop").addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePopover("btn-ctx-pop", "pop-context");
+  });
+  $("btn-model-pop").addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePopover("btn-model-pop", "pop-model");
+  });
+  $("btn-think-pop").addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePopover("btn-think-pop", "pop-thinking");
+  });
+  $("btn-preset-pop").addEventListener("click", (e) => {
+    e.stopPropagation();
+    togglePopover("btn-preset-pop", "pop-preset");
   });
 
-  $("btn-analyze").addEventListener("click", () => void runClassification());
+  document.addEventListener("click", (e) => {
+    if (!(e.target as HTMLElement)?.closest(".popover-anchor")) {
+      closeAllPopovers();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAllPopovers();
+  });
 
-  $("btn-attach-ctx").addEventListener("click", async () => {
-    if (!latestClassification) return;
-    await app.updateModelContext({
-      content: [
-        {
-          type: "text",
-          text: `Gemini Router Plan: model=${latestClassification.selectedModel}, tier=${latestClassification.tier}, thinking=${latestClassification.thinkingLevel}, subagent=${latestClassification.subagentTarget}`,
-          _meta: {
-            "com.google.antigravity/ui": {
-              label: `Route -> ${formatUpperNoHyphens(latestClassification.selectedModelDisplay)}`,
-            },
-          },
-        } as unknown as { type: "text"; text: string },
-      ],
+  // Simulated context selection
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".ctx-opt")) {
+    opt.addEventListener("click", () => {
+      simulatedContextTokens = Number(opt.dataset.ctx ?? "0");
+      for (const o of document.querySelectorAll<HTMLButtonElement>(".ctx-opt")) {
+        o.classList.toggle("selected", o === opt);
+      }
+      const badge = $("ctx-badge");
+      if (simulatedContextTokens > 0) {
+        badge.textContent = `${Math.round(simulatedContextTokens / 1000)}K CTX`;
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
+      closeAllPopovers();
     });
-  });
+  }
 
-  $("override-scope").addEventListener("change", () => {
-    if (currentState) renderState(currentState);
-  });
-
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".picker-row")) {
-    btn.addEventListener("click", async () => {
-      const model = btn.dataset.model ?? "";
+  // Model override selection
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".model-opt")) {
+    opt.addEventListener("click", async () => {
+      const model = opt.dataset.model ?? "";
       const scope = ($("override-scope") as HTMLSelectElement).value as
         | "global"
         | "session";
@@ -432,29 +703,45 @@ function wireEvents() {
         name: "app_set_override",
         arguments: model ? { scope, model } : { scope, clear: true },
       });
+      closeAllPopovers();
       await refreshState();
-      if (($("prompt-input") as HTMLTextAreaElement).value.trim()) {
-        await runClassification();
-      }
     });
   }
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-btn")) {
-    btn.addEventListener("click", async () => {
-      const preset = btn.dataset.preset ?? "balanced";
+  // Thinking effort selection
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".think-opt")) {
+    opt.addEventListener("click", () => {
+      pinnedThinking = opt.dataset.think ?? "";
+      for (const o of document.querySelectorAll<HTMLButtonElement>(".think-opt")) {
+        o.classList.toggle("selected", o === opt);
+      }
+      $("think-trigger-label").textContent = pinnedThinking
+        ? `THINKING ${formatUpperNoHyphens(pinnedThinking)}`
+        : "THINKING AUTO";
+      closeAllPopovers();
+    });
+  }
+
+  // Preset selection
+  for (const opt of document.querySelectorAll<HTMLButtonElement>(".preset-opt")) {
+    opt.addEventListener("click", async () => {
+      const preset = opt.dataset.preset ?? "balanced";
       await app.callServerTool({
         name: "app_save_preferences",
         arguments: { patch: { preset } },
       });
-      $("prefs-status").textContent = `Applied preset: ${formatUpperNoHyphens(preset)}`;
+      closeAllPopovers();
       await refreshState();
     });
   }
 
+  $("override-scope").addEventListener("change", () => {
+    if (currentState) renderState(currentState);
+  });
+
   for (const axis of ["complexity", "reasoning", "coding", "context"]) {
     $(`w-${axis}`).addEventListener("input", (e) => {
-      const v = (e.target as HTMLInputElement).value;
-      $(`w-${axis}-val`).textContent = `${v}%`;
+      $(`w-${axis}-val`).textContent = `${(e.target as HTMLInputElement).value}%`;
     });
   }
 
@@ -477,12 +764,11 @@ function wireEvents() {
       showRoutingBadge: ($("chk-badge") as HTMLInputElement).checked,
       allowFallbackOnOverride: ($("chk-fallback-ovr") as HTMLInputElement).checked,
     };
-
     await app.callServerTool({
       name: "app_save_preferences",
       arguments: { patch },
     });
-    $("prefs-status").textContent = "Preferences saved to persistent plugin storage.";
+    $("prefs-status").textContent = "Rules saved.";
     await refreshState();
   });
 
@@ -496,78 +782,9 @@ function wireEvents() {
       const errType = btn.dataset.err ?? "rate_limit_429";
       const prompt =
         ($("prompt-input") as HTMLTextAreaElement).value.trim() ||
-        SAMPLE_PROMPTS.coding;
-      const res = await app.callServerTool({
-        name: "app_simulate_fallback",
-        arguments: { prompt, simulateError: errType, persistCircuit: false },
-      });
-      const sc = res.structuredContent as {
-        execution?: {
-          executedModel: string;
-          fallbackTriggered: boolean;
-          classification: { selectedModel: string };
-          attempts: Array<{
-            model: string;
-            attemptNumber: number;
-            status: string;
-            error?: string;
-          }>;
-        };
-        analytics?: StudioState["analytics"];
-      };
-      if (sc?.execution) {
-        const ex = sc.execution;
-        const drillOut = $("drill-output");
-        drillOut.replaceChildren();
-
-        const summaryDiv = document.createElement("div");
-        const primaryStrong = document.createElement("strong");
-        primaryStrong.textContent = "PRIMARY: ";
-        const primaryCode = document.createElement("span");
-        primaryCode.className = "mono";
-        primaryCode.textContent = formatUpperNoHyphens(ex.classification.selectedModel);
-
-        const arrowText = document.createTextNode(" → ");
-        const execStrong = document.createElement("strong");
-        execStrong.textContent = "EXECUTED: ";
-        const execCode = document.createElement("span");
-        execCode.className = "mono";
-        execCode.textContent = formatUpperNoHyphens(ex.executedModel);
-
-        const statusText = document.createTextNode(
-          ` (${ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"})`
-        );
-        summaryDiv.append(
-          primaryStrong,
-          primaryCode,
-          arrowText,
-          execStrong,
-          execCode,
-          statusText
-        );
-
-        const listDiv = document.createElement("div");
-        listDiv.style.marginTop = "8px";
-        for (const a of ex.attempts) {
-          const row = document.createElement("div");
-          row.className = "attempt-row";
-          const left = document.createElement("span");
-          left.className = "mono";
-          left.textContent = `${formatUpperNoHyphens(a.model)} (#${a.attemptNumber})`;
-          const right = document.createElement("span");
-          right.className = "mono";
-          right.textContent = `${a.status.toUpperCase()}${
-            a.error ? ` — ${a.error}` : ""
-          }`;
-          row.append(left, right);
-          listDiv.appendChild(row);
-        }
-
-        drillOut.append(summaryDiv, listDiv);
-      }
-      if (sc?.analytics && currentState) {
-        renderState({ ...currentState, analytics: sc.analytics });
-      }
+        SAMPLE_PROMPTS.coding ||
+        "Implement a TypeScript rate limiter";
+      await runInlineDrill(prompt, errType, $("drill-output"));
     });
   }
 
@@ -586,13 +803,14 @@ app.ontoolresult = (result) => {
   if (sc.preferences && sc.circuits && sc.analytics) {
     renderState(sc);
   }
-  if (sc.initialTab) {
-    switchTab(sc.initialTab);
-  }
+  if (sc.initialTab === "preferences") switchRailTab("rules");
+  if (sc.initialTab === "fallback") switchRailTab("health");
+  if (sc.initialTab === "analytics") switchRailTab("telemetry");
   if (sc.initialClassification) {
-    ($("prompt-input") as HTMLTextAreaElement).value =
-      sc.initialClassification.cleanedPrompt;
-    renderClassification(sc.initialClassification);
+    appendRoutingTurn(
+      sc.initialClassification.cleanedPrompt,
+      sc.initialClassification
+    );
   }
 };
 
@@ -601,7 +819,5 @@ wireEvents();
 (async () => {
   await app.connect();
   applyContextTheme(app.getHostContext());
-  const caps = app.getHostCapabilities();
-  ($("btn-attach-ctx") as HTMLButtonElement).hidden = !caps?.updateModelContext;
   await refreshState();
 })();
