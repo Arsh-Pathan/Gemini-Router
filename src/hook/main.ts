@@ -65,13 +65,13 @@ function formatHookSystemMessage(res: ClassificationResult): string {
 
 function formatUserBadge(res: ClassificationResult): string {
   const modeLabel = res.overrideApplied
-    ? `Override (${res.overrideSource})`
-    : `Auto (${res.weightedScore}/100)`;
+    ? `OVERRIDE ${res.overrideSource.toUpperCase()}`
+    : `AUTO (${res.weightedScore}/100)`;
   const savings =
     res.costEstimate.savingsPercent > 0
-      ? ` • ${res.costEstimate.savingsPercent}% est. savings`
+      ? ` · ${res.costEstimate.savingsPercent}% EST. SAVINGS`
       : "";
-  return `**Gemini Router** · \`${res.selectedModel}\` · tier \`${res.tier}\` · thinking \`${res.thinkingLevel}\` · ${modeLabel}${savings}`;
+  return `**GEMINI ROUTER** · ${res.selectedModelDisplay} · ${res.tier.toUpperCase()} · THINKING ${res.thinkingLevel.toUpperCase()} · ${modeLabel}${savings}`;
 }
 
 async function main(): Promise<void> {

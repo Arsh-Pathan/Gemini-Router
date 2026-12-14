@@ -35,6 +35,10 @@ function $(id: string): HTMLElement {
   return el;
 }
 
+function formatUpperNoHyphens(value: string): string {
+  return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
+}
+
 function applyTheme(ctx: ReturnType<App["getHostContext"]>) {
   if (!ctx) return;
   if (ctx.theme) applyDocumentTheme(ctx.theme);
@@ -43,21 +47,23 @@ function applyTheme(ctx: ReturnType<App["getHostContext"]>) {
 
 function render(c: CardResult) {
   const pill = $("tier-pill");
-  pill.textContent = c.tier.toUpperCase();
+  pill.textContent = formatUpperNoHyphens(c.tier);
   pill.className = `tier-pill tier-${c.tier}`;
 
-  $("model-title").textContent = c.selectedModelDisplay;
-  $("model-sub").textContent = `${c.selectedModel}${
-    c.overrideApplied ? ` · override:${c.overrideSource}` : ""
-  }`;
+  $("model-title").textContent = formatUpperNoHyphens(
+    c.selectedModelDisplay || c.selectedModel
+  );
+  $("model-sub").textContent = c.overrideApplied
+    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}`
+    : "ANTIGRAVITY AUTO ROUTED";
 
   $("savings-val").textContent =
     c.costEstimate.savingsPercent > 0 ? `-${c.costEstimate.savingsPercent}%` : "0%";
 
-  $("meta-score").textContent = `Score: ${c.weightedScore}/100`;
-  $("meta-thinking").textContent = `Thinking: ${c.thinkingLevel}`;
-  $("meta-subagent").textContent = `Subagent: ${c.subagentTarget}`;
-  $("meta-tokens").textContent = `Context: ~${c.totalContextTokens.toLocaleString()} tok`;
+  $("meta-score").textContent = `SCORE: ${c.weightedScore}/100`;
+  $("meta-thinking").textContent = `THINKING: ${formatUpperNoHyphens(c.thinkingLevel)}`;
+  $("meta-subagent").textContent = `SUBAGENT: ${formatUpperNoHyphens(c.subagentTarget)}`;
+  $("meta-tokens").textContent = `CONTEXT: ~${c.totalContextTokens.toLocaleString()} TOK`;
 
   for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
     ($(`p-${axis}`) as HTMLProgressElement).value = c.dimensions[axis];
@@ -67,14 +73,14 @@ function render(c: CardResult) {
   $("rationale-text").textContent = c.rationale;
   $("fallback-text").textContent =
     c.fallbackChain.length > 0
-      ? `Fallback: ${c.fallbackChain.join(" → ")}`
-      : "Fallback: disabled";
+      ? `FALLBACK: ${c.fallbackChain.map(formatUpperNoHyphens).join(" → ")}`
+      : "FALLBACK: DISABLED";
 }
 
 app.ontoolinput = ({ arguments: args }) => {
   const p = typeof args?.prompt === "string" ? args.prompt : "";
   if (p) {
-    $("model-sub").textContent = `Routing: "${p.slice(0, 64)}${p.length > 64 ? "..." : ""}"`;
+    $("model-sub").textContent = `ROUTING: "${p.slice(0, 60)}${p.length > 60 ? "..." : ""}"`;
   }
 };
 

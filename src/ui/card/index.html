@@ -9,25 +9,35 @@
 </head>
 <body>
   <article class="card">
+    <svg class="card-arch" viewBox="0 0 256 256" aria-hidden="true">
+      <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+    </svg>
     <header class="card-top">
       <div class="title-wrap">
-        <span id="tier-pill" class="tier-pill tier-balanced">BALANCED</span>
+        <svg class="gemini-sparkle" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
+          <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
+          <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+        </svg>
         <div>
-          <h1 id="model-title">Gemini Router</h1>
-          <p id="model-sub" class="mono">Analyzing prompt...</p>
+          <div class="title-row">
+            <h1 id="model-title">GEMINI ROUTER</h1>
+            <span id="tier-pill" class="tier-pill tier-balanced">BALANCED</span>
+          </div>
+          <p id="model-sub" class="mono">ANALYZING PROMPT...</p>
         </div>
       </div>
       <div class="savings">
-        <span class="label">Est. Savings</span>
+        <span class="label">EST. SAVINGS</span>
         <strong id="savings-val" class="mono">—</strong>
       </div>
     </header>
 
     <div class="meta-strip mono">
-      <span id="meta-score">Score: —</span>
-      <span id="meta-thinking">Thinking: —</span>
-      <span id="meta-subagent">Subagent: —</span>
-      <span id="meta-tokens">Context: —</span>
+      <span id="meta-score">SCORE: —</span>
+      <span id="meta-thinking">THINKING: —</span>
+      <span id="meta-subagent">SUBAGENT: —</span>
+      <span id="meta-tokens">CONTEXT: —</span>
     </div>
 
     <div class="bars">

@@ -1,14 +1,24 @@
 :root {
   color-scheme: light dark;
-  --surface: light-dark(#ffffff, #121928);
-  --surface-alt: light-dark(#f3f6fb, #0b101b);
-  --text: light-dark(#0f172a, #eef2ff);
-  --muted: light-dark(#475569, #94a3b8);
-  --border: light-dark(#d8e1ef, #28354f);
-  --accent: light-dark(#2563eb, #60a5fa);
-  --good: light-dark(#059669, #34d399);
-  --warn: light-dark(#d97706, #fbbf24);
-  accent-color: var(--accent);
+  --agy-surface: light-dark(#f7f7f9, #0e0e11);
+  --agy-surface-alt: light-dark(#f1f1f4, #141418);
+  --agy-text: light-dark(#111114, #f5f5f7);
+  --agy-muted: light-dark(#5c5c68, #9b9ba8);
+  --agy-border: light-dark(rgba(17, 17, 20, 0.11), rgba(255, 255, 255, 0.1));
+  --agy-accent: light-dark(#2563eb, #60a5fa);
+  --agy-good: light-dark(#059669, #34d399);
+  --agy-warn: light-dark(#d97706, #fbbf24);
+
+  @media (prefers-color-scheme: dark) {
+    --agy-surface: #0e0e11;
+    --agy-surface-alt: #141418;
+    --agy-text: #f5f5f7;
+    --agy-muted: #9b9ba8;
+    --agy-border: rgba(255, 255, 255, 0.1);
+    --agy-accent: #60a5fa;
+  }
+
+  accent-color: var(--agy-accent);
 }
 
 * { box-sizing: border-box; }
@@ -17,7 +27,7 @@ body {
   margin: 0;
   padding: 6px;
   background: transparent;
-  color: var(--color-text-primary, var(--text));
+  color: var(--color-text-primary, var(--agy-text));
   font-family: var(--font-sans, "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif);
   font-size: 13px;
 }
@@ -28,10 +38,25 @@ body {
 }
 
 .card {
-  background: var(--color-background-secondary, var(--surface));
-  border: 1px solid var(--color-border-primary, var(--border));
-  border-radius: 12px;
-  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-background-secondary, var(--agy-surface));
+  border: 1px solid var(--color-border-primary, var(--agy-border));
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+
+.card-arch {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  width: 78px;
+  height: 78px;
+  opacity: 0.04;
+  color: var(--agy-text);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .card-top {
@@ -47,29 +72,40 @@ body {
   gap: 10px;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 h1 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
 #model-sub {
   margin: 2px 0 0;
-  font-size: 11.5px;
-  color: var(--color-text-secondary, var(--muted));
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary, var(--agy-muted));
 }
 
 .tier-pill {
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--agy-border);
 }
 
-.tier-lite { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
-.tier-balanced { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
-.tier-frontier { background: color-mix(in srgb, #8b5cf6 18%, transparent); color: light-dark(#6d28d9, #c4b5fd); }
-.tier-deep { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.tier-lite { color: var(--agy-good); }
+.tier-balanced { color: var(--agy-accent); }
+.tier-frontier { color: light-dark(#6d28d9, #c4b5fd); }
+.tier-deep { color: var(--agy-warn); }
 
 .savings {
   text-align: right;
@@ -77,12 +113,13 @@ h1 {
 
 .savings .label {
   display: block;
-  font-size: 11px;
-  color: var(--color-text-secondary, var(--muted));
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary, var(--agy-muted));
 }
 
 .savings strong {
-  color: var(--good);
+  color: var(--agy-good);
   font-size: 14px;
 }
 
@@ -91,11 +128,12 @@ h1 {
   flex-wrap: wrap;
   gap: 10px;
   margin: 10px 0;
-  padding: 6px 9px;
-  border-radius: 8px;
-  background: var(--color-background-primary, var(--surface-alt));
-  border: 1px solid var(--color-border-primary, var(--border));
-  font-size: 11.5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--color-background-primary, var(--agy-surface-alt));
+  border: 1px solid var(--color-border-primary, var(--agy-border));
+  font-size: 11px;
+  letter-spacing: 0.03em;
 }
 
 .bars {
@@ -120,10 +158,11 @@ h1 {
 .rationale {
   margin: 9px 0 4px;
   font-size: 12px;
-  color: var(--color-text-secondary, var(--muted));
+  color: var(--color-text-secondary, var(--agy-muted));
 }
 
 .fallback {
-  font-size: 11.5px;
-  color: var(--color-text-secondary, var(--muted));
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary, var(--agy-muted));
 }

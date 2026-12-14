@@ -11,107 +11,124 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+        <svg class="brand-mark" viewBox="0 0 256 256" width="30" height="30" aria-hidden="true">
           <defs>
-            <linearGradient id="prismGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3b82f6" />
-              <stop offset="50%" stop-color="#6366f1" />
-              <stop offset="100%" stop-color="#10b981" />
+            <linearGradient id="st-arch-grad" x1="128" y1="30" x2="128" y2="222" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a1a1aa" />
+              <stop offset="55%" stop-color="#71717a" />
+              <stop offset="100%" stop-color="#3f3f46" />
             </linearGradient>
           </defs>
-          <polygon points="32,8 56,50 8,50" fill="none" stroke="url(#prismGrad)" stroke-width="4" stroke-linejoin="round" />
-          <line x1="6" y1="32" x2="25" y2="32" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
-          <line x1="39" y1="26" x2="58" y2="18" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
-          <line x1="41" y1="32" x2="58" y2="32" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" />
-          <line x1="39" y1="38" x2="58" y2="46" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+          <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="url(#st-arch-grad)" />
+          <path d="M 128 134 C 130.5 151, 137 157.5, 154 160 C 137 162.5, 130.5 169, 128 186 C 125.5 169, 119 162.5, 102 160 C 119 157.5, 125.5 151, 128 134 Z" fill="#4285F4" />
+          <path d="M 128 134 C 125.5 151, 119 157.5, 102 160 L 128 160 Z" fill="#FBBC05" />
+          <path d="M 154 160 C 137 162.5, 130.5 169, 128 186 L 128 160 Z" fill="#34A853" />
+          <path d="M 102 160 C 119 157.5, 125.5 151, 128 134 Z" fill="#EA4335" opacity="0.45" />
         </svg>
         <div>
-          <h1>Gemini Router</h1>
-          <p class="subtitle">Dynamic Multi-Axis Model Telemetry &amp; Control</p>
+          <h1>GEMINI ROUTER</h1>
+          <p class="subtitle">ANTIGRAVITY MODEL ROUTING &amp; TELEMETRY</p>
         </div>
       </div>
-      <div class="status-pills">
-        <span id="pill-mode" class="pill pill-neutral">Auto Routing</span>
-        <span id="pill-preset" class="pill pill-accent">balanced</span>
-        <span id="pill-api" class="pill pill-neutral">Offline / Dry-Run Ready</span>
+      <div class="topbar-right">
+        <div class="status-pills">
+          <span id="pill-mode" class="pill">AUTO ROUTING</span>
+          <span id="pill-preset" class="pill pill-accent">BALANCED</span>
+          <span id="pill-api" class="pill">OFFLINE READY</span>
+        </div>
+        <div class="theme-switch" role="group" aria-label="Color scheme">
+          <button type="button" class="theme-btn active" data-theme-choice="auto">AUTO</button>
+          <button type="button" class="theme-btn" data-theme-choice="obsidian">OBSIDIAN</button>
+          <button type="button" class="theme-btn" data-theme-choice="light">LIGHT</button>
+        </div>
       </div>
     </header>
 
     <div class="tabs-bar">
       <div class="tablist" role="tablist" aria-label="Gemini Router Sections">
         <button type="button" role="tab" id="tab-analyzer" aria-selected="true" tabindex="0">Analyzer</button>
-        <button type="button" role="tab" id="tab-preferences" aria-selected="false" tabindex="-1">Overrides &amp; Rules</button>
+        <button type="button" role="tab" id="tab-preferences" aria-selected="false" tabindex="-1">Model &amp; Rules</button>
         <button type="button" role="tab" id="tab-fallback" aria-selected="false" tabindex="-1">Fallback &amp; Health</button>
         <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">Analytics</button>
       </div>
     </div>
 
     <main class="panels">
-      <!-- TAB 1: ANALYZER & PLAYGROUND -->
+      <!-- TAB 1: ANALYZER & COMPOSER -->
       <section id="panel-analyzer" role="tabpanel" aria-labelledby="tab-analyzer" tabindex="0">
         <div class="grid-two">
-          <div class="card">
+          <div class="card composer-card">
             <div class="card-head">
-              <h2>Prompt Inspector</h2>
+              <h2>Prompt Composer</h2>
               <div class="sample-chips" aria-label="Sample Prompts">
                 <button type="button" class="chip-btn" data-sample="simple">Simple</button>
                 <button type="button" class="chip-btn" data-sample="coding">Coding</button>
                 <button type="button" class="chip-btn" data-sample="proof">Deep Reasoning</button>
               </div>
             </div>
-            <label class="field-label" for="prompt-input">Prompt or inline directive (<code>@model:carbon</code>, <code>@tier:lite</code>, <code>@route:auto</code>)</label>
-            <textarea id="prompt-input" rows="5" placeholder="Paste any prompt to inspect complexity, reasoning, coding difficulty, context pressure, selected Gemini model, and cost savings..."></textarea>
+            <label class="field-label" for="prompt-input">Ask anything, or prefix with <code>@model:carbon</code>, <code>@tier:lite</code>, <code>@route:auto</code></label>
+            <textarea id="prompt-input" rows="5" placeholder="Ask anything to inspect complexity, reasoning, coding difficulty, context pressure, selected Gemini model, and thinking effort..."></textarea>
 
-            <div class="controls-row">
+            <div class="composer-footer">
               <div class="slider-wrap">
                 <label class="field-label" for="ctx-slider">
-                  Simulated Context Tokens: <strong id="ctx-value" class="mono">Auto</strong>
+                  Simulated Context Tokens: <strong id="ctx-value" class="mono">AUTO</strong>
                 </label>
                 <input id="ctx-slider" type="range" min="0" max="600000" step="4000" value="0" />
               </div>
               <div class="btn-group">
-                <button type="button" id="btn-analyze" class="btn btn-primary">Classify &amp; Route</button>
                 <button type="button" id="btn-attach-ctx" class="btn btn-secondary" hidden>Attach to Prompt</button>
+                <button type="button" id="btn-analyze" class="btn btn-primary">Route Prompt</button>
               </div>
             </div>
           </div>
 
-          <div class="card">
+          <div class="card decision-card">
+            <svg class="arch-watermark" viewBox="0 0 256 256" aria-hidden="true">
+              <path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor" />
+            </svg>
             <div class="card-head">
               <h2>Routing Decision</h2>
-              <span id="decision-tier-badge" class="tier-badge tier-balanced">—</span>
+              <span id="decision-tier-badge" class="tier-badge tier-balanced">AUTO</span>
             </div>
 
             <div class="decision-hero">
-              <div>
-                <div class="model-name" id="decision-model">Run an analysis to preview</div>
-                <div class="model-meta mono" id="decision-meta">Waiting for input</div>
+              <div class="hero-model-row">
+                <svg class="gemini-sparkle" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                  <path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/>
+                  <path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/>
+                  <path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/>
+                  <path d="M2 12C7.5 11.2 11.2 7.5 12 2" fill="#EA4335" opacity="0.5"/>
+                </svg>
+                <div>
+                  <div class="model-name" id="decision-model">RUN ANALYSIS TO ROUTE</div>
+                  <div class="model-meta mono" id="decision-meta">WAITING FOR PROMPT</div>
+                </div>
               </div>
               <div class="savings-box">
-                <span class="savings-label">vs. Carbon Baseline</span>
+                <span class="savings-label">VS. GEMINI 4 CARBON</span>
                 <span class="savings-val mono" id="decision-savings">—</span>
               </div>
             </div>
 
-            <!-- Optical Prism Pipeline SVG -->
             <div class="pipeline-viz" aria-label="Routing Pipeline">
               <div class="pipe-node">
-                <span class="pipe-k">Tokens</span>
+                <span class="pipe-k">CONTEXT</span>
                 <span class="pipe-v mono" id="pipe-tokens">—</span>
               </div>
               <span class="pipe-arrow" aria-hidden="true">→</span>
               <div class="pipe-node">
-                <span class="pipe-k">Score</span>
+                <span class="pipe-k">SCORE</span>
                 <span class="pipe-v mono" id="pipe-score">—</span>
               </div>
               <span class="pipe-arrow" aria-hidden="true">→</span>
               <div class="pipe-node pipe-node-active">
-                <span class="pipe-k">Subagent</span>
+                <span class="pipe-k">SUBAGENT</span>
                 <span class="pipe-v mono" id="pipe-subagent">—</span>
               </div>
               <span class="pipe-arrow" aria-hidden="true">→</span>
               <div class="pipe-node">
-                <span class="pipe-k">Thinking</span>
+                <span class="pipe-k">THINKING EFFORT</span>
                 <span class="pipe-v mono" id="pipe-thinking">—</span>
               </div>
             </div>
@@ -142,52 +159,101 @@
             <div id="decision-signals" class="signal-list"></div>
             <p id="decision-rationale" class="rationale"></p>
             <div class="fallback-line">
-              <span class="field-label">Fallback Chain:</span>
+              <span class="field-label">FALLBACK CHAIN:</span>
               <span id="decision-fallback" class="mono">—</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: OVERRIDES & PREFERENCES -->
+      <!-- TAB 2: MODEL PICKER, OVERRIDES & PREFERENCES -->
       <section id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" hidden>
         <div class="grid-two">
           <div class="card">
             <div class="card-head">
-              <h2>Manual Override</h2>
+              <h2>Model Override</h2>
               <select id="override-scope" aria-label="Override Scope">
                 <option value="global">Global Default</option>
                 <option value="session">Active Session</option>
               </select>
             </div>
-            <p class="help-text">Pin a specific Gemini model or restore automatic prompt-based routing. Inline directives (<code>@model:carbon</code>) always take top precedence.</p>
-            <div class="override-grid" id="override-buttons">
-              <button type="button" class="ovr-btn" data-model="">Auto (Dynamic)</button>
-              <button type="button" class="ovr-btn" data-model="gemini-3.5-flash-lite">3.5 Flash-Lite</button>
-              <button type="button" class="ovr-btn" data-model="gemini-3.1-flash-lite">3.1 Flash-Lite</button>
-              <button type="button" class="ovr-btn" data-model="gemini-4-hydrogen">4 Hydrogen</button>
-              <button type="button" class="ovr-btn" data-model="gemini-4-argon">4 Argon</button>
-              <button type="button" class="ovr-btn" data-model="gemini-4-neon">4 Neon</button>
-              <button type="button" class="ovr-btn" data-model="gemini-4-carbon">4 Carbon</button>
+            <p class="help-text">Pin a Gemini model or keep dynamic Antigravity auto routing. Inline directives (<code>@model:carbon</code>) always win.</p>
+            <div class="model-picker-list" id="override-buttons">
+              <button type="button" class="picker-row" data-model="">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 256 256" width="16" height="16" aria-hidden="true"><path d="M 52 214 C 74 214, 91 124, 128 124 C 165 124, 182 214, 204 214 C 216 214, 218 198, 206 168 C 184 114, 160 36, 128 36 C 96 36, 72 114, 50 168 C 38 198, 40 214, 52 214 Z" fill="currentColor"/></svg>
+                  <span class="picker-name">AUTO DYNAMIC</span>
+                  <span class="picker-tag">DEFAULT</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-4-neon">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 4 NEON</span>
+                  <span class="picker-tag">FRONTIER</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-4-carbon">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 4 CARBON</span>
+                  <span class="picker-tag">DEEP</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-4-argon">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 4 ARGON</span>
+                  <span class="picker-tag">FRONTIER</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-4-hydrogen">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 4 HYDROGEN</span>
+                  <span class="picker-tag">BALANCED</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-3.5-flash-lite">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 3.5 FLASH LITE</span>
+                  <span class="picker-tag">LITE</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="picker-row" data-model="gemini-3.1-flash-lite">
+                <span class="picker-left">
+                  <svg class="picker-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z" fill="#4285F4"/><path d="M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z" fill="#FBBC05"/><path d="M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z" fill="#34A853"/></svg>
+                  <span class="picker-name">GEMINI 3.1 FLASH LITE</span>
+                  <span class="picker-tag">LITE</span>
+                </span>
+                <span class="picker-check" aria-hidden="true">✓</span>
+              </button>
             </div>
 
             <div class="divider"></div>
             <h3>Routing Preset</h3>
             <div class="preset-grid" id="preset-buttons">
               <button type="button" class="preset-btn" data-preset="balanced">
-                <strong>Balanced</strong>
-                <span>Optimal speed/quality split</span>
+                <strong>BALANCED</strong>
+                <span>Optimal speed / quality split</span>
               </button>
               <button type="button" class="preset-btn" data-preset="speed-first">
-                <strong>Speed First</strong>
-                <span>Favors Flash-Lite &amp; Hydrogen</span>
+                <strong>SPEED FIRST</strong>
+                <span>Favors Flash Lite &amp; Hydrogen</span>
               </button>
               <button type="button" class="preset-btn" data-preset="cost-saver">
-                <strong>Cost Saver</strong>
+                <strong>COST SAVER</strong>
                 <span>Aggressive token savings</span>
               </button>
               <button type="button" class="preset-btn" data-preset="quality-first">
-                <strong>Quality First</strong>
+                <strong>QUALITY FIRST</strong>
                 <span>Elevates Neon &amp; Carbon</span>
               </button>
             </div>
@@ -196,7 +262,7 @@
           <div class="card">
             <div class="card-head">
               <h2>Scoring Weights &amp; Guards</h2>
-              <button type="button" id="btn-save-prefs" class="btn btn-primary">Save Preferences</button>
+              <button type="button" id="btn-save-prefs" class="btn btn-primary">Save Rules</button>
             </div>
 
             <div class="sliders-stack">
@@ -219,19 +285,19 @@
             </div>
 
             <div class="thresholds-row">
-              <label>Balanced >= <input type="number" id="t-balanced" min="5" max="90" value="24" /></label>
-              <label>Frontier >= <input type="number" id="t-frontier" min="10" max="95" value="52" /></label>
-              <label>Deep >= <input type="number" id="t-deep" min="15" max="100" value="76" /></label>
+              <label>Balanced &gt;= <input type="number" id="t-balanced" min="5" max="90" value="24" /></label>
+              <label>Frontier &gt;= <input type="number" id="t-frontier" min="10" max="95" value="52" /></label>
+              <label>Deep &gt;= <input type="number" id="t-deep" min="15" max="100" value="76" /></label>
             </div>
 
             <div class="toggles-stack">
               <label class="check-row">
                 <input type="checkbox" id="chk-free-tier" />
-                <span><strong>Free Tier Only</strong> — constrain auto-routing to Flash-Lite &amp; 4 Hydrogen</span>
+                <span><strong>Free Tier Only</strong> — constrain auto routing to Flash Lite &amp; 4 Hydrogen</span>
               </label>
               <label class="check-row">
                 <input type="checkbox" id="chk-hook-inject" checked />
-                <span><strong>Auto-Inject Hook Guidance</strong> — classify prompts on PreInvocation</span>
+                <span><strong>Auto Inject Hook Guidance</strong> — classify prompts on PreInvocation</span>
               </label>
               <label class="check-row">
                 <input type="checkbox" id="chk-badge" checked />
@@ -261,7 +327,7 @@
           <div class="card">
             <div class="card-head">
               <h2>Fallback Cascade Drill</h2>
-              <span class="pill pill-neutral">Safe Dry-Run</span>
+              <span class="pill">SAFE DRY RUN</span>
             </div>
             <p class="help-text">Inject a synthetic failure on the primary selected model to verify automatic retry and fallback cascade behavior without spending API tokens.</p>
             <div class="drill-controls">
@@ -281,19 +347,19 @@
       <section id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
         <div class="kpi-grid">
           <div class="kpi-card">
-            <span class="kpi-label">Total Routed</span>
+            <span class="kpi-label">TOTAL ROUTED</span>
             <strong class="kpi-value mono" id="kpi-total">0</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Avg Complexity Score</span>
+            <span class="kpi-label">AVG COMPLEXITY</span>
             <strong class="kpi-value mono" id="kpi-score">0</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Est. Cost Savings</span>
+            <span class="kpi-label">EST. COST SAVINGS</span>
             <strong class="kpi-value mono" id="kpi-savings">0%</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Fallback Rate</span>
+            <span class="kpi-label">FALLBACK RATE</span>
             <strong class="kpi-value mono" id="kpi-fallback">0%</strong>
           </div>
         </div>
@@ -317,7 +383,7 @@
                 <thead>
                   <tr>
                     <th>Prompt</th>
-                    <th>Model</th>
+                    <th>Provider</th>
                     <th>Score</th>
                     <th>Savings</th>
                   </tr>

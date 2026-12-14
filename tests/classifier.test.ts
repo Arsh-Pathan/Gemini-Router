@@ -34,6 +34,8 @@ describe("Dynamic Prompt Classifier", () => {
       const res = await router.classify({ prompt });
       expect(res.tier).toBe("lite");
       expect(res.selectedModel).toBe("gemini-3.5-flash-lite");
+      expect(res.selectedModelDisplay).toBe("GEMINI 3.5 FLASH LITE");
+      expect(res.selectedModelDisplay).not.toContain("-");
       expect(["minimal", "low"]).toContain(res.thinkingLevel);
       expect(res.subagentTarget).toBe("router-fast");
       expect(res.costEstimate.savingsPercent).toBeGreaterThan(80);

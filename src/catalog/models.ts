@@ -9,7 +9,7 @@ import type {
 export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   "gemini-3.5-flash-lite": {
     id: "gemini-3.5-flash-lite",
-    displayName: "Gemini 3.5 Flash-Lite",
+    displayName: "GEMINI 3.5 FLASH LITE",
     tier: "lite",
     antigravityTier: "flash_lite",
     subagentName: "router-fast",
@@ -31,7 +31,7 @@ export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   },
   "gemini-3.1-flash-lite": {
     id: "gemini-3.1-flash-lite",
-    displayName: "Gemini 3.1 Flash-Lite",
+    displayName: "GEMINI 3.1 FLASH LITE",
     tier: "lite",
     antigravityTier: "flash_lite",
     subagentName: "router-fast",
@@ -52,7 +52,7 @@ export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   },
   "gemini-4-hydrogen": {
     id: "gemini-4-hydrogen",
-    displayName: "Gemini 4 Hydrogen",
+    displayName: "GEMINI 4 HYDROGEN",
     tier: "balanced",
     antigravityTier: "flash",
     subagentName: "router-balanced",
@@ -74,7 +74,7 @@ export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   },
   "gemini-4-argon": {
     id: "gemini-4-argon",
-    displayName: "Gemini 4 Argon",
+    displayName: "GEMINI 4 ARGON",
     tier: "frontier",
     antigravityTier: "pro",
     subagentName: "router-reasoning",
@@ -95,7 +95,7 @@ export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   },
   "gemini-4-neon": {
     id: "gemini-4-neon",
-    displayName: "Gemini 4 Neon",
+    displayName: "GEMINI 4 NEON",
     tier: "frontier",
     antigravityTier: "pro",
     subagentName: "router-reasoning",
@@ -116,7 +116,7 @@ export const MODEL_CATALOG: Record<GeminiModelId, ModelSpec> = {
   },
   "gemini-4-carbon": {
     id: "gemini-4-carbon",
-    displayName: "Gemini 4 Carbon",
+    displayName: "GEMINI 4 CARBON",
     tier: "deep",
     antigravityTier: "pro",
     subagentName: "router-reasoning",
@@ -255,6 +255,14 @@ export function antigravityTierToSubagent(
     case "pro":
       return "router-reasoning";
   }
+}
+
+export function formatProviderName(id: string): string {
+  const known = MODEL_CATALOG[id as GeminiModelId];
+  if (known) {
+    return known.displayName;
+  }
+  return id.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
 }
 
 export function getDefaultFallbackChains(): Record<GeminiModelId, GeminiModelId[]> {

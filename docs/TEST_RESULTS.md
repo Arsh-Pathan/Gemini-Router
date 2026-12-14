@@ -6,16 +6,16 @@ All checks below were executed against the built self-contained plugin bundles i
 
 - `tsc --noEmit`: **0 errors**
 - `node build.mjs`:
-  - `scripts/mcp-server.mjs`: `1191.1 KB`
+  - `scripts/mcp-server.mjs`: `1191.3 KB`
   - `scripts/router-hook.mjs`: `708.6 KB`
-  - `assets/router-app.html`: `646.6 KB` (single-file self-contained MCP App Studio UI)
-  - `assets/router-card.html`: `356.1 KB` (single-file self-contained inline routing card UI)
+  - `assets/router-app.html`: `749.8 KB` (single-file self-contained MCP App Studio UI)
+  - `assets/router-card.html`: `372.0 KB` (single-file self-contained inline routing card UI)
 
 ## 2. Automated Test Suite (`npm test` / Vitest v3.2.7)
 
 - **Test Files**: `5 passed (5)`
 - **Tests**: `25 passed (25)`
-- **Duration**: `3.61s`
+- **Duration**: `2.82s`
 
 | Test Suite | Tests | Scope Verified |
 | :--- | :--- | :--- |

@@ -9,7 +9,7 @@ import {
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { MODEL_CATALOG } from "../catalog/models.js";
+import { MODEL_CATALOG, formatProviderName } from "../catalog/models.js";
 import { GeminiRouter } from "../router/index.js";
 import type { GeminiModelId, SimulatedErrorType } from "../types.js";
 
@@ -68,18 +68,18 @@ function formatClassificationText(
   res: Awaited<ReturnType<GeminiRouter["classify"]>>
 ): string {
   const lines = [
-    `Gemini Router Classification`,
+    `GEMINI ROUTER CLASSIFICATION`,
     `----------------------------`,
     `Selected Model : ${res.selectedModelDisplay} (${res.selectedModel})`,
-    `Routing Tier   : ${res.tier.toUpperCase()} (Antigravity tier: ${res.antigravityTier}, subagent: ${res.subagentTarget})`,
-    `Thinking Level : ${res.thinkingLevel}`,
+    `Routing Tier   : ${res.tier.toUpperCase()} (Antigravity tier: ${formatProviderName(res.antigravityTier)}, subagent: ${formatProviderName(res.subagentTarget)})`,
+    `Thinking Effort: ${res.thinkingLevel.toUpperCase()}`,
     `Confidence     : ${Math.round(res.confidence * 100)}% (${res.classifierUsed})`,
-    `Override       : ${res.overrideApplied ? `Yes (${res.overrideSource})` : "No (auto)"}`,
+    `Override       : ${res.overrideApplied ? `Yes (${res.overrideSource.toUpperCase()})` : "No (AUTO)"}`,
     `Weighted Score : ${res.weightedScore}/100`,
     `Dimensions     : Complexity=${res.dimensions.complexity}, Reasoning=${res.dimensions.reasoning}, Coding=${res.dimensions.coding}, Context=${res.dimensions.context}`,
     `Context Tokens : ~${res.totalContextTokens.toLocaleString()}`,
-    `Fallback Chain : ${res.fallbackChain.length > 0 ? res.fallbackChain.join(" -> ") : "disabled / none"}`,
-    `Est. Cost      : $${res.costEstimate.selectedModelCostUsd.toFixed(6)} vs $${res.costEstimate.baselineCarbonCostUsd.toFixed(6)} Carbon (${res.costEstimate.savingsPercent}% savings)`,
+    `Fallback Chain : ${res.fallbackChain.length > 0 ? res.fallbackChain.map(formatProviderName).join(" -> ") : "DISABLED"}`,
+    `Est. Cost      : $${res.costEstimate.selectedModelCostUsd.toFixed(6)} vs $${res.costEstimate.baselineCarbonCostUsd.toFixed(6)} GEMINI 4 CARBON (${res.costEstimate.savingsPercent}% savings)`,
     `Rationale      : ${res.rationale}`,
   ];
   if (res.substitutionNotice) {
@@ -219,10 +219,12 @@ export function createGeminiRouterServer(options?: {
         initialClassification,
       };
 
+      const globalOverrideLabel =
+        state.overrides.global?.model ?? state.overrides.global?.tier;
       const summary = [
-        `Gemini Router Studio Ready`,
-        `Active Preset: ${state.preferences.preset} | Free-Tier Only: ${state.preferences.freeTierOnly ? "Yes" : "No"}`,
-        `Global Override: ${state.overrides.global?.model ?? state.overrides.global?.tier ?? "Auto"}`,
+        `GEMINI ROUTER STUDIO READY`,
+        `Active Preset: ${formatProviderName(state.preferences.preset)} | Free-Tier Only: ${state.preferences.freeTierOnly ? "Yes" : "No"}`,
+        `Global Override: ${globalOverrideLabel ? formatProviderName(globalOverrideLabel) : "AUTO"}`,
         `Total Prompts Routed: ${state.analytics.totalRouted} | Avg Est. Savings: ${state.analytics.averageSavingsPercent}%`,
       ].join("\n");
 

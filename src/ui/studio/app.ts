@@ -86,6 +86,7 @@ const SAMPLE_PROMPTS: Record<string, string> = {
 const app = new App({ name: "Gemini Router Studio", version: "1.0.0" }, {});
 let latestClassification: ClassificationPayload | null = null;
 let currentState: StudioState | null = null;
+let themeMode: "auto" | "obsidian" | "light" = "auto";
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -93,10 +94,31 @@ function $(id: string): HTMLElement {
   return el;
 }
 
+/** Formats any model, provider, subagent, or preset identifier in CAPITAL LETTERS WITHOUT HYPHENS. */
+function formatUpperNoHyphens(value: string): string {
+  return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
+}
+
 function applyContextTheme(ctx: ReturnType<App["getHostContext"]>) {
   if (!ctx) return;
-  if (ctx.theme) applyDocumentTheme(ctx.theme);
-  if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  if (themeMode === "auto") {
+    if (ctx.theme) applyDocumentTheme(ctx.theme);
+    if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+  }
+}
+
+function setThemeChoice(choice: "auto" | "obsidian" | "light") {
+  themeMode = choice;
+  const root = document.documentElement;
+  if (choice === "auto") {
+    root.removeAttribute("data-theme");
+    applyContextTheme(app.getHostContext());
+  } else {
+    root.setAttribute("data-theme", choice);
+  }
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
+    btn.classList.toggle("active", btn.dataset.themeChoice === choice);
+  }
 }
 
 function switchTab(tabId: string) {
@@ -123,24 +145,26 @@ function switchTab(tabId: string) {
 function renderClassification(c: ClassificationPayload) {
   latestClassification = c;
   const badge = $("decision-tier-badge");
-  badge.textContent = c.tier.toUpperCase();
+  badge.textContent = formatUpperNoHyphens(c.tier);
   badge.className = `tier-badge tier-${c.tier}`;
 
-  $("decision-model").textContent = `${c.selectedModelDisplay}`;
-  $("decision-meta").textContent = `${c.selectedModel} · ${
-    c.overrideApplied ? `override:${c.overrideSource}` : `confidence ${Math.round(c.confidence * 100)}%`
-  }`;
+  $("decision-model").textContent = formatUpperNoHyphens(
+    c.selectedModelDisplay || c.selectedModel
+  );
+  $("decision-meta").textContent = c.overrideApplied
+    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}`
+    : `CONFIDENCE ${Math.round(c.confidence * 100)}%`;
 
   const savingsEl = $("decision-savings");
   savingsEl.textContent =
     c.costEstimate.savingsPercent > 0
       ? `-${c.costEstimate.savingsPercent}%`
-      : "0% (Baseline)";
+      : "0% BASELINE";
 
   $("pipe-tokens").textContent = c.totalContextTokens.toLocaleString();
   $("pipe-score").textContent = `${c.weightedScore}/100`;
-  $("pipe-subagent").textContent = c.subagentTarget;
-  $("pipe-thinking").textContent = c.thinkingLevel;
+  $("pipe-subagent").textContent = formatUpperNoHyphens(c.subagentTarget);
+  $("pipe-thinking").textContent = formatUpperNoHyphens(c.thinkingLevel);
 
   for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
     const val = c.dimensions[axis];
@@ -160,7 +184,9 @@ function renderClassification(c: ClassificationPayload) {
 
   $("decision-rationale").textContent = c.rationale;
   $("decision-fallback").textContent =
-    c.fallbackChain.length > 0 ? c.fallbackChain.join(" → ") : "Disabled";
+    c.fallbackChain.length > 0
+      ? c.fallbackChain.map(formatUpperNoHyphens).join(" → ")
+      : "DISABLED";
 
   const attachBtn = $("btn-attach-ctx") as HTMLButtonElement;
   const caps = app.getHostCapabilities();
@@ -170,20 +196,21 @@ function renderClassification(c: ClassificationPayload) {
 function renderState(state: StudioState) {
   currentState = state;
 
-  // Header status pills
   const activeOvr = state.overrides.global?.model || state.overrides.global?.tier;
-  $("pill-mode").textContent = activeOvr ? `Pinned: ${activeOvr}` : "Auto Routing";
-  $("pill-preset").textContent = state.preferences.preset;
+  $("pill-mode").textContent = activeOvr
+    ? `PINNED: ${formatUpperNoHyphens(activeOvr)}`
+    : "AUTO ROUTING";
+  $("pill-preset").textContent = formatUpperNoHyphens(state.preferences.preset);
   $("pill-api").textContent = state.hasApiKey
-    ? "Live Gemini API Ready"
-    : "Local / Dry-Run Mode";
+    ? "LIVE GEMINI API READY"
+    : "LOCAL / DRY RUN READY";
 
-  // Override buttons
+  // Model picker active checkmark
   const scope = ($("override-scope") as HTMLSelectElement).value;
   const rule =
     scope === "global" ? state.overrides.global : state.overrides.sessions.default;
   const currentModel = rule?.model ?? "";
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".ovr-btn")) {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".picker-row")) {
     btn.classList.toggle("active", (btn.dataset.model ?? "") === currentModel);
   }
 
@@ -213,7 +240,7 @@ function renderState(state: StudioState) {
   ($("chk-fallback-ovr") as HTMLInputElement).checked =
     state.preferences.allowFallbackOnOverride;
 
-  // Circuits
+  // Circuits (safe DOM nodes, uppercase hyphen-free model names)
   const circuitEl = $("circuit-list");
   circuitEl.replaceChildren();
   for (const [model, rec] of Object.entries(state.circuits)) {
@@ -223,18 +250,18 @@ function renderState(state: StudioState) {
     const info = document.createElement("div");
     const nameEl = document.createElement("strong");
     nameEl.className = "mono";
-    nameEl.textContent = model;
+    nameEl.textContent = formatUpperNoHyphens(model);
 
     const metaEl = document.createElement("div");
     metaEl.className = "model-meta";
     const errSuffix = rec.lastError ? ` · ${rec.lastError.slice(0, 48)}` : "";
-    metaEl.textContent = `OK: ${rec.totalSuccesses} · Fail: ${rec.totalFailures}${errSuffix}`;
+    metaEl.textContent = `OK: ${rec.totalSuccesses} · FAIL: ${rec.totalFailures}${errSuffix}`;
     info.append(nameEl, metaEl);
 
     const stateEl = document.createElement("span");
     stateEl.className = `mono state-${rec.state}`;
     const stateStrong = document.createElement("strong");
-    stateStrong.textContent = rec.state.toUpperCase();
+    stateStrong.textContent = formatUpperNoHyphens(rec.state);
     stateEl.appendChild(stateStrong);
 
     row.append(info, stateEl);
@@ -256,7 +283,7 @@ function renderState(state: StudioState) {
     row.className = "dist-row";
     const label = document.createElement("span");
     label.className = "mono";
-    label.textContent = model;
+    label.textContent = formatUpperNoHyphens(model);
     const prog = document.createElement("progress");
     prog.max = maxCount;
     prog.value = count;
@@ -271,7 +298,11 @@ function renderState(state: StudioState) {
   tbody.replaceChildren();
   if (a.recentDecisions.length === 0) {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td colspan="4" class="help-text">No routing decisions recorded yet.</td>`;
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "help-text";
+    td.textContent = "No routing decisions recorded yet.";
+    tr.appendChild(td);
     tbody.appendChild(tr);
   } else {
     for (const item of a.recentDecisions.slice(0, 15)) {
@@ -280,7 +311,7 @@ function renderState(state: StudioState) {
       tdPrompt.textContent = item.promptPreview;
       const tdModel = document.createElement("td");
       tdModel.className = "mono";
-      tdModel.textContent = item.executedModel;
+      tdModel.textContent = formatUpperNoHyphens(item.executedModel);
       const tdScore = document.createElement("td");
       tdScore.className = "mono";
       tdScore.textContent = String(item.weightedScore);
@@ -324,7 +355,16 @@ async function runClassification() {
 }
 
 function wireEvents() {
-  // Accessible tab switching (selection follows focus + click)
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
+    btn.addEventListener("click", () => {
+      const choice = (btn.dataset.themeChoice ?? "auto") as
+        | "auto"
+        | "obsidian"
+        | "light";
+      setThemeChoice(choice);
+    });
+  }
+
   const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
   tabs.forEach((tab, idx) => {
     const id = tab.id.replace("tab-", "");
@@ -346,7 +386,6 @@ function wireEvents() {
     });
   });
 
-  // Sample prompt chips
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".chip-btn")) {
     btn.addEventListener("click", () => {
       const key = btn.dataset.sample ?? "simple";
@@ -357,7 +396,7 @@ function wireEvents() {
 
   $("ctx-slider").addEventListener("input", (e) => {
     const val = Number((e.target as HTMLInputElement).value);
-    $("ctx-value").textContent = val > 0 ? val.toLocaleString() : "Auto";
+    $("ctx-value").textContent = val > 0 ? val.toLocaleString() : "AUTO";
   });
 
   $("btn-analyze").addEventListener("click", () => void runClassification());
@@ -371,7 +410,7 @@ function wireEvents() {
           text: `Gemini Router Plan: model=${latestClassification.selectedModel}, tier=${latestClassification.tier}, thinking=${latestClassification.thinkingLevel}, subagent=${latestClassification.subagentTarget}`,
           _meta: {
             "com.google.antigravity/ui": {
-              label: `Route -> ${latestClassification.selectedModelDisplay}`,
+              label: `Route -> ${formatUpperNoHyphens(latestClassification.selectedModelDisplay)}`,
             },
           },
         } as unknown as { type: "text"; text: string },
@@ -383,7 +422,7 @@ function wireEvents() {
     if (currentState) renderState(currentState);
   });
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".ovr-btn")) {
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".picker-row")) {
     btn.addEventListener("click", async () => {
       const model = btn.dataset.model ?? "";
       const scope = ($("override-scope") as HTMLSelectElement).value as
@@ -391,9 +430,7 @@ function wireEvents() {
         | "session";
       await app.callServerTool({
         name: "app_set_override",
-        arguments: model
-          ? { scope, model }
-          : { scope, clear: true },
+        arguments: model ? { scope, model } : { scope, clear: true },
       });
       await refreshState();
       if (($("prompt-input") as HTMLTextAreaElement).value.trim()) {
@@ -404,12 +441,12 @@ function wireEvents() {
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-btn")) {
     btn.addEventListener("click", async () => {
-      const preset = btn.dataset.preset;
+      const preset = btn.dataset.preset ?? "balanced";
       await app.callServerTool({
         name: "app_save_preferences",
         arguments: { patch: { preset } },
       });
-      $("prefs-status").textContent = `Applied preset: ${preset}`;
+      $("prefs-status").textContent = `Applied preset: ${formatUpperNoHyphens(preset)}`;
       await refreshState();
     });
   }
@@ -485,20 +522,20 @@ function wireEvents() {
 
         const summaryDiv = document.createElement("div");
         const primaryStrong = document.createElement("strong");
-        primaryStrong.textContent = "Primary: ";
+        primaryStrong.textContent = "PRIMARY: ";
         const primaryCode = document.createElement("span");
         primaryCode.className = "mono";
-        primaryCode.textContent = ex.classification.selectedModel;
+        primaryCode.textContent = formatUpperNoHyphens(ex.classification.selectedModel);
 
         const arrowText = document.createTextNode(" → ");
         const execStrong = document.createElement("strong");
-        execStrong.textContent = "Executed: ";
+        execStrong.textContent = "EXECUTED: ";
         const execCode = document.createElement("span");
         execCode.className = "mono";
-        execCode.textContent = ex.executedModel;
+        execCode.textContent = formatUpperNoHyphens(ex.executedModel);
 
         const statusText = document.createTextNode(
-          ` (${ex.fallbackTriggered ? "Fallback Succeeded" : "Direct"})`
+          ` (${ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"})`
         );
         summaryDiv.append(
           primaryStrong,
@@ -516,7 +553,7 @@ function wireEvents() {
           row.className = "attempt-row";
           const left = document.createElement("span");
           left.className = "mono";
-          left.textContent = `${a.model} (#${a.attemptNumber})`;
+          left.textContent = `${formatUpperNoHyphens(a.model)} (#${a.attemptNumber})`;
           const right = document.createElement("span");
           right.className = "mono";
           right.textContent = `${a.status.toUpperCase()}${

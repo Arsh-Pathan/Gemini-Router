@@ -82,6 +82,11 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect(first.mimeType).toBe("text/html;profile=mcp-app");
         expect("text" in first && first.text).toContain("<title>Gemini Router Studio</title>");
         expect("text" in first && first.text).toContain("color-scheme");
+        expect("text" in first && first.text).toContain("GEMINI 4 NEON");
+        expect("text" in first && first.text).toContain("GEMINI 4 CARBON");
+        expect("text" in first && first.text).toContain("GEMINI 4 HYDROGEN");
+        expect("text" in first && first.text).toContain("#000000");
+        expect("text" in first && first.text).toContain("data-theme");
       }
 
       const cardHtml = await client.readResource({
@@ -95,6 +100,7 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
           "<title>Gemini Router Card</title>"
         );
         expect("text" in cardFirst && cardFirst.text).toContain("color-scheme");
+        expect("text" in cardFirst && cardFirst.text).toContain("card-arch");
       }
     } finally {
       await client.close();

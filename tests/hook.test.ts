@@ -63,7 +63,10 @@ describe("Antigravity Lifecycle Hook (scripts/router-hook.mjs)", () => {
     expect(steps[0]?.systemMessage.systemMessage).toContain("[Gemini Router]");
     expect(steps[0]?.systemMessage.systemMessage).toContain("gemini-3.5-flash-lite");
     expect(steps[0]?.systemMessage.metadata?.user_markdown).toContain(
-      "Gemini Router"
+      "GEMINI ROUTER"
+    );
+    expect(steps[0]?.systemMessage.metadata?.user_markdown).toContain(
+      "GEMINI 3.5 FLASH LITE"
     );
   });
 
