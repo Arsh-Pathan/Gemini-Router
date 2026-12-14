@@ -586,9 +586,11 @@ export function createGeminiRouterServer(options?: {
       _meta: { ui: { visibility: ["app"] } },
     },
     async (args) => {
-      const updated = router.updatePreferences(
-        args.patch as Parameters<GeminiRouter["updatePreferences"]>[0]
-      );
+      const updated = args.patch?.resetToPreset
+        ? router.resetPreferences("balanced")
+        : router.updatePreferences(
+            args.patch as Parameters<GeminiRouter["updatePreferences"]>[0]
+          );
       return {
         content: [{ type: "text", text: `Saved preset ${updated.preset}` }],
         structuredContent: { preferences: updated },

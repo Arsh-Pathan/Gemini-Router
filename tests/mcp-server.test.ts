@@ -80,16 +80,16 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
       expect(first).toBeDefined();
       if (first) {
         expect(first.mimeType).toBe("text/html;profile=mcp-app");
-        expect("text" in first && first.text).toContain("<title>Gemini Router Studio</title>");
+        expect("text" in first && first.text).toContain("<title>Gemini Router Settings</title>");
         expect("text" in first && first.text).toContain("color-scheme");
         expect("text" in first && first.text).toContain("GEMINI 4 NEON");
         expect("text" in first && first.text).toContain("GEMINI 4 CARBON");
         expect("text" in first && first.text).toContain("GEMINI 4 HYDROGEN");
         expect("text" in first && first.text).toContain("#000000");
         expect("text" in first && first.text).toContain("data-theme");
-        expect("text" in first && first.text).toContain("composer-pill");
-        expect("text" in first && first.text).toContain("dark-popover");
-        expect("text" in first && first.text).toContain("router-rail");
+        expect("text" in first && first.text).toContain("settings-nav");
+        expect("text" in first && first.text).toContain("tier-band");
+        expect("text" in first && first.text).not.toContain("composer-pill");
       }
 
       const cardHtml = await client.readResource({

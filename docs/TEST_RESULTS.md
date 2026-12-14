@@ -6,16 +6,16 @@ All checks below were executed against the built self-contained plugin bundles i
 
 - `tsc --noEmit`: **0 errors**
 - `node build.mjs`:
-  - `scripts/mcp-server.mjs`: `1191.3 KB`
+  - `scripts/mcp-server.mjs`: `1191.4 KB`
   - `scripts/router-hook.mjs`: `708.6 KB`
-  - `assets/router-app.html`: `823.4 KB` (single-file self-contained MCP App Studio UI)
+  - `assets/router-app.html`: `760.5 KB` (single-file self-contained Settings & Tuning MCP App UI)
   - `assets/router-card.html`: `380.4 KB` (single-file self-contained inline routing card UI)
 
 ## 2. Automated Test Suite (`npm test` / Vitest v3.2.7)
 
 - **Test Files**: `5 passed (5)`
 - **Tests**: `25 passed (25)`
-- **Duration**: `2.00s`
+- **Duration**: `8.39s`
 
 | Test Suite | Tests | Scope Verified |
 | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ All checks below were executed against the built self-contained plugin bundles i
 
 - **`agy plugin validate --strict .`**:
   - Result: `✔ Validation passed` (exit code `0`, `0` findings)
-  - Components discovered: `skills 2 · agents 3 · rules 1 · hooks 1 · mcpServers 1 · sidecars 0`
+  - Components discovered: `skills 2 · agents 4 · rules 1 · hooks 1 · mcpServers 1 · sidecars 0`
 - **`agy plugin install` & `agy plugin list --json`**:
   - Installed cleanly to `C:\Users\ArshPathan\.gemini\config\plugins\gemini-router` (`enabled: true`, `version: 1.0.0`)
   - Language Server `GetAllPlugins` RPC confirmed `gemini-router` active with skills (`gemini-router`, `route-config`), agents (`router-balanced`, `router-fast`, `router-reasoning`), rules (`AGENTS.md`), hooks (`true`), and MCP server (`router`).

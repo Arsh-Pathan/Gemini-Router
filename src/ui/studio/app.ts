@@ -4,48 +4,37 @@ import {
   applyHostStyleVariables,
 } from "@modelcontextprotocol/ext-apps";
 
-interface ClassificationPayload {
-  promptPreview: string;
-  cleanedPrompt: string;
-  totalContextTokens: number;
-  dimensions: {
-    complexity: number;
-    reasoning: number;
-    coding: number;
-    context: number;
-  };
-  weightedScore: number;
-  signals: Array<{ dimension: string; label: string; impact: number }>;
+interface ModelCatalogItem {
+  id: string;
+  displayName: string;
   tier: string;
-  selectedModel: string;
-  selectedModelDisplay: string;
-  subagentTarget: string;
-  thinkingLevel: string;
-  confidence: number;
-  overrideApplied: boolean;
-  overrideSource: string;
-  fallbackChain: string[];
-  rationale: string;
-  costEstimate: {
-    selectedModelCostUsd: number;
-    baselineCarbonCostUsd: number;
-    savingsPercent: number;
-  };
 }
 
 interface StudioState {
+  catalog: ModelCatalogItem[];
   preferences: {
     preset: string;
     weights: { complexity: number; reasoning: number; coding: number; context: number };
     thresholds: { balanced: number; frontier: number; deep: number };
     freeTierOnly: boolean;
+    allowedModels: string[];
+    blockedModels: string[];
     hookAutoInject: boolean;
     showRoutingBadge: boolean;
     allowFallbackOnOverride: boolean;
+    classifierMode: "local" | "hybrid";
+    fallback: {
+      enabled: boolean;
+      maxRetriesPerModel: number;
+      baseDelayMs: number;
+      circuitFailureThreshold: number;
+      circuitCooldownMs: number;
+      chains: Record<string, string[]>;
+    };
   };
   overrides: {
-    global?: { model?: string; tier?: string; thinkingLevel?: string } | null;
-    sessions: Record<string, { model?: string; tier?: string; thinkingLevel?: string }>;
+    global?: { model?: string; tier?: string } | null;
+    sessions: Record<string, { model?: string; tier?: string }>;
   };
   circuits: Record<
     string,
@@ -71,22 +60,11 @@ interface StudioState {
     }>;
   };
   initialTab?: string;
-  initialClassification?: ClassificationPayload | null;
 }
 
-const SAMPLE_PROMPTS: Record<string, string> = {
-  simple: "Summarize what an HTTP 429 status code means in 2 short bullet points.",
-  coding:
-    "Implement a TypeScript rate limiter middleware with sliding window counters and unit tests in Vitest.",
-  proof:
-    "Prove linearizability and diagnose potential race conditions in a Redis-backed distributed lock with background TTL renewal, then provide a threat model.",
-};
-
-const app = new App({ name: "Gemini Router Studio", version: "1.0.0" }, {});
+const app = new App({ name: "Gemini Router Settings", version: "1.0.0" }, {});
 let currentState: StudioState | null = null;
 let themeMode: "auto" | "dark" | "light" = "auto";
-let simulatedContextTokens = 0;
-let pinnedThinking: string = "";
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -94,9 +72,12 @@ function $(id: string): HTMLElement {
   return el;
 }
 
-/** Formats any provider, model, subagent, or preset identifier in CAPITAL LETTERS WITHOUT HYPHENS. */
 function formatUpperNoHyphens(value: string): string {
   return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
+}
+
+function setSaveBadge(label: string) {
+  $("save-badge").textContent = label;
 }
 
 function applyContextTheme(ctx: ReturnType<App["getHostContext"]>) {
@@ -117,45 +98,21 @@ function setThemeMode(mode: "auto" | "dark" | "light") {
   $("theme-label").textContent = mode.toUpperCase();
 }
 
-function closeAllPopovers() {
-  for (const pop of document.querySelectorAll<HTMLElement>(".dark-popover")) {
-    pop.hidden = true;
-  }
-  for (const btn of document.querySelectorAll<HTMLElement>("[aria-expanded]")) {
-    if (btn.id !== "btn-toggle-rail") {
-      btn.setAttribute("aria-expanded", "false");
-      btn.classList.remove("active");
-    }
-  }
-}
-
-function togglePopover(btnId: string, popId: string) {
-  const pop = $(popId);
-  const btn = $(btnId);
-  const willOpen = pop.hidden;
-  closeAllPopovers();
-  if (willOpen) {
-    pop.hidden = false;
-    btn.setAttribute("aria-expanded", "true");
-    btn.classList.add("active");
-  }
-}
-
-function switchRailTab(tabName: "telemetry" | "rules" | "health") {
+function switchSection(name: "general" | "tuning" | "fallback" | "analytics") {
   const tabs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.rail-tabs [role="tab"]')
+    document.querySelectorAll<HTMLButtonElement>('.nav-tablist [role="tab"]')
   );
   const panels = Array.from(
-    document.querySelectorAll<HTMLElement>('.rail-body [role="tabpanel"]')
+    document.querySelectorAll<HTMLElement>('.settings-inner [role="tabpanel"]')
   );
 
   for (const tab of tabs) {
-    const selected = tab.id === `rtab-${tabName}`;
+    const selected = tab.id === `tab-${name}`;
     tab.setAttribute("aria-selected", selected ? "true" : "false");
     tab.tabIndex = selected ? 0 : -1;
   }
   for (const panel of panels) {
-    const active = panel.id === `rpanel-${tabName}`;
+    const active = panel.id === `sec-${name}`;
     if (active) {
       panel.removeAttribute("hidden");
       panel.tabIndex = 0;
@@ -166,292 +123,95 @@ function switchRailTab(tabName: "telemetry" | "rules" | "health") {
   }
 }
 
-function createSparkleSvg(): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "18");
-  svg.setAttribute("height", "18");
-
-  const paths = [
-    { d: "M12 2C12.8 7.5 16.5 11.2 22 12C16.5 12.8 12.8 16.5 12 22C11.2 16.5 7.5 12.8 2 12C7.5 11.2 11.2 7.5 12 2Z", fill: "#4285F4" },
-    { d: "M12 2C11.2 7.5 7.5 11.2 2 12H12V2Z", fill: "#FBBC05" },
-    { d: "M22 12C16.5 12.8 12.8 16.5 12 22V12H22Z", fill: "#34A853" },
-    { d: "M12 12H2C7.5 12.8 11.2 16.5 12 22V12Z", fill: "#EA4335" },
-  ];
-  for (const spec of paths) {
-    const p = document.createElementNS(ns, "path");
-    p.setAttribute("d", spec.d);
-    p.setAttribute("fill", spec.fill);
-    svg.appendChild(p);
-  }
-  return svg;
-}
-
-function appendRoutingTurn(promptText: string, c: ClassificationPayload) {
-  $("welcome-hero").hidden = true;
-  const thread = $("chat-thread");
-  thread.hidden = false;
-
-  // User prompt bubble
-  const userRow = document.createElement("div");
-  userRow.className = "msg-user-row";
-  const bubble = document.createElement("div");
-  bubble.className = "msg-user-bubble";
-  bubble.textContent = promptText;
-  userRow.appendChild(bubble);
-
-  // Assistant Routing Card
-  const card = document.createElement("article");
-  card.className = "route-card";
-
-  const head = document.createElement("div");
-  head.className = "route-card-head";
-
-  const titleLeft = document.createElement("div");
-  titleLeft.className = "route-model-title";
-  const modelNameEl = document.createElement("span");
-  modelNameEl.className = "route-model-name";
-  modelNameEl.textContent = formatUpperNoHyphens(
-    c.selectedModelDisplay || c.selectedModel
-  );
-  titleLeft.append(createSparkleSvg(), modelNameEl);
-
-  const badges = document.createElement("div");
-  badges.className = "route-badges";
-
-  const tierPill = document.createElement("span");
-  tierPill.className = `route-pill tier-${c.tier}`;
-  tierPill.textContent = formatUpperNoHyphens(c.tier);
-
-  const thinkPill = document.createElement("span");
-  thinkPill.className = "route-pill";
-  thinkPill.textContent = `THINKING ${formatUpperNoHyphens(c.thinkingLevel)}`;
-
-  const savPill = document.createElement("span");
-  savPill.className = "route-pill savings";
-  savPill.textContent =
-    c.costEstimate.savingsPercent > 0
-      ? `-${c.costEstimate.savingsPercent}% SAVINGS`
-      : "BASELINE";
-
-  badges.append(tierPill, thinkPill, savPill);
-  head.append(titleLeft, badges);
-
-  // 4-axis sleek custom bars
-  const grid = document.createElement("div");
-  grid.className = "route-metrics-grid";
-  for (const [label, key] of [
-    ["COMPLEXITY", "complexity"],
-    ["REASONING", "reasoning"],
-    ["CODING", "coding"],
-    ["CONTEXT", "context"],
-  ] as const) {
-    const val = c.dimensions[key];
-    const cell = document.createElement("div");
-    cell.className = "metric-cell";
-
-    const top = document.createElement("div");
-    top.className = "metric-top";
-    const kEl = document.createElement("span");
-    kEl.textContent = label;
-    const vEl = document.createElement("span");
-    vEl.className = "mono";
-    vEl.textContent = String(val);
-    top.append(kEl, vEl);
-
-    const track = document.createElement("div");
-    track.className = "meter-track";
-    const fill = document.createElement("div");
-    fill.className = "meter-fill";
-    fill.style.width = `${Math.max(0, Math.min(100, val))}%`;
-    track.appendChild(fill);
-
-    cell.append(top, track);
-    grid.appendChild(cell);
-  }
-
-  const metaLine = document.createElement("div");
-  metaLine.className = "route-meta-line mono";
-  metaLine.textContent = `SCORE ${c.weightedScore}/100 · SUBAGENT ${formatUpperNoHyphens(
-    c.subagentTarget
-  )} · ~${c.totalContextTokens.toLocaleString()} TOK · FALLBACK: ${
-    c.fallbackChain.length > 0
-      ? c.fallbackChain.map(formatUpperNoHyphens).join(" → ")
-      : "DISABLED"
-  }`;
-
-  const signalsDiv = document.createElement("div");
-  signalsDiv.className = "route-signals";
-  for (const sig of c.signals.slice(0, 5)) {
-    const chip = document.createElement("span");
-    chip.className = "signal-chip";
-    chip.textContent = `${sig.label} (${sig.impact >= 0 ? "+" : ""}${sig.impact})`;
-    signalsDiv.appendChild(chip);
-  }
-
-  const actions = document.createElement("div");
-  actions.className = "route-actions";
-
-  const drillSlot = document.createElement("div");
-
-  for (const [errType, btnLabel] of [
-    ["rate_limit_429", "Simulate 429 Fallback"],
-    ["overloaded_503", "Simulate 503 Overload"],
-  ] as const) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "action-btn";
-    btn.textContent = btnLabel;
-    btn.addEventListener("click", async () => {
-      await runInlineDrill(c.cleanedPrompt, errType, drillSlot);
-    });
-    actions.appendChild(btn);
-  }
-
-  const caps = app.getHostCapabilities();
-  if (caps?.updateModelContext) {
-    const attachBtn = document.createElement("button");
-    attachBtn.type = "button";
-    attachBtn.className = "action-btn";
-    attachBtn.textContent = "Attach to Prompt";
-    attachBtn.addEventListener("click", async () => {
-      await app.updateModelContext({
-        content: [
-          {
-            type: "text",
-            text: `Gemini Router Plan: model=${c.selectedModel}, tier=${c.tier}, thinking=${c.thinkingLevel}, subagent=${c.subagentTarget}`,
-            _meta: {
-              "com.google.antigravity/ui": {
-                label: `Route -> ${formatUpperNoHyphens(c.selectedModelDisplay)}`,
-              },
-            },
-          } as unknown as { type: "text"; text: string },
-        ],
-      });
-      attachBtn.textContent = "Attached ✓";
-    });
-    actions.appendChild(attachBtn);
-  }
-
-  card.append(head, grid, metaLine, signalsDiv, actions, drillSlot);
-  thread.append(userRow, card);
-
-  const scroller = $("ag-scroll-area");
-  scroller.scrollTop = scroller.scrollHeight;
-}
-
-async function runInlineDrill(
-  prompt: string,
-  simulateError: string,
-  targetEl: HTMLElement
-) {
-  const res = await app.callServerTool({
-    name: "app_simulate_fallback",
-    arguments: { prompt, simulateError, persistCircuit: false },
-  });
-  const sc = res.structuredContent as {
-    execution?: {
-      executedModel: string;
-      fallbackTriggered: boolean;
-      classification: { selectedModel: string };
-      attempts: Array<{
-        model: string;
-        attemptNumber: number;
-        status: string;
-        error?: string;
-      }>;
-    };
-    analytics?: StudioState["analytics"];
-  };
-  if (sc?.execution) {
-    renderDrillInto(targetEl, sc.execution);
-  }
-  if (sc?.analytics && currentState) {
-    renderState({ ...currentState, analytics: sc.analytics });
-  }
-}
-
-function renderDrillInto(
-  container: HTMLElement,
-  ex: {
-    executedModel: string;
-    fallbackTriggered: boolean;
-    classification: { selectedModel: string };
-    attempts: Array<{
-      model: string;
-      attemptNumber: number;
-      status: string;
-      error?: string;
-    }>;
-  }
-) {
-  container.replaceChildren();
-  const box = document.createElement("div");
-  box.className = "drill-trace";
-
-  const head = document.createElement("div");
-  head.className = "mono";
-  head.textContent = `${formatUpperNoHyphens(
-    ex.classification.selectedModel
-  )} → ${formatUpperNoHyphens(ex.executedModel)} (${
-    ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"
-  })`;
-  box.appendChild(head);
-
-  for (const a of ex.attempts) {
-    const line = document.createElement("div");
-    line.className = "muted-xs mono";
-    line.style.marginTop = "4px";
-    line.textContent = `• ${formatUpperNoHyphens(a.model)} (#${a.attemptNumber}): ${a.status.toUpperCase()}${
-      a.error ? ` — ${a.error}` : ""
-    }`;
-    box.appendChild(line);
-  }
-  container.appendChild(box);
+function updateThresholdScale() {
+  const b = Number(($("t-balanced") as HTMLInputElement).value);
+  const f = Math.max(b + 1, Number(($("t-frontier") as HTMLInputElement).value));
+  const d = Math.max(f + 1, Number(($("t-deep") as HTMLInputElement).value));
+  $("band-lite-range").textContent = `0–${Math.max(0, b - 1)}`;
+  $("band-bal-range").textContent = `${b}–${Math.max(b, f - 1)}`;
+  $("band-front-range").textContent = `${f}–${Math.max(f, d - 1)}`;
+  $("band-deep-range").textContent = `${d}–100`;
 }
 
 function renderState(state: StudioState) {
   currentState = state;
+  const p = state.preferences;
 
+  // Override selection
   const scope = ($("override-scope") as HTMLSelectElement).value;
   const rule =
     scope === "global" ? state.overrides.global : state.overrides.sessions.default;
   const currentModel = rule?.model ?? "";
-
-  $("model-trigger-label").textContent = currentModel
-    ? formatUpperNoHyphens(currentModel)
-    : "AUTO ROUTING";
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".model-opt")) {
-    opt.classList.toggle("selected", (opt.dataset.model ?? "") === currentModel);
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".model-row")) {
+    btn.classList.toggle("selected", (btn.dataset.model ?? "") === currentModel);
   }
 
-  const presetLabel = formatUpperNoHyphens(state.preferences.preset);
-  $("hdr-preset-chip").textContent = presetLabel;
-  $("preset-trigger-label").textContent = presetLabel;
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".preset-opt")) {
-    opt.classList.toggle("selected", opt.dataset.preset === state.preferences.preset);
+  // Presets
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-card")) {
+    btn.classList.toggle("selected", btn.dataset.preset === p.preset);
   }
 
-  // Rules sliders & toggles
-  const w = state.preferences.weights;
+  // Behavior switches
+  ($("chk-free-tier") as HTMLInputElement).checked = p.freeTierOnly;
+  ($("chk-hook-inject") as HTMLInputElement).checked = p.hookAutoInject;
+  ($("chk-badge") as HTMLInputElement).checked = p.showRoutingBadge;
+  ($("chk-fallback-ovr") as HTMLInputElement).checked = p.allowFallbackOnOverride;
+  ($("chk-hybrid-cls") as HTMLInputElement).checked = p.classifierMode === "hybrid";
+
+  // Dimension weights & thresholds
   for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
-    const pct = Math.round(w[axis] * 100);
+    const pct = Math.round(p.weights[axis] * 100);
     ($(`w-${axis}`) as HTMLInputElement).value = String(pct);
     $(`w-${axis}-val`).textContent = `${pct}%`;
   }
+  ($("t-balanced") as HTMLInputElement).value = String(p.thresholds.balanced);
+  ($("t-frontier") as HTMLInputElement).value = String(p.thresholds.frontier);
+  ($("t-deep") as HTMLInputElement).value = String(p.thresholds.deep);
+  updateThresholdScale();
 
-  ($("t-balanced") as HTMLInputElement).value = String(state.preferences.thresholds.balanced);
-  ($("t-frontier") as HTMLInputElement).value = String(state.preferences.thresholds.frontier);
-  ($("t-deep") as HTMLInputElement).value = String(state.preferences.thresholds.deep);
+  // Enabled models toggles
+  const enabledList = $("enabled-models-list");
+  enabledList.replaceChildren();
+  for (const m of state.catalog) {
+    const row = document.createElement("label");
+    row.className = "setting-row";
 
-  ($("chk-free-tier") as HTMLInputElement).checked = state.preferences.freeTierOnly;
-  ($("chk-hook-inject") as HTMLInputElement).checked = state.preferences.hookAutoInject;
-  ($("chk-badge") as HTMLInputElement).checked = state.preferences.showRoutingBadge;
-  ($("chk-fallback-ovr") as HTMLInputElement).checked =
-    state.preferences.allowFallbackOnOverride;
+    const left = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = formatUpperNoHyphens(m.displayName || m.id);
+    const sub = document.createElement("small");
+    sub.textContent = `Tier: ${formatUpperNoHyphens(m.tier)}`;
+    left.append(strong, sub);
 
-  // Circuits (XSS-safe DOM nodes, uppercase hyphen-free model names)
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.className = "ag-switch";
+    toggle.checked = !p.blockedModels.includes(m.id);
+    toggle.addEventListener("change", async () => {
+      const nextBlocked = new Set(currentState?.preferences.blockedModels ?? []);
+      if (toggle.checked) {
+        nextBlocked.delete(m.id);
+      } else {
+        nextBlocked.add(m.id);
+      }
+      await savePreferencesPatch({ blockedModels: Array.from(nextBlocked) });
+    });
+
+    row.append(left, toggle);
+    enabledList.appendChild(row);
+  }
+
+  // Fallback policy
+  ($("chk-fb-enabled") as HTMLInputElement).checked = p.fallback.enabled;
+  ($("fb-retries") as HTMLInputElement).value = String(p.fallback.maxRetriesPerModel);
+  ($("fb-threshold") as HTMLInputElement).value = String(
+    p.fallback.circuitFailureThreshold
+  );
+  ($("fb-cooldown") as HTMLInputElement).value = String(
+    Math.round(p.fallback.circuitCooldownMs / 1000)
+  );
+
+  // Circuit breakers & chains
   const circuitEl = $("circuit-list");
   circuitEl.replaceChildren();
   for (const [model, rec] of Object.entries(state.circuits)) {
@@ -463,23 +223,25 @@ function renderState(state: StudioState) {
     nameEl.className = "mono";
     nameEl.textContent = formatUpperNoHyphens(model);
 
-    const metaEl = document.createElement("div");
-    metaEl.className = "muted-xs mono";
-    const errSuffix = rec.lastError ? ` · ${rec.lastError.slice(0, 36)}` : "";
-    metaEl.textContent = `OK ${rec.totalSuccesses} · FAIL ${rec.totalFailures}${errSuffix}`;
-    info.append(nameEl, metaEl);
+    const chain = p.fallback.chains[model] ?? [];
+    const chainEl = document.createElement("div");
+    chainEl.className = "muted-xs mono";
+    chainEl.textContent = `OK ${rec.totalSuccesses} · FAIL ${rec.totalFailures} · CHAIN: ${
+      chain.length > 0 ? chain.map(formatUpperNoHyphens).join(" → ") : "NONE"
+    }`;
+    info.append(nameEl, chainEl);
 
     const stateEl = document.createElement("span");
     stateEl.className = `mono state-${rec.state}`;
-    const strong = document.createElement("strong");
-    strong.textContent = formatUpperNoHyphens(rec.state);
-    stateEl.appendChild(strong);
+    const stateStrong = document.createElement("strong");
+    stateStrong.textContent = formatUpperNoHyphens(rec.state);
+    stateEl.appendChild(stateStrong);
 
     row.append(info, stateEl);
     circuitEl.appendChild(row);
   }
 
-  // Telemetry KPIs & custom distribution bars
+  // Analytics
   const a = state.analytics;
   $("kpi-total").textContent = String(a.totalRouted);
   $("kpi-score").textContent = `${a.averageScore}/100`;
@@ -510,29 +272,32 @@ function renderState(state: StudioState) {
     distEl.appendChild(row);
   }
 
-  // Recent history
-  const histEl = $("history-list");
-  histEl.replaceChildren();
+  const tbody = $("history-tbody");
+  tbody.replaceChildren();
   if (a.recentDecisions.length === 0) {
-    const empty = document.createElement("div");
-    empty.className = "muted-xs";
-    empty.textContent = "No routing decisions recorded yet.";
-    histEl.appendChild(empty);
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.className = "muted-xs";
+    td.textContent = "No routing decisions recorded yet.";
+    tr.appendChild(td);
+    tbody.appendChild(tr);
   } else {
-    for (const item of a.recentDecisions.slice(0, 12)) {
-      const card = document.createElement("div");
-      card.className = "history-item";
-      const p = document.createElement("div");
-      p.textContent = item.promptPreview;
-      const meta = document.createElement("div");
-      meta.className = "history-item-top mono";
-      const left = document.createElement("span");
-      left.textContent = formatUpperNoHyphens(item.executedModel);
-      const right = document.createElement("span");
-      right.textContent = `${item.weightedScore}/100 · -${item.savingsPercent}%`;
-      meta.append(left, right);
-      card.append(p, meta);
-      histEl.appendChild(card);
+    for (const item of a.recentDecisions.slice(0, 15)) {
+      const tr = document.createElement("tr");
+      const tdPrompt = document.createElement("td");
+      tdPrompt.textContent = item.promptPreview;
+      const tdModel = document.createElement("td");
+      tdModel.className = "mono";
+      tdModel.textContent = formatUpperNoHyphens(item.executedModel);
+      const tdScore = document.createElement("td");
+      tdScore.className = "mono";
+      tdScore.textContent = String(item.weightedScore);
+      const tdSav = document.createElement("td");
+      tdSav.className = "mono";
+      tdSav.textContent = `${item.savingsPercent}%`;
+      tr.append(tdPrompt, tdModel, tdScore, tdSav);
+      tbody.appendChild(tr);
     }
   }
 }
@@ -544,199 +309,117 @@ async function refreshState() {
   }
 }
 
-async function submitPrompt(explicitText?: string) {
-  const textarea = $("prompt-input") as HTMLTextAreaElement;
-  const raw = (explicitText ?? textarea.value).trim();
-  if (!raw) return;
-
-  const effectivePrompt =
-    pinnedThinking && !raw.includes("@thinking:")
-      ? `@thinking:${pinnedThinking} ${raw}`
-      : raw;
-
-  if (!explicitText) {
-    textarea.value = "";
-    textarea.style.height = "auto";
-  }
-
-  const res = await app.callServerTool({
-    name: "app_test_prompt",
-    arguments: {
-      prompt: effectivePrompt,
-      contextTokens: simulatedContextTokens > 0 ? simulatedContextTokens : undefined,
-      recordTelemetry: true,
-    },
+async function savePreferencesPatch(patch: Record<string, unknown>) {
+  setSaveBadge("SAVING...");
+  await app.callServerTool({
+    name: "app_save_preferences",
+    arguments: { patch },
   });
-
-  const sc = res.structuredContent as
-    | { classification?: ClassificationPayload; analytics?: StudioState["analytics"] }
-    | undefined;
-  if (sc?.classification) {
-    appendRoutingTurn(raw, sc.classification);
-  }
-  if (sc?.analytics && currentState) {
-    renderState({ ...currentState, analytics: sc.analytics });
-  }
+  await refreshState();
+  setSaveBadge("SAVED");
 }
 
 function wireEvents() {
-  $("btn-new-chat").addEventListener("click", () => {
-    $("chat-thread").replaceChildren();
-    $("chat-thread").hidden = true;
-    $("welcome-hero").hidden = false;
-  });
-
   $("btn-theme-cycle").addEventListener("click", () => {
     const order: Array<"auto" | "dark" | "light"> = ["auto", "dark", "light"];
     const next = order[(order.indexOf(themeMode) + 1) % order.length] ?? "auto";
     setThemeMode(next);
   });
 
-  $("btn-toggle-rail").addEventListener("click", () => {
-    const rail = $("router-rail");
-    const btn = $("btn-toggle-rail");
-    const nextHidden = !rail.hidden;
-    rail.hidden = nextHidden;
-    btn.setAttribute("aria-expanded", nextHidden ? "false" : "true");
-    btn.classList.toggle("active", !nextHidden);
+  $("btn-reset-defaults").addEventListener("click", async () => {
+    await savePreferencesPatch({ resetToPreset: true });
+    await app.callServerTool({
+      name: "app_set_override",
+      arguments: { scope: "global", clear: true },
+    });
+    await refreshState();
   });
 
-  // Rail tablist keyboard + click
-  const rTabs = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('.rail-tabs [role="tab"]')
+  // Left Settings nav tablist
+  const tabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.nav-tablist [role="tab"]')
   );
-  rTabs.forEach((tab, idx) => {
-    const id = tab.id.replace("rtab-", "") as "telemetry" | "rules" | "health";
-    tab.addEventListener("click", () => switchRailTab(id));
+  tabs.forEach((tab, idx) => {
+    const id = tab.id.replace("tab-", "") as
+      | "general"
+      | "tuning"
+      | "fallback"
+      | "analytics";
+    tab.addEventListener("click", () => switchSection(id));
     tab.addEventListener("keydown", (e) => {
       let nextIdx = -1;
-      if (e.key === "ArrowRight") nextIdx = (idx + 1) % rTabs.length;
-      if (e.key === "ArrowLeft") nextIdx = (idx - 1 + rTabs.length) % rTabs.length;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight")
+        nextIdx = (idx + 1) % tabs.length;
+      if (e.key === "ArrowUp" || e.key === "ArrowLeft")
+        nextIdx = (idx - 1 + tabs.length) % tabs.length;
       if (nextIdx >= 0) {
         e.preventDefault();
-        const target = rTabs[nextIdx];
+        const target = tabs[nextIdx];
         if (target) {
           target.focus();
-          switchRailTab(
-            target.id.replace("rtab-", "") as "telemetry" | "rules" | "health"
+          switchSection(
+            target.id.replace("tab-", "") as
+              | "general"
+              | "tuning"
+              | "fallback"
+              | "analytics"
           );
         }
       }
     });
   });
 
-  // Sample hero prompt chips
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".prompt-chip")) {
-    btn.addEventListener("click", () => {
-      const sample = SAMPLE_PROMPTS[btn.dataset.sample ?? "simple"] ?? "";
-      void submitPrompt(sample);
-    });
-  }
-
-  // Composer textarea auto-grow + IME-safe Enter submit
-  const textarea = $("prompt-input") as HTMLTextAreaElement;
-  textarea.addEventListener("input", () => {
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(130, textarea.scrollHeight)}px`;
-  });
-  textarea.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
-      e.preventDefault();
-      void submitPrompt();
-    }
-  });
-  $("btn-send").addEventListener("click", () => void submitPrompt());
-
-  // Popover toggles
-  $("btn-ctx-pop").addEventListener("click", (e) => {
-    e.stopPropagation();
-    togglePopover("btn-ctx-pop", "pop-context");
-  });
-  $("btn-model-pop").addEventListener("click", (e) => {
-    e.stopPropagation();
-    togglePopover("btn-model-pop", "pop-model");
-  });
-  $("btn-think-pop").addEventListener("click", (e) => {
-    e.stopPropagation();
-    togglePopover("btn-think-pop", "pop-thinking");
-  });
-  $("btn-preset-pop").addEventListener("click", (e) => {
-    e.stopPropagation();
-    togglePopover("btn-preset-pop", "pop-preset");
+  $("override-scope").addEventListener("change", () => {
+    if (currentState) renderState(currentState);
   });
 
-  document.addEventListener("click", (e) => {
-    if (!(e.target as HTMLElement)?.closest(".popover-anchor")) {
-      closeAllPopovers();
-    }
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAllPopovers();
-  });
-
-  // Simulated context selection
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".ctx-opt")) {
-    opt.addEventListener("click", () => {
-      simulatedContextTokens = Number(opt.dataset.ctx ?? "0");
-      for (const o of document.querySelectorAll<HTMLButtonElement>(".ctx-opt")) {
-        o.classList.toggle("selected", o === opt);
-      }
-      const badge = $("ctx-badge");
-      if (simulatedContextTokens > 0) {
-        badge.textContent = `${Math.round(simulatedContextTokens / 1000)}K CTX`;
-        badge.hidden = false;
-      } else {
-        badge.hidden = true;
-      }
-      closeAllPopovers();
-    });
-  }
-
-  // Model override selection
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".model-opt")) {
-    opt.addEventListener("click", async () => {
-      const model = opt.dataset.model ?? "";
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".model-row")) {
+    btn.addEventListener("click", async () => {
+      const model = btn.dataset.model ?? "";
       const scope = ($("override-scope") as HTMLSelectElement).value as
         | "global"
         | "session";
+      setSaveBadge("SAVING...");
       await app.callServerTool({
         name: "app_set_override",
         arguments: model ? { scope, model } : { scope, clear: true },
       });
-      closeAllPopovers();
       await refreshState();
+      setSaveBadge("SAVED");
     });
   }
 
-  // Thinking effort selection
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".think-opt")) {
-    opt.addEventListener("click", () => {
-      pinnedThinking = opt.dataset.think ?? "";
-      for (const o of document.querySelectorAll<HTMLButtonElement>(".think-opt")) {
-        o.classList.toggle("selected", o === opt);
-      }
-      $("think-trigger-label").textContent = pinnedThinking
-        ? `THINKING ${formatUpperNoHyphens(pinnedThinking)}`
-        : "THINKING AUTO";
-      closeAllPopovers();
+  for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-card")) {
+    btn.addEventListener("click", async () => {
+      await savePreferencesPatch({ preset: btn.dataset.preset ?? "balanced" });
     });
   }
 
-  // Preset selection
-  for (const opt of document.querySelectorAll<HTMLButtonElement>(".preset-opt")) {
-    opt.addEventListener("click", async () => {
-      const preset = opt.dataset.preset ?? "balanced";
-      await app.callServerTool({
-        name: "app_save_preferences",
-        arguments: { patch: { preset } },
-      });
-      closeAllPopovers();
-      await refreshState();
+  // Eager auto-save on Behavior toggles
+  $("chk-free-tier").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      freeTierOnly: (e.target as HTMLInputElement).checked,
     });
-  }
-
-  $("override-scope").addEventListener("change", () => {
-    if (currentState) renderState(currentState);
+  });
+  $("chk-hook-inject").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      hookAutoInject: (e.target as HTMLInputElement).checked,
+    });
+  });
+  $("chk-badge").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      showRoutingBadge: (e.target as HTMLInputElement).checked,
+    });
+  });
+  $("chk-fallback-ovr").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      allowFallbackOnOverride: (e.target as HTMLInputElement).checked,
+    });
+  });
+  $("chk-hybrid-cls").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      classifierMode: (e.target as HTMLInputElement).checked ? "hybrid" : "local",
+    });
   });
 
   for (const axis of ["complexity", "reasoning", "coding", "context"]) {
@@ -744,9 +427,12 @@ function wireEvents() {
       $(`w-${axis}-val`).textContent = `${(e.target as HTMLInputElement).value}%`;
     });
   }
+  for (const tid of ["t-balanced", "t-frontier", "t-deep"]) {
+    $(tid).addEventListener("input", updateThresholdScale);
+  }
 
-  $("btn-save-prefs").addEventListener("click", async () => {
-    const patch = {
+  $("btn-save-tuning").addEventListener("click", async () => {
+    await savePreferencesPatch({
       preset: "custom",
       weights: {
         complexity: Number(($("w-complexity") as HTMLInputElement).value) / 100,
@@ -759,17 +445,70 @@ function wireEvents() {
         frontier: Number(($("t-frontier") as HTMLInputElement).value),
         deep: Number(($("t-deep") as HTMLInputElement).value),
       },
-      freeTierOnly: ($("chk-free-tier") as HTMLInputElement).checked,
-      hookAutoInject: ($("chk-hook-inject") as HTMLInputElement).checked,
-      showRoutingBadge: ($("chk-badge") as HTMLInputElement).checked,
-      allowFallbackOnOverride: ($("chk-fallback-ovr") as HTMLInputElement).checked,
-    };
-    await app.callServerTool({
-      name: "app_save_preferences",
-      arguments: { patch },
     });
-    $("prefs-status").textContent = "Rules saved.";
-    await refreshState();
+  });
+
+  $("btn-run-diag").addEventListener("click", async () => {
+    const prompt =
+      ($("diag-input") as HTMLInputElement).value.trim() ||
+      "Prove linearizability and diagnose a Redis lock race condition.";
+    const ctx = Number(($("diag-ctx") as HTMLSelectElement).value);
+    const res = await app.callServerTool({
+      name: "app_test_prompt",
+      arguments: {
+        prompt,
+        contextTokens: ctx > 0 ? ctx : undefined,
+        recordTelemetry: false,
+      },
+    });
+    const sc = res.structuredContent as {
+      classification?: {
+        selectedModelDisplay: string;
+        tier: string;
+        thinkingLevel: string;
+        weightedScore: number;
+        subagentTarget: string;
+        dimensions: {
+          complexity: number;
+          reasoning: number;
+          coding: number;
+          context: number;
+        };
+      };
+    };
+    if (sc?.classification) {
+      const c = sc.classification;
+      const out = $("diag-result");
+      out.hidden = false;
+      out.replaceChildren();
+      const line1 = document.createElement("div");
+      line1.className = "mono";
+      line1.textContent = `RESULT: ${formatUpperNoHyphens(
+        c.selectedModelDisplay
+      )} · TIER ${formatUpperNoHyphens(c.tier)} · THINKING ${formatUpperNoHyphens(
+        c.thinkingLevel
+      )} · SUBAGENT ${formatUpperNoHyphens(c.subagentTarget)}`;
+
+      const line2 = document.createElement("div");
+      line2.className = "muted-xs mono";
+      line2.style.marginTop = "4px";
+      line2.textContent = `SCORE ${c.weightedScore}/100 (C:${c.dimensions.complexity} R:${c.dimensions.reasoning} CODE:${c.dimensions.coding} CTX:${c.dimensions.context})`;
+      out.append(line1, line2);
+    }
+  });
+
+  $("btn-save-fallback").addEventListener("click", async () => {
+    await savePreferencesPatch({
+      fallback: {
+        enabled: ($("chk-fb-enabled") as HTMLInputElement).checked,
+        maxRetriesPerModel: Number(($("fb-retries") as HTMLInputElement).value),
+        circuitFailureThreshold: Number(
+          ($("fb-threshold") as HTMLInputElement).value
+        ),
+        circuitCooldownMs:
+          Number(($("fb-cooldown") as HTMLInputElement).value) * 1000,
+      },
+    });
   });
 
   $("btn-reset-circuits").addEventListener("click", async () => {
@@ -780,11 +519,49 @@ function wireEvents() {
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".drill-btn")) {
     btn.addEventListener("click", async () => {
       const errType = btn.dataset.err ?? "rate_limit_429";
-      const prompt =
-        ($("prompt-input") as HTMLTextAreaElement).value.trim() ||
-        SAMPLE_PROMPTS.coding ||
-        "Implement a TypeScript rate limiter";
-      await runInlineDrill(prompt, errType, $("drill-output"));
+      const res = await app.callServerTool({
+        name: "app_simulate_fallback",
+        arguments: {
+          prompt: "Implement a TypeScript rate limiter with Vitest tests.",
+          simulateError: errType,
+          persistCircuit: false,
+        },
+      });
+      const sc = res.structuredContent as {
+        execution?: {
+          executedModel: string;
+          fallbackTriggered: boolean;
+          classification: { selectedModel: string };
+          attempts: Array<{
+            model: string;
+            attemptNumber: number;
+            status: string;
+            error?: string;
+          }>;
+        };
+      };
+      if (sc?.execution) {
+        const ex = sc.execution;
+        const out = $("drill-output");
+        out.replaceChildren();
+        const head = document.createElement("div");
+        head.className = "mono";
+        head.textContent = `${formatUpperNoHyphens(
+          ex.classification.selectedModel
+        )} → ${formatUpperNoHyphens(ex.executedModel)} (${
+          ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"
+        })`;
+        out.appendChild(head);
+        for (const a of ex.attempts) {
+          const line = document.createElement("div");
+          line.className = "muted-xs mono";
+          line.style.marginTop = "4px";
+          line.textContent = `• ${formatUpperNoHyphens(a.model)} (#${
+            a.attemptNumber
+          }): ${a.status.toUpperCase()}${a.error ? ` — ${a.error}` : ""}`;
+          out.appendChild(line);
+        }
+      }
     });
   }
 
@@ -803,15 +580,9 @@ app.ontoolresult = (result) => {
   if (sc.preferences && sc.circuits && sc.analytics) {
     renderState(sc);
   }
-  if (sc.initialTab === "preferences") switchRailTab("rules");
-  if (sc.initialTab === "fallback") switchRailTab("health");
-  if (sc.initialTab === "analytics") switchRailTab("telemetry");
-  if (sc.initialClassification) {
-    appendRoutingTurn(
-      sc.initialClassification.cleanedPrompt,
-      sc.initialClassification
-    );
-  }
+  if (sc.initialTab === "preferences") switchSection("tuning");
+  if (sc.initialTab === "fallback") switchSection("fallback");
+  if (sc.initialTab === "analytics") switchSection("analytics");
 };
 
 wireEvents();

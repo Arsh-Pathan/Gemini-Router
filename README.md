@@ -14,8 +14,8 @@ Gemini Router analyzes every incoming prompt across four weighted dimensions —
 - **Manual Overrides & Inline Directives**: Override any single prompt with `@model:carbon`, `@tier:lite`, `@thinking:xhigh`, or `@route:auto`, or pin persistent global/session overrides.
 - **Customizable Preferences & Presets**: Choose `balanced`, `speed-first`, `cost-saver`, `quality-first`, or `custom` dimension weights, tier thresholds, `freeTierOnly` constraints, and model allow/block lists.
 - **Resilient Fallback Cascades & Circuit Breakers**: Exponential backoff retries on transient `429` / `503` / timeout errors, immediate cascade on non-retryable quota/tier errors, per-model circuit breakers with cooldown recovery, and built-in `dryRun` fault drills.
-- **Interactive MCP App Studio & Inline Cards**: Self-contained HTML/CSS/JS views (`ui://gemini-router/studio.html` and `ui://gemini-router/card.html`) for Antigravity's side panel (`aux_pane`), full-page sidebar (`global`), and inline chat cards, built with `@modelcontextprotocol/ext-apps` and Modern Web Guidance theming/accessibility patterns.
-- **Tiered Custom Subagents**: Preconfigured `router-fast` (`flash_lite`), `router-balanced` (`flash`), and `router-reasoning` (`pro`) agents.
+- **Primary Session Agent & Tiered Subagents**: Includes `gemini-router` (`mainAgent: true` for `/agents` and `agy --agent gemini-router`) plus tiered execution subagents `router-fast` (`flash_lite`), `router-balanced` (`flash`), and `router-reasoning` (`pro`).
+- **Interactive Settings & Tuning Control Center**: Self-contained HTML/CSS/JS views (`ui://gemini-router/studio.html` and `ui://gemini-router/card.html`) for Antigravity's side panel (`aux_pane`), full-page sidebar (`global`), and inline chat cards, built with `@modelcontextprotocol/ext-apps` and Modern Web Guidance theming/accessibility patterns.
 
 ---
 
@@ -101,12 +101,12 @@ Control routing per prompt with inline tokens:
 - `/gemini-router` — Analyze a prompt, inspect routing decisions, or open Gemini Router Studio.
 - `/route-config` — Switch presets, adjust weights, toggle `freeTierOnly`, or set/clear overrides.
 
-### 4. Interactive Studio UI (`open_router_studio`)
-Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the side pane **`+`** menu (`aux_pane`), or by asking Antigravity to open Gemini Router Studio:
-- **Analyzer**: Live 4-axis breakdown, signal tags, optical pipeline summary, and *Attach to Prompt*.
-- **Overrides & Rules**: One-click model pins, preset selector, weight sliders, thresholds, and `Free Tier Only` toggle.
-- **Fallback & Health**: Per-model circuit breaker monitor and safe dry-run fault simulation (`429`, `503`, `timeout`, `quota_exceeded`).
-- **Analytics**: Total routed count, average complexity score, estimated cost savings vs. `gemini-4-carbon`, model distribution, and recent history.
+### 4. Settings & Tuning Control Center (`open_router_studio`)
+Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the side pane **`+`** menu (`aux_pane`), or by asking Antigravity to open Gemini Router Settings:
+- **General & Model**: Active routing target override list (`AUTO ROUTING`, `GEMINI 4 NEON`, `GEMINI 4 CARBON`, `GEMINI 4 ARGON`, `GEMINI 4 HYDROGEN`, `GEMINI 3.5 FLASH LITE`, `GEMINI 3.1 FLASH LITE`), presets, and behavior toggles.
+- **Scoring & Tuning**: Dimension weight sliders, live 4-band tier escalation threshold scale, per-model enable/disable switches, and a compact Tuning Verification Diagnostic strip.
+- **Fallback & Health**: Retry budgets, circuit breaker cooldowns, per-model fallback chains, and synthetic dry-run fault drills (`429`, `503`, `timeout`, `quota_exceeded`).
+- **Usage & Analytics**: Total routed count, average complexity score, estimated cost savings vs. `GEMINI 4 CARBON`, model distribution bars, and recent decision history.
 
 ### 5. MCP Tools Reference
 
