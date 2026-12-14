@@ -20,9 +20,11 @@ function createDefaultRecord(): ModelCircuitRecord {
   };
 }
 
-export function createInitialCircuitStore(): CircuitStoreData {
+export function createInitialCircuitStore(
+  modelIds: string[] = ALL_MODEL_IDS
+): CircuitStoreData {
   const store = {} as CircuitStoreData;
-  for (const id of ALL_MODEL_IDS) {
+  for (const id of modelIds) {
     store[id] = createDefaultRecord();
   }
   return store;
@@ -124,11 +126,18 @@ export function releaseHalfOpenLease(
 
 export function projectEffectiveCircuitStore(
   store: CircuitStoreData,
-  now: number | Date = new Date()
+  now: number | Date = new Date(),
+  modelIds?: string[]
 ): CircuitStoreData {
   const nowMs = toEpochMs(now);
   const projected = {} as CircuitStoreData;
-  for (const id of ALL_MODEL_IDS) {
+  const ids =
+    modelIds && modelIds.length > 0
+      ? modelIds
+      : Object.keys(store).length > 0
+        ? Object.keys(store)
+        : ALL_MODEL_IDS;
+  for (const id of ids) {
     const rec = store[id] ?? createDefaultRecord();
     projected[id] = {
       ...rec,

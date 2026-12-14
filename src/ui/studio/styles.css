@@ -617,7 +617,8 @@ code {
   letter-spacing: 0.04em;
   color: var(--ag-fg-muted);
 }
-.thresholds-grid input {
+.thresholds-grid input,
+.thresholds-grid select {
   width: 100%;
   margin-top: 4px;
   background: var(--ag-card);
@@ -627,6 +628,21 @@ code {
   font-family: var(--ag-mono);
   color: var(--ag-fg);
 }
+
+.quota-ok { color: var(--ag-good); }
+.quota-warn { color: var(--ag-warn); }
+.quota-bad { color: var(--ag-bad); }
+.pill-alert {
+  border-color: color-mix(in srgb, var(--ag-warn) 45%, transparent);
+  color: var(--ag-warn);
+}
+.save-badge.error {
+  color: var(--ag-bad);
+  border-color: color-mix(in srgb, var(--ag-bad) 45%, transparent);
+}
+.meter-fill.good { background: var(--ag-good); }
+.meter-fill.warn { background: var(--ag-warn); }
+.meter-fill.bad { background: var(--ag-bad); }
 
 /* Diagnostic Strip */
 .diag-bar {

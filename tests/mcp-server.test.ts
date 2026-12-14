@@ -53,7 +53,11 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
       expect(toolNames).toContain("set_routing_override");
       expect(toolNames).toContain("configure_preferences");
       expect(toolNames).toContain("get_routing_analytics");
+      expect(toolNames).toContain("sync_models");
+      expect(toolNames).toContain("check_for_updates");
       expect(toolNames).toContain("app_get_state");
+      expect(toolNames).toContain("app_sync_live");
+      expect(toolNames).toContain("app_check_updates");
 
       const studioTool = toolsRes.tools.find((t) => t.name === "open_router_studio");
       const studioMeta = studioTool?._meta as Record<string, unknown>;
@@ -91,6 +95,8 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("GEMINI 4 NEON");
         expect("text" in first && first.text).toContain("GEMINI 4 CARBON");
         expect("text" in first && first.text).toContain("GEMINI 4 HYDROGEN");
+        expect("text" in first && first.text).not.toContain('data-model="gemini-3.5-flash-lite"');
+        expect("text" in first && first.text).not.toContain('data-model="gemini-3.1-flash-lite"');
         expect("text" in first && first.text).toContain("#000000");
         expect("text" in first && first.text).toContain("data-theme");
         expect("text" in first && first.text).toContain("settings-nav");
@@ -207,7 +213,7 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
       });
       expect(
         (appState.structuredContent as { catalog: unknown[] }).catalog.length
-      ).toBe(6);
+      ).toBe(8);
 
       const appTest = await client.callTool({
         name: "app_test_prompt",
@@ -246,6 +252,11 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
   it("supports manage_routing_rules and configure_budget end-to-end", async () => {
     const { client, dataDir } = await connectClient();
     try {
+      await client.callTool({
+        name: "configure_preferences",
+        arguments: { catalogSource: "all" },
+      });
+
       const listEmpty = await client.callTool({
         name: "manage_routing_rules",
         arguments: { action: "list" },

@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 describe("Dynamic Prompt Classifier", () => {
-  it("routes simple greetings and quick lookups to lite tier (gemini-3.5-flash-lite)", async () => {
+  it("routes simple greetings and quick lookups to lite tier (Antigravity gemini-4-hydrogen-low & API gemini-3.5-flash-lite)", async () => {
     const router = createTempRouter();
     const prompts = [
       "Hi, how are you?",
@@ -33,10 +33,21 @@ describe("Dynamic Prompt Classifier", () => {
     for (const prompt of prompts) {
       const res = await router.classify({ prompt });
       expect(res.tier).toBe("lite");
-      expect(res.selectedModel).toBe("gemini-3.5-flash-lite");
-      expect(res.selectedModelDisplay).toBe("GEMINI 3.5 FLASH LITE");
+      expect(res.selectedModel).toBe("gemini-4-hydrogen");
+      expect(res.agyVariantId).toBe("gemini-4-hydrogen-low");
+      expect(res.selectedModelDisplay).toBe("GEMINI 4 HYDROGEN");
       expect(res.selectedModelDisplay).not.toContain("-");
       expect(["minimal", "low"]).toContain(res.thinkingLevel);
+      expect(res.subagentTarget).toBe("router-balanced");
+      expect(res.costEstimate.savingsPercent).toBeGreaterThan(50);
+    }
+
+    router.updatePreferences({ catalogSource: "gemini-api" });
+    for (const prompt of prompts) {
+      const res = await router.classify({ prompt });
+      expect(res.tier).toBe("lite");
+      expect(res.selectedModel).toBe("gemini-3.5-flash-lite");
+      expect(res.selectedModelDisplay).toBe("GEMINI 3.5 FLASH LITE");
       expect(res.subagentTarget).toBe("router-fast");
       expect(res.costEstimate.savingsPercent).toBeGreaterThan(80);
     }

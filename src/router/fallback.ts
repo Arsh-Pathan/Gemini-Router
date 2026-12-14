@@ -1,4 +1,4 @@
-import { MODEL_CATALOG, clampThinkingLevelForModel } from "../catalog/models.js";
+import { clampThinkingLevelForModel, getModelSpec } from "../catalog/models.js";
 import type {
   CircuitStoreData,
   ClassificationResult,
@@ -127,16 +127,17 @@ export async function executeWithFallback(options: {
   let minContextWindowRequired = 0;
 
   for (const model of eligibleQueue) {
+    const modelWindow = getModelSpec(model)?.contextWindow ?? 1_048_576;
     if (
       minContextWindowRequired > 0 &&
-      MODEL_CATALOG[model].contextWindow <= minContextWindowRequired
+      modelWindow <= minContextWindowRequired
     ) {
       attempts.push({
         model,
         attemptNumber: 0,
         status: "skipped",
         durationMs: 0,
-        error: `Context window (${MODEL_CATALOG[model].contextWindow}) is not larger than failed model (${minContextWindowRequired})`,
+        error: `Context window (${modelWindow}) is not larger than failed model (${minContextWindowRequired})`,
         errorType: "context_window_too_small",
       });
       continue;
@@ -290,7 +291,7 @@ export async function executeWithFallback(options: {
     if (lastClassified?.requireLargerContext) {
       minContextWindowRequired = Math.max(
         minContextWindowRequired,
-        MODEL_CATALOG[model].contextWindow
+        getModelSpec(model)?.contextWindow ?? 1_048_576
       );
     }
   }

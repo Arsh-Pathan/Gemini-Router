@@ -89,6 +89,7 @@ describe("Fallback Cascades & Circuit Breakers", () => {
     };
 
     const router = new GeminiRouter({ dataDir: dir, executor: mockExecutor });
+    router.updatePreferences({ catalogSource: "gemini-api" });
     const result = await router.routeAndExecute({
       prompt: "@model:neon Solve this concurrency bug",
     });
@@ -156,15 +157,25 @@ describe("Fallback Cascades & Circuit Breakers", () => {
     const dir = createTempDir();
     const router = new GeminiRouter({ dataDir: dir });
 
-    const res = await router.routeAndExecute(
+    // Default Antigravity live catalog: lite -> gemini-4-hydrogen -> gemini-4-neon
+    const agyRes = await router.routeAndExecute(
       { prompt: "Summarize this JSON payload." },
       { dryRun: true, simulateError: "rate_limit_429" }
     );
+    expect(agyRes.classification.selectedModel).toBe("gemini-4-hydrogen");
+    expect(agyRes.executedModel).toBe("gemini-4-neon");
+    expect(agyRes.fallbackTriggered).toBe(true);
+    expect(agyRes.dryRun).toBe(true);
 
-    expect(res.classification.selectedModel).toBe("gemini-3.5-flash-lite");
-    expect(res.executedModel).toBe("gemini-3.1-flash-lite");
-    expect(res.fallbackTriggered).toBe(true);
-    expect(res.dryRun).toBe(true);
-    expect(res.outputText).toContain("gemini-3.1-flash-lite");
+    // Gemini API catalog: 3.5-flash-lite -> 3.1-flash-lite
+    router.updatePreferences({ catalogSource: "gemini-api" });
+    const apiRes = await router.routeAndExecute(
+      { prompt: "Summarize this JSON payload." },
+      { dryRun: true, simulateError: "rate_limit_429" }
+    );
+    expect(apiRes.classification.selectedModel).toBe("gemini-3.5-flash-lite");
+    expect(apiRes.executedModel).toBe("gemini-3.1-flash-lite");
+    expect(apiRes.fallbackTriggered).toBe(true);
+    expect(apiRes.outputText).toContain("gemini-3.1-flash-lite");
   });
 });

@@ -91,11 +91,16 @@ function formatHookSystemMessage(res: ClassificationResult): string {
   const dims = `C:${res.dimensions.complexity} R:${res.dimensions.reasoning} Code:${res.dimensions.coding} Ctx:${res.dimensions.context}`;
   const fallbackList =
     res.fallbackChain.length > 0 ? res.fallbackChain.join(" -> ") : "none";
+  const modelTarget = res.agyVariantId ?? res.selectedModel;
 
   const lines = [
-    `[Gemini Router] Tier=${res.tier.toUpperCase()} | Recommended=${res.selectedModel} | AntigravityTier=${res.antigravityTier} | Subagent=${res.subagentTarget} | Thinking=${res.thinkingLevel} (${overrideTag}; ${dims})`,
+    `[Gemini Router] Tier=${res.tier.toUpperCase()} | Recommended=${modelTarget} (${res.selectedModel}) | AntigravityTier=${res.antigravityTier} | Subagent=${res.subagentTarget} | Thinking=${res.thinkingLevel} (${overrideTag}; ${dims})`,
     `Fallbacks: ${fallbackList} | Est. Savings vs Carbon: ${res.costEstimate.savingsPercent}%`,
   ];
+
+  if (res.quotaStatusNote) {
+    lines.push(`Quota: ${res.quotaStatusNote}`);
+  }
 
   if (res.matchedRuleId) {
     lines.push(`Rule: ${res.matchedRuleId}`);
@@ -114,7 +119,7 @@ function formatHookSystemMessage(res: ClassificationResult): string {
   }
 
   lines.push(
-    `Routing guidance: For delegated work, invoke subagent "${res.subagentTarget}" (model tier "${res.antigravityTier}"). For direct API execution, use "${res.selectedModel}" with thinking_level="${res.thinkingLevel}".`
+    `Routing guidance: For delegated work, invoke subagent "${res.subagentTarget}" (model tier "${res.antigravityTier}"). For direct execution, prefer "${modelTarget}" with thinking_level="${res.thinkingLevel}".`
   );
 
   return lines.join("\n");
@@ -128,7 +133,8 @@ function formatUserBadge(res: ClassificationResult): string {
     res.costEstimate.savingsPercent > 0
       ? ` · ${res.costEstimate.savingsPercent}% EST. SAVINGS`
       : "";
-  return `**GEMINI ROUTER** · ${res.selectedModelDisplay} · ${res.tier.toUpperCase()} · THINKING ${res.thinkingLevel.toUpperCase()} · ${modeLabel}${savings}`;
+  const quota = res.quotaStatusNote ? ` · ${res.quotaStatusNote.toUpperCase()}` : "";
+  return `**GEMINI ROUTER** · ${res.selectedModelDisplay} · ${res.tier.toUpperCase()} · THINKING ${res.thinkingLevel.toUpperCase()} · ${modeLabel}${savings}${quota}`;
 }
 
 async function main(): Promise<void> {
@@ -153,6 +159,41 @@ async function main(): Promise<void> {
     try {
       const router = new LightweightGeminiRouter();
       router.store.pruneExpiredState();
+      if (process.env.GEMINI_ROUTER_SYNC_ON_SESSION_START === "1") {
+        const {
+          syncLiveModels,
+          syncLiveUsage,
+          isCacheStale,
+          DEFAULT_MODEL_CACHE_TTL_MS,
+          DEFAULT_USAGE_CACHE_TTL_MS,
+        } = await import("../catalog/sync.js");
+        const prefs = router.getPreferences();
+        if (prefs.autoSyncModels !== false) {
+          const mCache = router.store.getModelCache();
+          const uCache = router.store.getUsageSnapshot();
+          const tasks: Promise<unknown>[] = [];
+          if (!mCache || isCacheStale(mCache.fetchedAt, DEFAULT_MODEL_CACHE_TTL_MS)) {
+            tasks.push(
+              syncLiveModels({ source: prefs.catalogSource ?? "antigravity" }).then((m) => {
+                if (m) router.store.saveModelCache(m);
+              })
+            );
+          }
+          if (!uCache || isCacheStale(uCache.fetchedAt, DEFAULT_USAGE_CACHE_TTL_MS)) {
+            tasks.push(
+              syncLiveUsage().then((u) => {
+                if (u) router.store.saveUsageSnapshot(u);
+              })
+            );
+          }
+          if (tasks.length > 0) {
+            await Promise.race([
+              Promise.all(tasks),
+              new Promise<void>((r) => setTimeout(r, 1_500)),
+            ]);
+          }
+        }
+      }
     } catch (err) {
       log("warn", "hook_session_start_prune_failed", { error: err });
     }

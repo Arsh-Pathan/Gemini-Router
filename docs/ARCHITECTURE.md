@@ -1,6 +1,6 @@
-# Gemini Router v2.0 Architecture
+# Gemini Router v2.1 Architecture
 
-Gemini Router is a production-hardened Google Antigravity plugin and optional loopback Gemini HTTP gateway that analyzes incoming prompts across four dimensions — while accounting for multi-turn session momentum, declarative rules, cost budgets, and per-model circuit health.
+Gemini Router is a production-hardened Google Antigravity plugin and optional loopback Gemini HTTP gateway that analyzes incoming prompts across four dimensions — while synchronizing live Antigravity model catalogs & account quotas and enforcing multi-turn session momentum, declarative rules, cost budgets, and per-model circuit health.
 
 ## 1. Multi-Dimensional Prompt Classifier (`src/classifier/`)
 
@@ -11,18 +11,22 @@ Every prompt is analyzed locally in sub-millisecond median latency (`p50 = 0.298
 3. **Preset-Aware Peak-Escalation Guard (`engine.ts`)**: Prevents short-but-hard prompts from being under-routed due to near-zero context tokens, scaling cutoffs relative to active preset aggressiveness (`cost-saver`, `speed-first`, `balanced`, `quality-first`) and custom thresholds. Throws explicit `RouterPolicyError` (`NO_ELIGIBLE_MODEL`, `CONTEXT_WINDOW_EXCEEDED`) instead of violating policy constraints, and estimates Gemini 4 implicit context-cache savings (`>= 4,096` tokens).
 4. **Validated Hybrid Calibration (`decision-api.ts`)**: Validates Decisions API JSON strictly with Zod (rejecting `NaN` / out-of-range confidence), enforces allowlist/blocklist/context eligibility, and recomputes + clamps `thinkingLevel` after any model refinement.
 
-## 2. Official Gemini Model Ladder
+## 2. Live Model Catalog & Quota-Aware Routing (`src/catalog/models.ts`, `src/catalog/sync.ts`)
 
-| Tier | Default Model | Antigravity Tier | Subagent | Thinking Levels | Context / Max Out | Pricing ($/1M in / out) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `lite` | `gemini-3.5-flash-lite` | `flash_lite` | `router-fast` | `minimal`, `low`, `medium`, `high` | 1M / 64K | $0.30 / $2.50 |
-| `lite` (fallback) | `gemini-3.1-flash-lite` | `flash_lite` | `router-fast` | `minimal`, `low`, `medium` | 1M / 64K | $0.25 / $1.50 |
-| `balanced` | `gemini-4-hydrogen` | `flash` | `router-balanced` | `low`, `medium`, `high`, `xhigh` | 1M / 1M | $1.50 / $7.50 |
-| `frontier` (code) | `gemini-4-argon` | `pro` | `router-reasoning` | `low`, `medium`, `high` | 1M / 1M | $2.50 / $12.50 |
-| `frontier` (reason) | `gemini-4-neon` | `pro` | `router-reasoning` | `low`, `medium`, `high`, `xhigh` | 1M / 1M | $3.00 / $15.00 |
-| `deep` | `gemini-4-carbon` | `pro` | `router-reasoning` | `low`, `medium`, `high` | 1M / 1M | $4.00 / $20.00 |
+Gemini Router separates the **Antigravity Live Catalog** (default `catalogSource: "antigravity"`) from the **Gemini Developer API Catalog** (`"gemini-api"`, or merged `"all"`):
 
-Deprecated model IDs (`gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`) automatically substitute to `gemini-4-hydrogen` with an inline notice. Ordered `clampThinkingLevelForModel` clamps toward the nearest supported effort level (e.g., `high` -> `medium` on `gemini-3.1-flash-lite`).
+| Tier | Default Antigravity Model | Antigravity Variants (`agyVariantId`) | Gemini API Model | Context / Max Out | Pricing ($/1M in / out) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `lite` | `gemini-4-hydrogen` | `gemini-4-hydrogen-low` | `gemini-3.5-flash-lite` | 1M / 1M (API Lite: 64K) | \$0.50–\$1.50 / \$3.00–\$7.50 |
+| `balanced` | `gemini-4-hydrogen` | `gemini-4-hydrogen-medium` / `high` | `gemini-4-hydrogen` | 1M / 1M | \$1.50 / \$7.50 |
+| `frontier` | `gemini-4-neon`, `gemini-pro-orchestrator-neon` | `gemini-4-neon-high` / `xhigh` | `gemini-4-argon`, `gemini-4-neon` | 1M / 1M | \$2.50–\$3.00 / \$12.50–\$15.00 |
+| `deep` | `gemini-4-carbon`, `gemini-pro-orchestrator`, `claude-opus-5-5` | `gemini-4-carbon-high`, `claude-opus-5-5-high` | `gemini-4-carbon` | 1M / 1M (Claude: 200K / 64K) | \$4.00–\$5.00 / \$20.00–\$25.00 |
+
+- **Live Model Sync (`agy models` & `/v1beta/models`)**: Deduplicates effort-suffixed variants (`-low`, `-medium`, `-high`, `-xhigh`) into base `ModelSpec` entries and auto-discovers unseen future models into `${PLUGIN_DATA}/models-cache.json` (6h TTL).
+- **Live Quota Sync (`agy usage`)**: Tracks provider buckets (`gemini`, `claude_gpt`) in `${PLUGIN_DATA}/usage-cache.json` (5m TTL); when `quotaAwareRouting` is enabled, exhausted (`0%` / `disabled`) providers are automatically skipped during routing and fallback generation.
+- **GitHub Self-Updater (`src/utils/updater.ts`)**: Checks `Arsh-Pathan/gemini-router/main/plugin.json` (12h TTL) and can upgrade in-place via `agy plugin install`.
+
+Deprecated model IDs (`gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`) automatically substitute to `gemini-4-hydrogen` with an inline notice. Ordered `clampThinkingLevelForModel` clamps toward the nearest supported effort level.
 
 ## 3. Routing Pipeline: Overrides, Rules, Hysteresis & Budgets
 
@@ -52,6 +56,6 @@ Prompt + Context
 
 ## 6. Antigravity Surfaces & Loopback HTTP Proxy
 
-- **Slim Lifecycle Hook (`src/hook/main.ts` -> `scripts/router-hook.mjs`, 128.1 KB)**: Uses `LightweightGeminiRouter` (zero `@google/genai` SDK dependency) with a 2 MB stdin cap, 3s timeout, `initialNumSteps`-aware debouncing, and `SessionStart` expired-state pruning.
-- **MCP Server & Studio UI (`src/mcp/server.ts`, `assets/router-app.html`, `assets/router-card.html`)**: Exposes `open_router_studio`, `classify_prompt`, `route_and_execute`, `set_routing_override`, `configure_preferences`, `get_routing_analytics`, `manage_routing_rules`, `configure_budget`, and internal `app_*` tools with graceful `SIGINT`/`SIGTERM` shutdown.
+- **Slim Lifecycle Hook (`src/hook/main.ts` -> `scripts/router-hook.mjs`, 148.5 KB)**: Uses `LightweightGeminiRouter` (zero `@google/genai` SDK dependency) with a 2 MB stdin cap, 3s timeout, `initialNumSteps`-aware debouncing, and `SessionStart` expired-state pruning + optional bounded live sync.
+- **MCP Server & Studio UI (`src/mcp/server.ts`, `assets/router-app.html`, `assets/router-card.html`)**: Exposes `open_router_studio`, `classify_prompt`, `route_and_execute`, `set_routing_override`, `configure_preferences`, `get_routing_analytics`, `manage_routing_rules`, `configure_budget`, `sync_models`, `check_for_updates`, and internal `app_*` tools with graceful `SIGINT`/`SIGTERM` shutdown and 15s live UI polling.
 - **Local Gemini Routing Proxy (`src/proxy/server.ts` -> `scripts/router-proxy.mjs`)**: Loopback HTTP gateway (`127.0.0.1:8787`) supporting `/v1beta/models/*:generateContent`, `:streamGenerateContent` (true SSE streaming), `/v1beta/interactions`, `/healthz`, and Prometheus/JSON `/metrics` for Antigravity CLI (`GOOGLE_GEMINI_BASE_URL`) and external Gemini SDK clients.

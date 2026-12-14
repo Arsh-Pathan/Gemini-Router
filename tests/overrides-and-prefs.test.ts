@@ -47,6 +47,7 @@ describe("Manual Overrides, Inline Directives & Preferences", () => {
 
   it("enforces precedence: inline > request > session > global > auto", async () => {
     const { router } = createTempRouter();
+    router.updatePreferences({ catalogSource: "gemini-api" });
 
     router.setOverride({ scope: "global", model: "gemini-4-carbon" });
     const fromGlobal = await router.classify({

@@ -8,10 +8,56 @@ interface ModelCatalogItem {
   id: string;
   displayName: string;
   tier: string;
+  description?: string;
+  provider?: string;
+  quotaGroup?: string;
+}
+
+interface QuotaBucket {
+  group: string;
+  label: string;
+  weeklyRemainingPercent: number | null;
+  weeklyResetAt?: string;
+  fiveHourRemainingPercent: number | null;
+  fiveHourResetAt?: string;
+  fiveHourDisabled?: boolean;
+  exhausted: boolean;
 }
 
 interface StudioState {
+  version?: string;
   catalog: ModelCatalogItem[];
+  catalogMeta?: {
+    source: string;
+    fetchedAt: string | null;
+    count: number;
+  };
+  usage?: {
+    fetchedAt: string;
+    source: string;
+    buckets: QuotaBucket[];
+  } | null;
+  updateStatus?: {
+    currentVersion: string;
+    latestVersion?: string;
+    updateAvailable: boolean;
+    checkedAt: string;
+    releaseUrl: string;
+    error?: string;
+  } | null;
+  budgetStatus?: {
+    config?: {
+      enabled: boolean;
+      dailyLimitUsd: number;
+      monthlyLimitUsd: number;
+      softLimitRatio: number;
+      hardAction: "downgrade" | "block";
+    };
+    ledger?: {
+      dailySpendUsd: number;
+      monthlySpendUsd: number;
+    };
+  };
   preferences: {
     preset: string;
     weights: { complexity: number; reasoning: number; coding: number; context: number };
@@ -23,6 +69,15 @@ interface StudioState {
     showRoutingBadge: boolean;
     allowFallbackOnOverride: boolean;
     classifierMode: "local" | "hybrid";
+    catalogSource?: "antigravity" | "gemini-api" | "all";
+    autoSyncModels?: boolean;
+    quotaAwareRouting?: boolean;
+    hysteresis?: { enabled: boolean };
+    budget?: {
+      enabled: boolean;
+      dailyLimitUsd: number;
+      hardAction: "downgrade" | "block";
+    };
     fallback: {
       enabled: boolean;
       maxRetriesPerModel: number;
@@ -60,11 +115,28 @@ interface StudioState {
     }>;
   };
   initialTab?: string;
+  initialClassification?: {
+    selectedModelDisplay: string;
+    tier: string;
+    thinkingLevel: string;
+    weightedScore: number;
+    subagentTarget: string;
+    agyVariantId?: string;
+    quotaStatusNote?: string;
+    dimensions: {
+      complexity: number;
+      reasoning: number;
+      coding: number;
+      context: number;
+    };
+  } | null;
 }
 
-const app = new App({ name: "Gemini Router Settings", version: "1.0.0" }, {});
+const app = new App({ name: "Gemini Router Settings", version: "2.1.0" }, {});
 let currentState: StudioState | null = null;
 let themeMode: "auto" | "dark" | "light" = "auto";
+let refreshSeq = 0;
+let saveQueue: Promise<void> = Promise.resolve();
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -76,8 +148,10 @@ function formatUpperNoHyphens(value: string): string {
   return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
 }
 
-function setSaveBadge(label: string) {
-  $("save-badge").textContent = label;
+function setSaveBadge(label: string, isError = false) {
+  const badge = $("save-badge");
+  badge.textContent = label;
+  badge.classList.toggle("error", isError);
 }
 
 function applyContextTheme(ctx: ReturnType<App["getHostContext"]>) {
@@ -133,25 +207,234 @@ function updateThresholdScale() {
   $("band-deep-range").textContent = `${d}–100`;
 }
 
+function isModelQuotaExhausted(
+  model: ModelCatalogItem,
+  state: StudioState
+): boolean {
+  if (!state.usage?.buckets || state.preferences.quotaAwareRouting === false) {
+    return false;
+  }
+  const group =
+    model.quotaGroup ?? (model.provider === "claude" ? "claude_gpt" : "gemini");
+  const bucket = state.usage.buckets.find((b) => b.group === group);
+  return Boolean(bucket?.exhausted);
+}
+
+function isModelEnabledInPolicy(
+  modelId: string,
+  prefs: StudioState["preferences"]
+): boolean {
+  if (prefs.blockedModels.includes(modelId)) return false;
+  if (prefs.allowedModels.length > 0 && !prefs.allowedModels.includes(modelId)) {
+    return false;
+  }
+  return true;
+}
+
+function renderDiagnosticClassification(
+  c: NonNullable<StudioState["initialClassification"]>
+) {
+  const out = $("diag-result");
+  out.hidden = false;
+  out.replaceChildren();
+  const line1 = document.createElement("div");
+  line1.className = "mono";
+  const variantTag = c.agyVariantId ? ` (${c.agyVariantId})` : "";
+  line1.textContent = `RESULT: ${formatUpperNoHyphens(
+    c.selectedModelDisplay
+  )}${variantTag} · TIER ${formatUpperNoHyphens(c.tier)} · THINKING ${formatUpperNoHyphens(
+    c.thinkingLevel
+  )} · SUBAGENT ${formatUpperNoHyphens(c.subagentTarget)}`;
+
+  const line2 = document.createElement("div");
+  line2.className = "muted-xs mono";
+  line2.style.marginTop = "4px";
+  const quotaPart = c.quotaStatusNote ? ` · QUOTA ${c.quotaStatusNote.toUpperCase()}` : "";
+  line2.textContent = `SCORE ${c.weightedScore}/100 (C:${c.dimensions.complexity} R:${c.dimensions.reasoning} CODE:${c.dimensions.coding} CTX:${c.dimensions.context})${quotaPart}`;
+  out.append(line1, line2);
+}
+
+function renderDynamicModelRows(
+  state: StudioState,
+  currentModel: string
+) {
+  const autoBtn = document.querySelector<HTMLButtonElement>(
+    '#override-list .model-row[data-model=""]'
+  );
+  if (autoBtn) {
+    autoBtn.classList.toggle("selected", currentModel === "");
+  }
+
+  const container = $("dynamic-model-rows");
+  container.replaceChildren();
+
+  for (const m of state.catalog) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "model-row";
+    btn.dataset.model = m.id;
+    btn.classList.toggle("selected", currentModel === m.id);
+
+    const left = document.createElement("span");
+    left.className = "model-row-left";
+
+    const spark = document.createElement("span");
+    spark.className = "spark-icon";
+
+    const textWrap = document.createElement("span");
+    const title = document.createElement("strong");
+    title.className = "model-title";
+    title.textContent = formatUpperNoHyphens(m.displayName || m.id);
+
+    const sub = document.createElement("span");
+    sub.className = "model-sub";
+    const exhausted = isModelQuotaExhausted(m, state);
+    sub.textContent = exhausted
+      ? `${m.description ?? m.tier} · QUOTA EXHAUSTED`
+      : (m.description ?? `Tier: ${formatUpperNoHyphens(m.tier)}`);
+
+    textWrap.append(title, sub);
+    left.append(spark, textWrap);
+
+    const right = document.createElement("span");
+    right.className = "model-row-right";
+
+    const tag = document.createElement("span");
+    tag.className = "tier-tag";
+    tag.textContent = exhausted
+      ? `${formatUpperNoHyphens(m.tier)} · 0%`
+      : formatUpperNoHyphens(m.tier);
+
+    const check = document.createElement("span");
+    check.className = "row-check";
+    check.textContent = "✓";
+
+    right.append(tag, check);
+    btn.append(left, right);
+
+    btn.addEventListener("click", () => {
+      void runSerializedSave(async () => {
+        const scope = ($("override-scope") as HTMLSelectElement).value as
+          | "global"
+          | "session";
+        setSaveBadge("SAVING...");
+        await app.callServerTool({
+          name: "app_set_override",
+          arguments: { scope, model: m.id },
+        });
+        await refreshState();
+        setSaveBadge("SAVED");
+      });
+    });
+
+    container.appendChild(btn);
+  }
+}
+
+function renderQuotaCard(state: StudioState) {
+  const listEl = $("quota-list");
+  const metaEl = $("quota-updated-at");
+  const usage = state.usage;
+
+  if (!usage || !usage.buckets || usage.buckets.length === 0) {
+    metaEl.textContent =
+      "No cached quota snapshot yet — click Refresh Quota to query `agy usage`.";
+    listEl.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "muted-xs";
+    empty.textContent = "Quota telemetry unavailable or offline.";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  metaEl.textContent = `Last synced ${new Date(usage.fetchedAt).toLocaleTimeString()} via ${usage.source.toUpperCase()}; 0% providers are automatically skipped.`;
+  listEl.replaceChildren();
+
+  for (const b of usage.buckets) {
+    const pct =
+      b.fiveHourDisabled
+        ? 0
+        : (b.fiveHourRemainingPercent ?? b.weeklyRemainingPercent ?? 0);
+
+    const row = document.createElement("div");
+    row.className = "dist-row";
+
+    const label = document.createElement("span");
+    label.className = "mono";
+    label.textContent = formatUpperNoHyphens(b.label);
+
+    const status = document.createElement("span");
+    status.className = `mono ${
+      b.exhausted ? "quota-bad" : pct <= 20 ? "quota-warn" : "quota-ok"
+    }`;
+    const fiveHText = b.fiveHourDisabled
+      ? "5H DISABLED"
+      : b.fiveHourRemainingPercent !== null
+        ? `5H ${b.fiveHourRemainingPercent}%`
+        : "5H N/A";
+    const wkText =
+      b.weeklyRemainingPercent !== null ? `WEEKLY ${b.weeklyRemainingPercent}%` : "";
+    status.textContent = `${fiveHText}${wkText ? ` · ${wkText}` : ""}${
+      b.exhausted ? " · SKIPPED" : ""
+    }`;
+
+    const track = document.createElement("div");
+    track.className = "meter-track";
+    const fill = document.createElement("div");
+    fill.className = `meter-fill ${
+      b.exhausted ? "bad" : pct <= 20 ? "warn" : "good"
+    }`;
+    fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    track.appendChild(fill);
+
+    row.append(label, status, track);
+    listEl.appendChild(row);
+  }
+}
+
 function renderState(state: StudioState) {
   currentState = state;
   const p = state.preferences;
 
-  // Override selection
+  // Update pill & sync metadata
+  const updateBtn = $("btn-check-update");
+  const ver = state.version ?? state.updateStatus?.currentVersion ?? "2.1.0";
+  if (state.updateStatus?.updateAvailable && state.updateStatus.latestVersion) {
+    updateBtn.textContent = `UPDATE v${state.updateStatus.latestVersion}`;
+    updateBtn.classList.add("pill-alert");
+  } else {
+    updateBtn.textContent = `v${ver}`;
+    updateBtn.classList.remove("pill-alert");
+  }
+
+  const metaEl = $("catalog-sync-meta");
+  if (state.catalogMeta) {
+    const syncTime = state.catalogMeta.fetchedAt
+      ? `synced ${new Date(state.catalogMeta.fetchedAt).toLocaleTimeString()}`
+      : "built-in defaults";
+    metaEl.textContent = `${state.catalogMeta.count} models active (${formatUpperNoHyphens(
+      state.catalogMeta.source
+    )} · ${syncTime}).`;
+  }
+
+  // Override selection & dynamic model rows
   const scope = ($("override-scope") as HTMLSelectElement).value;
   const rule =
     scope === "global" ? state.overrides.global : state.overrides.sessions.default;
   const currentModel = rule?.model ?? "";
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".model-row")) {
-    btn.classList.toggle("selected", (btn.dataset.model ?? "") === currentModel);
-  }
+  renderDynamicModelRows(state, currentModel);
 
   // Presets
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-card")) {
     btn.classList.toggle("selected", btn.dataset.preset === p.preset);
   }
 
-  // Behavior switches
+  // Behavior & Sync switches
+  ($("sel-catalog-source") as HTMLSelectElement).value =
+    p.catalogSource ?? "antigravity";
+  ($("chk-auto-sync") as HTMLInputElement).checked = p.autoSyncModels !== false;
+  ($("chk-quota-aware") as HTMLInputElement).checked =
+    p.quotaAwareRouting !== false;
   ($("chk-free-tier") as HTMLInputElement).checked = p.freeTierOnly;
   ($("chk-hook-inject") as HTMLInputElement).checked = p.hookAutoInject;
   ($("chk-badge") as HTMLInputElement).checked = p.showRoutingBadge;
@@ -169,6 +452,21 @@ function renderState(state: StudioState) {
   ($("t-deep") as HTMLInputElement).value = String(p.thresholds.deep);
   updateThresholdScale();
 
+  // Hysteresis & Daily Budget
+  ($("chk-hysteresis") as HTMLInputElement).checked =
+    p.hysteresis?.enabled !== false;
+  const budgetCfg = state.budgetStatus?.config ?? p.budget;
+  ($("chk-budget-enabled") as HTMLInputElement).checked = Boolean(
+    budgetCfg?.enabled
+  );
+  ($("budget-daily-limit") as HTMLInputElement).value = String(
+    budgetCfg?.dailyLimitUsd ?? 5
+  );
+  ($("budget-hard-action") as HTMLSelectElement).value =
+    budgetCfg?.hardAction ?? "downgrade";
+  const spent = state.budgetStatus?.ledger?.dailySpendUsd ?? 0;
+  ($("budget-spend-readonly") as HTMLInputElement).value = `$${spent.toFixed(4)}`;
+
   // Enabled models toggles
   const enabledList = $("enabled-models-list");
   enabledList.replaceChildren();
@@ -180,26 +478,47 @@ function renderState(state: StudioState) {
     const strong = document.createElement("strong");
     strong.textContent = formatUpperNoHyphens(m.displayName || m.id);
     const sub = document.createElement("small");
-    sub.textContent = `Tier: ${formatUpperNoHyphens(m.tier)}`;
+    const exhausted = isModelQuotaExhausted(m, state);
+    sub.textContent = exhausted
+      ? `Tier: ${formatUpperNoHyphens(m.tier)} · Quota Exhausted`
+      : `Tier: ${formatUpperNoHyphens(m.tier)}`;
     left.append(strong, sub);
 
     const toggle = document.createElement("input");
     toggle.type = "checkbox";
     toggle.className = "ag-switch";
-    toggle.checked = !p.blockedModels.includes(m.id);
-    toggle.addEventListener("change", async () => {
+    toggle.checked = isModelEnabledInPolicy(m.id, p);
+    toggle.addEventListener("change", () => {
       const nextBlocked = new Set(currentState?.preferences.blockedModels ?? []);
+      const curAllowed = currentState?.preferences.allowedModels ?? [];
+      let nextAllowed: string[] | undefined;
+
       if (toggle.checked) {
         nextBlocked.delete(m.id);
+        if (curAllowed.length > 0 && !curAllowed.includes(m.id)) {
+          nextAllowed = [...curAllowed, m.id];
+        }
       } else {
         nextBlocked.add(m.id);
+        if (curAllowed.length > 0) {
+          nextAllowed = curAllowed.filter((id) => id !== m.id);
+        }
       }
-      await savePreferencesPatch({ blockedModels: Array.from(nextBlocked) });
+      const patch: Record<string, unknown> = {
+        blockedModels: Array.from(nextBlocked),
+      };
+      if (nextAllowed !== undefined) {
+        patch.allowedModels = nextAllowed;
+      }
+      void savePreferencesPatch(patch);
     });
 
     row.append(left, toggle);
     enabledList.appendChild(row);
   }
+
+  // Quota card
+  renderQuotaCard(state);
 
   // Fallback policy
   ($("chk-fb-enabled") as HTMLInputElement).checked = p.fallback.enabled;
@@ -211,17 +530,28 @@ function renderState(state: StudioState) {
     Math.round(p.fallback.circuitCooldownMs / 1000)
   );
 
-  // Circuit breakers & chains
+  // Circuit breakers & chains (ordered by active catalog first)
   const circuitEl = $("circuit-list");
   circuitEl.replaceChildren();
-  for (const [model, rec] of Object.entries(state.circuits)) {
+  const catalogById = new Map(state.catalog.map((m) => [m.id, m]));
+  const orderedIds = [
+    ...state.catalog.map((m) => m.id),
+    ...Object.keys(state.circuits).filter((id) => !catalogById.has(id)),
+  ];
+
+  for (const model of orderedIds) {
+    const rec = state.circuits[model];
+    if (!rec) continue;
+    const itemMeta = catalogById.get(model);
+    const exhausted = itemMeta ? isModelQuotaExhausted(itemMeta, state) : false;
+
     const row = document.createElement("div");
     row.className = "circuit-item";
 
     const info = document.createElement("div");
     const nameEl = document.createElement("strong");
     nameEl.className = "mono";
-    nameEl.textContent = formatUpperNoHyphens(model);
+    nameEl.textContent = formatUpperNoHyphens(itemMeta?.displayName || model);
 
     const chain = p.fallback.chains[model] ?? [];
     const chainEl = document.createElement("div");
@@ -232,9 +562,11 @@ function renderState(state: StudioState) {
     info.append(nameEl, chainEl);
 
     const stateEl = document.createElement("span");
-    stateEl.className = `mono state-${rec.state}`;
+    stateEl.className = `mono ${exhausted ? "quota-bad" : `state-${rec.state}`}`;
     const stateStrong = document.createElement("strong");
-    stateStrong.textContent = formatUpperNoHyphens(rec.state);
+    stateStrong.textContent = exhausted
+      ? `QUOTA 0% · ${formatUpperNoHyphens(rec.state)}`
+      : formatUpperNoHyphens(rec.state);
     stateEl.appendChild(stateStrong);
 
     row.append(info, stateEl);
@@ -250,13 +582,14 @@ function renderState(state: StudioState) {
 
   const distEl = $("model-dist");
   distEl.replaceChildren();
-  const maxCount = Math.max(1, ...Object.values(a.modelDistribution));
+  const counts = Object.values(a.modelDistribution);
+  const maxCount = Math.max(1, ...counts);
   for (const [model, count] of Object.entries(a.modelDistribution)) {
     const row = document.createElement("div");
     row.className = "dist-row";
     const label = document.createElement("span");
     label.className = "mono";
-    label.textContent = formatUpperNoHyphens(model);
+    label.textContent = formatUpperNoHyphens(catalogById.get(model)?.displayName || model);
     const num = document.createElement("span");
     num.className = "mono";
     num.textContent = String(count);
@@ -303,20 +636,54 @@ function renderState(state: StudioState) {
 }
 
 async function refreshState() {
-  const res = await app.callServerTool({ name: "app_get_state", arguments: {} });
-  if (res.structuredContent) {
-    renderState(res.structuredContent as unknown as StudioState);
+  const seq = ++refreshSeq;
+  try {
+    const res = await app.callServerTool({ name: "app_get_state", arguments: {} });
+    if (seq === refreshSeq && res.structuredContent) {
+      renderState(res.structuredContent as unknown as StudioState);
+    }
+  } catch (err) {
+    setSaveBadge("ERROR", true);
+    console.error("Failed to refresh Gemini Router state:", err);
   }
 }
 
+function runSerializedSave(task: () => Promise<void>): Promise<void> {
+  saveQueue = saveQueue
+    .then(task)
+    .catch((err) => {
+      setSaveBadge("ERROR", true);
+      console.error("Gemini Router UI operation failed:", err);
+    });
+  return saveQueue;
+}
+
 async function savePreferencesPatch(patch: Record<string, unknown>) {
-  setSaveBadge("SAVING...");
-  await app.callServerTool({
-    name: "app_save_preferences",
-    arguments: { patch },
+  return runSerializedSave(async () => {
+    setSaveBadge("SAVING...");
+    await app.callServerTool({
+      name: "app_save_preferences",
+      arguments: { patch },
+    });
+    await refreshState();
+    setSaveBadge("SAVED");
   });
-  await refreshState();
-  setSaveBadge("SAVED");
+}
+
+async function runLiveSync() {
+  return runSerializedSave(async () => {
+    setSaveBadge("SYNCING...");
+    const res = await app.callServerTool({
+      name: "app_sync_live",
+      arguments: { force: true },
+    });
+    if (res.structuredContent) {
+      renderState(res.structuredContent as unknown as StudioState);
+    } else {
+      await refreshState();
+    }
+    setSaveBadge("SYNCED");
+  });
 }
 
 function wireEvents() {
@@ -326,13 +693,41 @@ function wireEvents() {
     setThemeMode(next);
   });
 
-  $("btn-reset-defaults").addEventListener("click", async () => {
-    await savePreferencesPatch({ resetToPreset: true });
-    await app.callServerTool({
-      name: "app_set_override",
-      arguments: { scope: "global", clear: true },
+  $("btn-sync-live").addEventListener("click", () => void runLiveSync());
+  $("btn-sync-quota").addEventListener("click", () => void runLiveSync());
+
+  $("btn-check-update").addEventListener("click", () => {
+    void runSerializedSave(async () => {
+      setSaveBadge("CHECKING...");
+      const applyUpdate = Boolean(currentState?.updateStatus?.updateAvailable);
+      const res = await app.callServerTool({
+        name: "app_check_updates",
+        arguments: { force: true, applyUpdate },
+      });
+      await refreshState();
+      const sc = res.structuredContent as
+        | { updateStatus?: { updateAvailable?: boolean } }
+        | undefined;
+      setSaveBadge(
+        sc?.updateStatus?.updateAvailable ? "UPDATE READY" : "UP TO DATE"
+      );
     });
-    await refreshState();
+  });
+
+  $("btn-reset-defaults").addEventListener("click", () => {
+    void runSerializedSave(async () => {
+      setSaveBadge("RESETTING...");
+      await app.callServerTool({
+        name: "app_save_preferences",
+        arguments: { patch: { resetToPreset: true } },
+      });
+      await app.callServerTool({
+        name: "app_set_override",
+        arguments: { scope: "global", clear: true },
+      });
+      await refreshState();
+      setSaveBadge("SAVED");
+    });
   });
 
   // Left Settings nav tablist
@@ -373,29 +768,49 @@ function wireEvents() {
     if (currentState) renderState(currentState);
   });
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>(".model-row")) {
-    btn.addEventListener("click", async () => {
-      const model = btn.dataset.model ?? "";
-      const scope = ($("override-scope") as HTMLSelectElement).value as
-        | "global"
-        | "session";
-      setSaveBadge("SAVING...");
-      await app.callServerTool({
-        name: "app_set_override",
-        arguments: model ? { scope, model } : { scope, clear: true },
+  // Static AUTO ROUTING button handler
+  const autoBtn = document.querySelector<HTMLButtonElement>(
+    '#override-list .model-row[data-model=""]'
+  );
+  if (autoBtn) {
+    autoBtn.addEventListener("click", () => {
+      void runSerializedSave(async () => {
+        const scope = ($("override-scope") as HTMLSelectElement).value as
+          | "global"
+          | "session";
+        setSaveBadge("SAVING...");
+        await app.callServerTool({
+          name: "app_set_override",
+          arguments: { scope, clear: true },
+        });
+        await refreshState();
+        setSaveBadge("SAVED");
       });
-      await refreshState();
-      setSaveBadge("SAVED");
     });
   }
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-card")) {
-    btn.addEventListener("click", async () => {
-      await savePreferencesPatch({ preset: btn.dataset.preset ?? "balanced" });
+    btn.addEventListener("click", () => {
+      void savePreferencesPatch({ preset: btn.dataset.preset ?? "balanced" });
     });
   }
 
-  // Eager auto-save on Behavior toggles
+  // Behavior & Sync controls
+  $("sel-catalog-source").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      catalogSource: (e.target as HTMLSelectElement).value,
+    });
+  });
+  $("chk-auto-sync").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      autoSyncModels: (e.target as HTMLInputElement).checked,
+    });
+  });
+  $("chk-quota-aware").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      quotaAwareRouting: (e.target as HTMLInputElement).checked,
+    });
+  });
   $("chk-free-tier").addEventListener("change", (e) => {
     void savePreferencesPatch({
       freeTierOnly: (e.target as HTMLInputElement).checked,
@@ -431,8 +846,8 @@ function wireEvents() {
     $(tid).addEventListener("input", updateThresholdScale);
   }
 
-  $("btn-save-tuning").addEventListener("click", async () => {
-    await savePreferencesPatch({
+  $("btn-save-tuning").addEventListener("click", () => {
+    void savePreferencesPatch({
       preset: "custom",
       weights: {
         complexity: Number(($("w-complexity") as HTMLInputElement).value) / 100,
@@ -448,57 +863,50 @@ function wireEvents() {
     });
   });
 
+  $("btn-save-guardrails").addEventListener("click", () => {
+    const dailyVal = Number(($("budget-daily-limit") as HTMLInputElement).value);
+    void savePreferencesPatch({
+      hysteresis: {
+        enabled: ($("chk-hysteresis") as HTMLInputElement).checked,
+      },
+      budget: {
+        enabled: ($("chk-budget-enabled") as HTMLInputElement).checked,
+        dailyLimitUsd: Number.isFinite(dailyVal) && dailyVal > 0 ? dailyVal : 5,
+        hardAction: ($("budget-hard-action") as HTMLSelectElement).value,
+      },
+    });
+  });
+
   $("btn-run-diag").addEventListener("click", async () => {
     const prompt =
       ($("diag-input") as HTMLInputElement).value.trim() ||
       "Prove linearizability and diagnose a Redis lock race condition.";
     const ctx = Number(($("diag-ctx") as HTMLSelectElement).value);
-    const res = await app.callServerTool({
-      name: "app_test_prompt",
-      arguments: {
-        prompt,
-        contextTokens: ctx > 0 ? ctx : undefined,
-        recordTelemetry: false,
-      },
-    });
-    const sc = res.structuredContent as {
-      classification?: {
-        selectedModelDisplay: string;
-        tier: string;
-        thinkingLevel: string;
-        weightedScore: number;
-        subagentTarget: string;
-        dimensions: {
-          complexity: number;
-          reasoning: number;
-          coding: number;
-          context: number;
-        };
+    try {
+      setSaveBadge("TESTING...");
+      const res = await app.callServerTool({
+        name: "app_test_prompt",
+        arguments: {
+          prompt,
+          contextTokens: ctx > 0 ? ctx : undefined,
+          recordTelemetry: false,
+        },
+      });
+      const sc = res.structuredContent as {
+        classification?: StudioState["initialClassification"];
       };
-    };
-    if (sc?.classification) {
-      const c = sc.classification;
-      const out = $("diag-result");
-      out.hidden = false;
-      out.replaceChildren();
-      const line1 = document.createElement("div");
-      line1.className = "mono";
-      line1.textContent = `RESULT: ${formatUpperNoHyphens(
-        c.selectedModelDisplay
-      )} · TIER ${formatUpperNoHyphens(c.tier)} · THINKING ${formatUpperNoHyphens(
-        c.thinkingLevel
-      )} · SUBAGENT ${formatUpperNoHyphens(c.subagentTarget)}`;
-
-      const line2 = document.createElement("div");
-      line2.className = "muted-xs mono";
-      line2.style.marginTop = "4px";
-      line2.textContent = `SCORE ${c.weightedScore}/100 (C:${c.dimensions.complexity} R:${c.dimensions.reasoning} CODE:${c.dimensions.coding} CTX:${c.dimensions.context})`;
-      out.append(line1, line2);
+      if (sc?.classification) {
+        renderDiagnosticClassification(sc.classification);
+      }
+      setSaveBadge("READY");
+    } catch (err) {
+      setSaveBadge("ERROR", true);
+      console.error("Diagnostic test failed:", err);
     }
   });
 
-  $("btn-save-fallback").addEventListener("click", async () => {
-    await savePreferencesPatch({
+  $("btn-save-fallback").addEventListener("click", () => {
+    void savePreferencesPatch({
       fallback: {
         enabled: ($("chk-fb-enabled") as HTMLInputElement).checked,
         maxRetriesPerModel: Number(($("fb-retries") as HTMLInputElement).value),
@@ -511,65 +919,90 @@ function wireEvents() {
     });
   });
 
-  $("btn-reset-circuits").addEventListener("click", async () => {
-    await app.callServerTool({ name: "app_reset_circuits", arguments: {} });
-    await refreshState();
+  $("btn-reset-circuits").addEventListener("click", () => {
+    void runSerializedSave(async () => {
+      setSaveBadge("RESETTING...");
+      await app.callServerTool({ name: "app_reset_circuits", arguments: {} });
+      await refreshState();
+      setSaveBadge("SAVED");
+    });
   });
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".drill-btn")) {
     btn.addEventListener("click", async () => {
       const errType = btn.dataset.err ?? "rate_limit_429";
-      const res = await app.callServerTool({
-        name: "app_simulate_fallback",
-        arguments: {
-          prompt: "Implement a TypeScript rate limiter with Vitest tests.",
-          simulateError: errType,
-          persistCircuit: false,
-        },
-      });
-      const sc = res.structuredContent as {
-        execution?: {
-          executedModel: string;
-          fallbackTriggered: boolean;
-          classification: { selectedModel: string };
-          attempts: Array<{
-            model: string;
-            attemptNumber: number;
-            status: string;
-            error?: string;
-          }>;
+      try {
+        setSaveBadge("DRILLING...");
+        const res = await app.callServerTool({
+          name: "app_simulate_fallback",
+          arguments: {
+            prompt: "Implement a TypeScript rate limiter with Vitest tests.",
+            simulateError: errType,
+            persistCircuit: false,
+          },
+        });
+        const sc = res.structuredContent as {
+          execution?: {
+            executedModel: string;
+            fallbackTriggered: boolean;
+            classification: { selectedModel: string };
+            attempts: Array<{
+              model: string;
+              attemptNumber: number;
+              status: string;
+              error?: string;
+            }>;
+          };
         };
-      };
-      if (sc?.execution) {
-        const ex = sc.execution;
-        const out = $("drill-output");
-        out.replaceChildren();
-        const head = document.createElement("div");
-        head.className = "mono";
-        head.textContent = `${formatUpperNoHyphens(
-          ex.classification.selectedModel
-        )} → ${formatUpperNoHyphens(ex.executedModel)} (${
-          ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"
-        })`;
-        out.appendChild(head);
-        for (const a of ex.attempts) {
-          const line = document.createElement("div");
-          line.className = "muted-xs mono";
-          line.style.marginTop = "4px";
-          line.textContent = `• ${formatUpperNoHyphens(a.model)} (#${
-            a.attemptNumber
-          }): ${a.status.toUpperCase()}${a.error ? ` — ${a.error}` : ""}`;
-          out.appendChild(line);
+        if (sc?.execution) {
+          const ex = sc.execution;
+          const out = $("drill-output");
+          out.replaceChildren();
+          const head = document.createElement("div");
+          head.className = "mono";
+          head.textContent = `${formatUpperNoHyphens(
+            ex.classification.selectedModel
+          )} → ${formatUpperNoHyphens(ex.executedModel)} (${
+            ex.fallbackTriggered ? "FALLBACK SUCCEEDED" : "DIRECT"
+          })`;
+          out.appendChild(head);
+          for (const a of ex.attempts) {
+            const line = document.createElement("div");
+            line.className = "muted-xs mono";
+            line.style.marginTop = "4px";
+            line.textContent = `• ${formatUpperNoHyphens(a.model)} (#${
+              a.attemptNumber
+            }): ${a.status.toUpperCase()}${a.error ? ` — ${a.error}` : ""}`;
+            out.appendChild(line);
+          }
         }
+        setSaveBadge("READY");
+      } catch (err) {
+        setSaveBadge("ERROR", true);
+        console.error("Fault drill failed:", err);
       }
     });
   }
 
   $("btn-refresh-analytics").addEventListener("click", () => void refreshState());
-  $("btn-clear-history").addEventListener("click", async () => {
-    await app.callServerTool({ name: "app_clear_history", arguments: {} });
-    await refreshState();
+  $("btn-clear-history").addEventListener("click", () => {
+    void runSerializedSave(async () => {
+      setSaveBadge("CLEARING...");
+      await app.callServerTool({ name: "app_clear_history", arguments: {} });
+      await refreshState();
+      setSaveBadge("READY");
+    });
   });
+
+  // Live auto-refresh every 15s while visible + on window focus
+  window.addEventListener("focus", () => {
+    void refreshState();
+  });
+  setInterval(() => {
+    if (document.visibilityState === "visible") {
+      void refreshState();
+    }
+  }, 15_000);
 }
 
 // Register handlers BEFORE connect()
@@ -583,12 +1016,20 @@ app.ontoolresult = (result) => {
   if (sc.initialTab === "preferences") switchSection("tuning");
   if (sc.initialTab === "fallback") switchSection("fallback");
   if (sc.initialTab === "analytics") switchSection("analytics");
+  if (sc.initialClassification) {
+    renderDiagnosticClassification(sc.initialClassification);
+  }
 };
 
 wireEvents();
 
 (async () => {
-  await app.connect();
-  applyContextTheme(app.getHostContext());
-  await refreshState();
+  try {
+    await app.connect();
+    applyContextTheme(app.getHostContext());
+    await refreshState();
+  } catch (err) {
+    setSaveBadge("OFFLINE", true);
+    console.error("Gemini Router UI connection failed:", err);
+  }
 })();

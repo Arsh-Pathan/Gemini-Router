@@ -7,6 +7,8 @@ import {
 interface CardResult {
   selectedModel: string;
   selectedModelDisplay: string;
+  agyVariantId?: string;
+  quotaStatusNote?: string;
   tier: string;
   thinkingLevel: string;
   subagentTarget: string;
@@ -53,9 +55,12 @@ function render(c: CardResult) {
   $("model-title").textContent = formatUpperNoHyphens(
     c.selectedModelDisplay || c.selectedModel
   );
+  const variantLabel = c.agyVariantId
+    ? ` · ${formatUpperNoHyphens(c.agyVariantId)}`
+    : "";
   $("model-sub").textContent = c.overrideApplied
-    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}`
-    : "ANTIGRAVITY AUTO ROUTED";
+    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}${variantLabel}`
+    : `ANTIGRAVITY AUTO ROUTED${variantLabel}`;
 
   $("savings-val").textContent =
     c.costEstimate.savingsPercent > 0 ? `-${c.costEstimate.savingsPercent}%` : "0%";
@@ -94,6 +99,10 @@ app.ontoolresult = (result) => {
 app.onhostcontextchanged = (ctx) => applyTheme(ctx);
 
 (async () => {
-  await app.connect();
-  applyTheme(app.getHostContext());
+  try {
+    await app.connect();
+    applyTheme(app.getHostContext());
+  } catch (err) {
+    console.error("Gemini Router Card connection error:", err);
+  }
 })();

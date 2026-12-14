@@ -71,7 +71,7 @@ describe("Session Hysteresis & Momentum", () => {
     });
     expect(interrupt.hysteresisApplied).toBe(false);
     expect(interrupt.tier).toBe("lite");
-    expect(interrupt.selectedModel).toBe("gemini-3.5-flash-lite");
+    expect(interrupt.selectedModel).toBe("gemini-4-hydrogen");
 
     // In a fresh/lite-momentum session, 'Translate hello to Spanish' also routes to lite
     const translate = await router.classify({
@@ -279,6 +279,7 @@ describe("Declarative Rules, Category Routes & Custom JS Hooks", () => {
     const router = new GeminiRouter({ dataDir: dir });
 
     router.updatePreferences({
+      catalogSource: "all",
       longContextThreshold: 40_000,
       categoryRoutes: {
         background: "gemini-3.1-flash-lite",
@@ -406,7 +407,7 @@ describe("Budget Governance & Ledger Rollover", () => {
     });
     expect(res.budgetAction).toBe("hard_downgrade");
     expect(res.tier).toBe("lite");
-    expect(res.selectedModel).toBe("gemini-3.5-flash-lite");
+    expect(res.selectedModel).toBe("gemini-4-hydrogen");
   });
 
   it("throws RouterBudgetExceededError in auto mode when blocked, but allows manual @model override", async () => {
@@ -507,6 +508,7 @@ describe("Budget Governance & Ledger Rollover", () => {
 
     const router = new GeminiRouter({ dataDir: dir });
     router.updatePreferences({
+      catalogSource: "all",
       longContextThreshold: 2_000,
       customRouterPath: hookFile,
     });

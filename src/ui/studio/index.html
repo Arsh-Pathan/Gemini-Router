@@ -29,6 +29,8 @@
 
       <div class="topbar-right">
         <span id="save-badge" class="save-badge">READY</span>
+        <button type="button" id="btn-sync-live" class="top-pill" title="Sync live models & account quota via agy CLI">Sync Live</button>
+        <button type="button" id="btn-check-update" class="top-pill mono" title="Check GitHub for plugin updates">v2.1.0</button>
         <button type="button" id="btn-theme-cycle" class="top-pill" title="Cycle color scheme (Auto / Dark / Light)">
           <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" /><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9" /></svg>
           <span id="theme-label">AUTO</span>
@@ -54,7 +56,7 @@
           <section id="sec-general" role="tabpanel" aria-labelledby="tab-general" tabindex="0">
             <header class="sec-header">
               <h1>General &amp; Model Selection</h1>
-              <p>Configure active routing overrides, presets, and automatic Antigravity hook behavior.</p>
+              <p>Configure active routing overrides, live synced models, presets, and automatic Antigravity hook behavior.</p>
             </header>
 
             <div class="info-callout">
@@ -66,7 +68,7 @@
               <div class="setting-card-head">
                 <div>
                   <h2>Active Routing Target</h2>
-                  <p>Pin a specific Gemini model or leave on dynamic auto routing.</p>
+                  <p id="catalog-sync-meta">Pin any live Antigravity or Gemini API model, or leave on dynamic auto routing.</p>
                 </div>
                 <select id="override-scope" class="compact-select" aria-label="Override Scope">
                   <option value="global">Global Default</option>
@@ -80,35 +82,12 @@
                     <svg class="row-icon" viewBox="0 0 256 256" width="16" height="16"><path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor"/></svg>
                     <span>
                       <strong class="model-title">AUTO ROUTING</strong>
-                      <span class="model-sub">Dynamic 4-axis classification per prompt</span>
+                      <span class="model-sub">Dynamic 4-axis classification &amp; quota-aware selection</span>
                     </span>
                   </span>
                   <span class="model-row-right"><span class="tier-tag">DYNAMIC</span><span class="row-check">✓</span></span>
                 </button>
-                <button type="button" class="model-row" data-model="gemini-4-neon">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 4 NEON</strong><span class="model-sub">Frontier reasoning &amp; xhigh thinking</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">FRONTIER</span><span class="row-check">✓</span></span>
-                </button>
-                <button type="button" class="model-row" data-model="gemini-4-carbon">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 4 CARBON</strong><span class="model-sub">Deep reasoning, proofs &amp; security audits</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">DEEP</span><span class="row-check">✓</span></span>
-                </button>
-                <button type="button" class="model-row" data-model="gemini-4-argon">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 4 ARGON</strong><span class="model-sub">Fast frontier coding &amp; refactoring</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">FRONTIER</span><span class="row-check">✓</span></span>
-                </button>
-                <button type="button" class="model-row" data-model="gemini-4-hydrogen">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 4 HYDROGEN</strong><span class="model-sub">Balanced everyday engineering</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">BALANCED</span><span class="row-check">✓</span></span>
-                </button>
-                <button type="button" class="model-row" data-model="gemini-3.5-flash-lite">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 3.5 FLASH LITE</strong><span class="model-sub">Fastest low-cost execution</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">LITE</span><span class="row-check">✓</span></span>
-                </button>
-                <button type="button" class="model-row" data-model="gemini-3.1-flash-lite">
-                  <span class="model-row-left"><span class="spark-icon"></span><span><strong class="model-title">GEMINI 3.1 FLASH LITE</strong><span class="model-sub">High-throughput lightweight fallback</span></span></span>
-                  <span class="model-row-right"><span class="tier-tag">LITE</span><span class="row-check">✓</span></span>
-                </button>
+                <div id="dynamic-model-rows" class="model-list"></div>
               </div>
             </div>
 
@@ -116,7 +95,7 @@
               <div class="setting-card-head">
                 <div>
                   <h2>Routing Preset</h2>
-                  <p>Adjust how aggressively prompts escalate to higher Gemini tiers.</p>
+                  <p>Adjust how aggressively prompts escalate to higher model tiers.</p>
                 </div>
               </div>
               <div class="preset-grid" id="preset-grid">
@@ -126,15 +105,15 @@
                 </button>
                 <button type="button" class="preset-card" data-preset="speed-first">
                   <strong>SPEED FIRST</strong>
-                  <span>Favors Flash Lite &amp; Hydrogen</span>
+                  <span>Favors lower thinking &amp; GEMINI 4 HYDROGEN</span>
                 </button>
                 <button type="button" class="preset-card" data-preset="cost-saver">
                   <strong>COST SAVER</strong>
-                  <span>Maximizes token cost savings</span>
+                  <span>Maximizes token cost &amp; quota savings</span>
                 </button>
                 <button type="button" class="preset-card" data-preset="quality-first">
                   <strong>QUALITY FIRST</strong>
-                  <span>Escalates earlier to Neon &amp; Carbon</span>
+                  <span>Escalates earlier to GEMINI 4 NEON &amp; GEMINI 4 CARBON</span>
                 </button>
               </div>
             </div>
@@ -142,13 +121,26 @@
             <div class="setting-card">
               <div class="setting-card-head">
                 <div>
-                  <h2>Behavior &amp; Integration</h2>
-                  <p>Control how Gemini Router operates across Antigravity sessions.</p>
+                  <h2>Behavior &amp; Auto-Update</h2>
+                  <p>Control model catalog sync, account quota awareness, and Antigravity integration.</p>
                 </div>
+                <select id="sel-catalog-source" class="compact-select" aria-label="Catalog Source">
+                  <option value="antigravity">ANTIGRAVITY LIVE</option>
+                  <option value="gemini-api">GEMINI API</option>
+                  <option value="all">ALL MODELS</option>
+                </select>
               </div>
               <div class="setting-rows">
                 <label class="setting-row">
-                  <span><strong>Free Tier Only</strong><small>Constrain auto routing to GEMINI 3.5 FLASH LITE, GEMINI 3.1 FLASH LITE &amp; GEMINI 4 HYDROGEN</small></span>
+                  <span><strong>Auto-Sync Live Models &amp; Quota</strong><small>Refresh catalog via agy models &amp; quota via agy usage automatically in background</small></span>
+                  <input type="checkbox" class="ag-switch" id="chk-auto-sync" checked />
+                </label>
+                <label class="setting-row">
+                  <span><strong>Quota-Aware Routing</strong><small>Skip models whose provider quota (e.g. Claude/GPT) is 0% / disabled</small></span>
+                  <input type="checkbox" class="ag-switch" id="chk-quota-aware" checked />
+                </label>
+                <label class="setting-row">
+                  <span><strong>Free Tier Only</strong><small>Constrain auto routing to free-tier eligible models (GEMINI 4 HYDROGEN / Flash Lite)</small></span>
                   <input type="checkbox" class="ag-switch" id="chk-free-tier" />
                 </label>
                 <label class="setting-row">
@@ -175,7 +167,7 @@
           <section id="sec-tuning" role="tabpanel" aria-labelledby="tab-tuning" hidden>
             <header class="sec-header">
               <h1>Scoring &amp; Tuning</h1>
-              <p>Tune the 4-axis classifier weights, tier escalation bands, and model availability.</p>
+              <p>Tune the 4-axis classifier weights, tier escalation bands, hysteresis, budget caps, and model availability.</p>
             </header>
 
             <div class="setting-card">
@@ -223,7 +215,7 @@
               <div class="setting-card-head">
                 <div>
                   <h2>Tier Escalation Thresholds</h2>
-                  <p>Composite score cutoffs (0–100) mapping prompts to Gemini model tiers.</p>
+                  <p>Composite score cutoffs (0–100) mapping prompts to model tiers.</p>
                 </div>
               </div>
 
@@ -244,6 +236,36 @@
             <div class="setting-card">
               <div class="setting-card-head">
                 <div>
+                  <h2>Hysteresis &amp; Spend Guardrails</h2>
+                  <p>Prevent multi-turn model flapping and enforce optional daily USD spend caps.</p>
+                </div>
+                <button type="button" id="btn-save-guardrails" class="btn-secondary">Save Guardrails</button>
+              </div>
+              <div class="setting-rows">
+                <label class="setting-row">
+                  <span><strong>Session Momentum Hysteresis</strong><small>Hold session tier across short follow-up turns to protect KV-cache locality</small></span>
+                  <input type="checkbox" class="ag-switch" id="chk-hysteresis" checked />
+                </label>
+                <label class="setting-row">
+                  <span><strong>Daily USD Budget Cap</strong><small>Soft-downgrade at 80% utilization and apply hard action at 100%</small></span>
+                  <input type="checkbox" class="ag-switch" id="chk-budget-enabled" />
+                </label>
+              </div>
+              <div class="thresholds-grid" style="margin-top:10px">
+                <label><span>DAILY CAP ($ USD)</span><input type="number" id="budget-daily-limit" min="0.1" step="0.5" value="5" /></label>
+                <label><span>HARD ACTION</span>
+                  <select id="budget-hard-action" class="compact-select" style="width:100%;margin-top:4px">
+                    <option value="downgrade">DOWNGRADE</option>
+                    <option value="block">BLOCK</option>
+                  </select>
+                </label>
+                <label><span>TODAY SPEND</span><input type="text" id="budget-spend-readonly" value="$0.0000" readonly /></label>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-card-head">
+                <div>
                   <h2>Enabled Models</h2>
                   <p>Disable models you want excluded from automatic routing and fallback chains.</p>
                 </div>
@@ -255,7 +277,7 @@
               <div class="setting-card-head">
                 <div>
                   <h2>Tuning Verification Diagnostic</h2>
-                  <p>Dry-test how your current tuning rules score and route a sample input.</p>
+                  <p>Dry-test how your current tuning rules, active catalog, and quota score and route a sample input.</p>
                 </div>
               </div>
               <div class="diag-bar">
@@ -276,9 +298,22 @@
           <!-- SECTION 3: FALLBACK & HEALTH -->
           <section id="sec-fallback" role="tabpanel" aria-labelledby="tab-fallback" hidden>
             <header class="sec-header">
-              <h1>Fallback &amp; Circuit Health</h1>
-              <p>Manage retry budgets, circuit breakers, and inspect fallback cascade behavior.</p>
+              <h1>Fallback, Quota &amp; Circuit Health</h1>
+              <p>Monitor live Antigravity quota (`agy usage`), retry budgets, circuit breakers, and fallback cascades.</p>
             </header>
+
+            <div class="setting-card">
+              <div class="setting-card-head">
+                <div>
+                  <h2>Live Account Quota (agy usage)</h2>
+                  <p id="quota-updated-at">Synced provider quota buckets; exhausted providers are skipped automatically.</p>
+                </div>
+                <button type="button" id="btn-sync-quota" class="btn-secondary">Refresh Quota</button>
+              </div>
+              <div id="quota-list" class="dist-list">
+                <div class="muted-xs">No live quota snapshot cached yet — click Refresh Quota to sync.</div>
+              </div>
+            </div>
 
             <div class="setting-card">
               <div class="setting-card-head">
@@ -361,6 +396,7 @@
               <div class="setting-card-head">
                 <div>
                   <h2>Model Distribution</h2>
+                  <p id="live-refresh-note" class="muted-xs mono">LIVE · AUTO-REFRESH 15S</p>
                 </div>
                 <button type="button" id="btn-refresh-analytics" class="btn-secondary">Refresh</button>
               </div>

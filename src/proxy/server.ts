@@ -3,7 +3,11 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALL_MODEL_IDS, MODEL_CATALOG } from "../catalog/models.js";
+import {
+  ALL_MODEL_IDS,
+  getCatalogForSource,
+  getModelSpec,
+} from "../catalog/models.js";
 import {
   canAttemptModel,
   getEffectiveCircuitState,
@@ -29,7 +33,7 @@ const DEFAULT_TIMEOUT_MS = 60_000;
 const DEFAULT_MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_PROXY_HOST = "127.0.0.1";
 const DEFAULT_PROXY_PORT = 8787;
-const PROXY_VERSION = "2.0.0";
+const PROXY_VERSION = "2.1.0";
 
 const RETRYABLE_UPSTREAM_STATUSES = new Set([429, 500, 502, 503, 504]);
 
@@ -148,7 +152,7 @@ function calculateModelCostUsd(
   inputTokens: number,
   outputTokens: number
 ): number {
-  const spec = MODEL_CATALOG[modelId];
+  const spec = getModelSpec(modelId);
   if (!spec) return 0;
   const cost =
     (Math.max(0, inputTokens) / 1_000_000) * spec.inputPricePer1M +
@@ -605,20 +609,29 @@ export function createRouterProxyServer(options?: ProxyServerOptions): {
   function buildCandidateQueue(
     classification: ClassificationResult
   ): GeminiModelId[] {
-    const allCandidates: GeminiModelId[] = [
+    const rawCandidates: GeminiModelId[] = [
       classification.selectedModel,
       ...classification.fallbackChain,
     ];
+    const mapped: GeminiModelId[] = [];
+    const seen = new Set<GeminiModelId>();
+    for (const c of rawCandidates) {
+      const apiId = getModelSpec(c)?.apiModelId ?? c;
+      if (!seen.has(apiId)) {
+        seen.add(apiId);
+        mapped.push(apiId);
+      }
+    }
     const circuitStore = router.getCircuitStore();
-    const eligible = allCandidates.filter((model) =>
+    const eligible = mapped.filter((model) =>
       canAttemptModel(circuitStore, model)
     );
     if (eligible.length > 0) {
       return eligible;
     }
-    return allCandidates.length > 0
-      ? [allCandidates[allCandidates.length - 1]!]
-      : [classification.selectedModel];
+    return mapped.length > 0
+      ? [mapped[mapped.length - 1]!]
+      : [getModelSpec(classification.selectedModel)?.apiModelId ?? classification.selectedModel];
   }
 
   function recordRouteTelemetry(params: {
@@ -865,9 +878,13 @@ export function createRouterProxyServer(options?: ProxyServerOptions): {
   }): Promise<ClassificationResult | null> {
     const { prompt, sessionId, explicitOverride, res } = params;
     try {
+      const apiCatalog = getCatalogForSource(
+        "gemini-api",
+        router.getModelCache()?.models
+      );
       const classification = await router.classify(
         { prompt, sessionId, explicitOverride },
-        { recordTelemetry: false }
+        { recordTelemetry: false, catalogOverride: apiCatalog, ignoreQuota: true }
       );
       if (classification.budgetAction === "blocked") {
         errorsTotal += 1;
@@ -1209,10 +1226,15 @@ export function createRouterProxyServer(options?: ProxyServerOptions): {
 
       if (method === "GET" && pathname === "/healthz") {
         const snapshot = getMetrics();
+        const activeCatalog = router.getActiveCatalog();
+        const prefs = router.getPreferences();
         sendJson(res, 200, {
           status: "ok",
           version: PROXY_VERSION,
           uptimeSec: snapshot.uptimeSec,
+          catalogSource: prefs.catalogSource ?? "antigravity",
+          modelsCount: Object.keys(activeCatalog).length,
+          usage: router.getUsageSnapshot(),
           circuits: projectEffectiveCircuits(router.getCircuitStore()),
           budget: readBudgetLedger(router),
         });

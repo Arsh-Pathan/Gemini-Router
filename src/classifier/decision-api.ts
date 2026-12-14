@@ -1,7 +1,15 @@
 import { z } from "zod";
-import { MODEL_CATALOG, clampThinkingLevelForModel } from "../catalog/models.js";
+import {
+  MODEL_CATALOG,
+  clampThinkingLevelForModel,
+  getCatalogForSource,
+  getModelSpec,
+  resolveAgyVariantId,
+} from "../catalog/models.js";
 import type {
   ClassificationResult,
+  LiveUsageSnapshot,
+  ModelSpec,
   RouterPreferences,
   RoutingTier,
 } from "../types.js";
@@ -36,8 +44,12 @@ const DecisionsApiResponseSchema = z.object({
 export async function refineWithDecisionApi(
   localResult: ClassificationResult,
   prefs: RouterPreferences,
-  apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
+  apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
+  catalog?: Record<string, ModelSpec>,
+  usageSnapshot?: LiveUsageSnapshot | null
 ): Promise<ClassificationResult> {
+  const activeCatalog =
+    catalog ?? getCatalogForSource(prefs.catalogSource ?? "antigravity");
   if (
     prefs.classifierMode !== "hybrid" ||
     localResult.overrideApplied ||
@@ -122,10 +134,12 @@ export async function refineWithDecisionApi(
       chosenTier,
       prefs,
       localResult.totalContextTokens,
-      localResult.dimensions
+      localResult.dimensions,
+      activeCatalog,
+      usageSnapshot
     );
 
-    if (!isModelEligible(refinedModel, prefs, localResult.totalContextTokens)) {
+    if (!isModelEligible(refinedModel, prefs, localResult.totalContextTokens, activeCatalog, usageSnapshot)) {
       const reason = `Refined model "${refinedModel}" is not eligible under current policy`;
       log("warn", "decision_api_error", { reason, refinedModel });
       return {
@@ -134,36 +148,44 @@ export async function refineWithDecisionApi(
       };
     }
 
-    const spec = MODEL_CATALOG[refinedModel];
+    const spec =
+      getModelSpec(refinedModel, activeCatalog) ??
+      MODEL_CATALOG["gemini-4-hydrogen"]!;
     const thinkingLevel = clampThinkingLevelForModel(
       refinedModel,
       selectThinkingLevel(
         refinedModel,
         spec.tier,
         localResult.dimensions,
-        localResult.weightedScore
-      )
+        localResult.weightedScore,
+        activeCatalog
+      ),
+      activeCatalog
     );
     const fallbackChain = buildFallbackChain(
       refinedModel,
       prefs,
       localResult.totalContextTokens,
-      false
+      false,
+      activeCatalog,
+      usageSnapshot
     );
     const costEstimate = computeCostEstimate(
       refinedModel,
       localResult.totalContextTokens,
-      localResult.costEstimate.estimatedOutputTokens > 1500
+      localResult.costEstimate.estimatedOutputTokens > 1500,
+      activeCatalog
     );
 
     return {
       ...localResult,
-      tier: spec.tier,
+      tier: chosenTier === "lite" && refinedModel === "gemini-4-hydrogen" ? "lite" : spec.tier,
       selectedModel: refinedModel,
       selectedModelDisplay: spec.displayName,
       antigravityTier: spec.antigravityTier,
       subagentTarget: spec.subagentName,
       thinkingLevel,
+      agyVariantId: resolveAgyVariantId(spec, thinkingLevel),
       confidence:
         Math.round(Math.max(localResult.confidence, apiConfidence) * 100) / 100,
       classifierUsed: "hybrid-decision-1",

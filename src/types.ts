@@ -1,10 +1,22 @@
-export type GeminiModelId =
+export type KnownGeminiModelId =
   | "gemini-3.5-flash-lite"
   | "gemini-3.1-flash-lite"
   | "gemini-4-hydrogen"
   | "gemini-4-argon"
   | "gemini-4-neon"
-  | "gemini-4-carbon";
+  | "gemini-4-carbon"
+  | "gemini-pro-orchestrator-neon"
+  | "gemini-pro-orchestrator"
+  | "gemini-pro-orchestrator-argon"
+  | "claude-sonnet-5-5"
+  | "claude-opus-5-5";
+
+// Widened to string so dynamically discovered models (e.g. via `agy models` or Gemini API) work seamlessly
+export type GeminiModelId = string;
+
+export type ModelProvider = "gemini" | "claude" | "orchestrator" | "other";
+export type CatalogSource = "antigravity" | "gemini-api" | "all";
+export type QuotaGroup = "gemini" | "claude_gpt" | "other";
 
 export type RoutingTier = "lite" | "balanced" | "frontier" | "deep";
 export type AntigravityModelTier = "flash_lite" | "flash" | "pro";
@@ -54,6 +66,45 @@ export interface ModelSpec {
   speedRank: number;
   strengths: string[];
   description: string;
+  provider?: ModelProvider;
+  source?: "antigravity" | "gemini-api" | "builtin";
+  apiModelId?: string;
+  agyVariants?: Partial<Record<ThinkingLevel, string>>;
+  quotaGroup?: QuotaGroup;
+  discoveredAt?: string;
+}
+
+export interface QuotaBucket {
+  group: QuotaGroup;
+  label: string;
+  weeklyRemainingPercent: number | null;
+  weeklyResetAt?: string;
+  fiveHourRemainingPercent: number | null;
+  fiveHourResetAt?: string;
+  fiveHourDisabled?: boolean;
+  exhausted: boolean;
+}
+
+export interface LiveUsageSnapshot {
+  fetchedAt: string;
+  source: "agy-cli" | "cache" | "unavailable";
+  buckets: QuotaBucket[];
+}
+
+export interface ModelCacheSnapshot {
+  schemaVersion: number;
+  fetchedAt: string;
+  source: CatalogSource;
+  models: ModelSpec[];
+}
+
+export interface PluginUpdateStatus {
+  currentVersion: string;
+  latestVersion?: string;
+  updateAvailable: boolean;
+  checkedAt: string;
+  releaseUrl: string;
+  error?: string;
 }
 
 export interface DimensionWeights {
@@ -154,6 +205,11 @@ export interface RouterPreferences {
   customRouterPath?: string;
   budget?: BudgetConfig;
   redactPromptPreviews?: boolean;
+  catalogSource?: CatalogSource;
+  autoSyncModels?: boolean;
+  quotaAwareRouting?: boolean;
+  lowQuotaThresholdPercent?: number;
+  autoCheckUpdates?: boolean;
 }
 
 export interface OverrideRule {
@@ -248,6 +304,8 @@ export interface ClassificationResult {
   budgetAction?: "none" | "soft_downgrade" | "hard_downgrade" | "blocked";
   warnings?: string[];
   hybridFailureReason?: string;
+  agyVariantId?: string;
+  quotaStatusNote?: string;
 }
 
 export type CircuitState = "closed" | "open" | "half-open";
@@ -264,7 +322,8 @@ export interface ModelCircuitRecord {
   totalFailures: number;
 }
 
-export type CircuitStoreData = Record<GeminiModelId, ModelCircuitRecord>;
+export type CircuitStoreData = Record<KnownGeminiModelId, ModelCircuitRecord> &
+  Record<string, ModelCircuitRecord>;
 
 export interface ExecutionAttempt {
   model: GeminiModelId;

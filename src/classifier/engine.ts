@@ -3,6 +3,9 @@ import {
   MODEL_CATALOG,
   antigravityTierToSubagent,
   clampThinkingLevelForModel,
+  getCatalogForSource,
+  getModelSpec,
+  resolveAgyVariantId,
 } from "../catalog/models.js";
 import { applySessionHysteresis } from "../router/hysteresis.js";
 import {
@@ -14,6 +17,8 @@ import type {
   CostEstimate,
   DimensionBreakdown,
   GeminiModelId,
+  LiveUsageSnapshot,
+  ModelSpec,
   OverrideSource,
   PromptAnalysisInput,
   RouterPreferences,
@@ -60,9 +65,11 @@ export function normalizeWeights(weights: RouterPreferences["weights"]) {
 export function computeModelCost(
   modelId: GeminiModelId,
   inputTokens: number,
-  outputTokens: number
+  outputTokens: number,
+  catalog?: Record<string, ModelSpec>
 ): number {
-  const spec = MODEL_CATALOG[modelId];
+  const spec = getModelSpec(modelId, catalog);
+  if (!spec) return 0;
   const safeIn = Math.max(0, inputTokens);
   const safeOut = Math.max(0, outputTokens);
   const cost =
@@ -74,9 +81,10 @@ export function computeModelCost(
 export function computeCostEstimate(
   modelId: GeminiModelId,
   estimatedInputTokens: number,
-  expectsLongOutput: boolean
+  expectsLongOutput: boolean,
+  catalog?: Record<string, ModelSpec>
 ): CostEstimate {
-  const spec = MODEL_CATALOG[modelId];
+  const spec = getModelSpec(modelId, catalog) ?? MODEL_CATALOG["gemini-4-hydrogen"]!;
 
   const estimatedOutputTokens = expectsLongOutput
     ? Math.min(4_500, Math.max(800, Math.round(estimatedInputTokens * 0.65)))
@@ -85,13 +93,15 @@ export function computeCostEstimate(
   const selectedModelCostUsd = computeModelCost(
     modelId,
     estimatedInputTokens,
-    estimatedOutputTokens
+    estimatedOutputTokens,
+    catalog
   );
 
   const baselineCarbonCostUsd = computeModelCost(
     "gemini-4-carbon",
     estimatedInputTokens,
-    estimatedOutputTokens
+    estimatedOutputTokens,
+    catalog
   );
 
   const savingsUsd = Number(
@@ -131,7 +141,8 @@ export function selectThinkingLevel(
   modelId: GeminiModelId,
   tier: RoutingTier,
   dimensions: DimensionBreakdown,
-  weightedScore: number
+  weightedScore: number,
+  catalog?: Record<string, ModelSpec>
 ): ThinkingLevel {
   let desired: ThinkingLevel;
   if (tier === "lite") {
@@ -145,7 +156,7 @@ export function selectThinkingLevel(
   } else {
     desired = dimensions.reasoning >= 72 ? "high" : "medium";
   }
-  return clampThinkingLevelForModel(modelId, desired);
+  return clampThinkingLevelForModel(modelId, desired, catalog);
 }
 
 function computeConfidence(
@@ -164,18 +175,47 @@ function computeConfidence(
   return Math.round(raw * 100) / 100;
 }
 
+export function getQuotaBucketForModel(
+  spec: ModelSpec,
+  usageSnapshot?: LiveUsageSnapshot | null
+) {
+  if (!usageSnapshot || !Array.isArray(usageSnapshot.buckets)) {
+    return undefined;
+  }
+  const group = spec.quotaGroup ?? (spec.provider === "claude" ? "claude_gpt" : "gemini");
+  return usageSnapshot.buckets.find((b) => b.group === group);
+}
+
+export function isQuotaExhaustedForModel(
+  spec: ModelSpec,
+  prefs: RouterPreferences,
+  usageSnapshot?: LiveUsageSnapshot | null
+): boolean {
+  if (prefs.quotaAwareRouting === false) return false;
+  const bucket = getQuotaBucketForModel(spec, usageSnapshot);
+  return Boolean(bucket?.exhausted);
+}
+
 export function isModelEligible(
   modelId: GeminiModelId,
   prefs: RouterPreferences,
-  totalContextTokens: number
+  totalContextTokens: number,
+  catalog?: Record<string, ModelSpec>,
+  usageSnapshot?: LiveUsageSnapshot | null,
+  ignoreQuota = false
 ): boolean {
-  const spec = MODEL_CATALOG[modelId];
+  const activeCatalog = catalog ?? getCatalogForSource(prefs.catalogSource ?? "antigravity");
+  const spec = getModelSpec(modelId, activeCatalog);
+  if (!spec) return false;
   if (prefs.blockedModels.includes(modelId)) return false;
   if (prefs.allowedModels.length > 0 && !prefs.allowedModels.includes(modelId)) {
     return false;
   }
   if (prefs.freeTierOnly && !spec.freeTierAvailable) return false;
   if (totalContextTokens > spec.contextWindow) return false;
+  if (!ignoreQuota && isQuotaExhaustedForModel(spec, prefs, usageSnapshot)) {
+    return false;
+  }
   return true;
 }
 
@@ -183,14 +223,20 @@ export function pickEligibleModelForTier(
   tier: RoutingTier,
   prefs: RouterPreferences,
   totalContextTokens: number,
-  dimensions: DimensionBreakdown
+  dimensions: DimensionBreakdown,
+  catalog?: Record<string, ModelSpec>,
+  usageSnapshot?: LiveUsageSnapshot | null
 ): GeminiModelId {
-  // Within frontier tier, prefer Neon for deep reasoning/xhigh, Argon for fast interactive coding
+  const activeCatalog = catalog ?? getCatalogForSource(prefs.catalogSource ?? "antigravity");
+  const catalogIds = Object.keys(activeCatalog);
+
   const preferredOrder: Record<RoutingTier, GeminiModelId[]> = {
     lite: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen"],
     balanced: [
       "gemini-4-hydrogen",
+      "gemini-pro-orchestrator-argon",
       "gemini-4-argon",
+      "claude-sonnet-5-5",
       "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",
     ],
@@ -199,12 +245,16 @@ export function pickEligibleModelForTier(
         ? [
             "gemini-4-argon",
             "gemini-4-neon",
+            "gemini-pro-orchestrator-neon",
+            "claude-sonnet-5-5",
             "gemini-4-carbon",
             "gemini-4-hydrogen",
             "gemini-3.5-flash-lite",
           ]
         : [
             "gemini-4-neon",
+            "gemini-pro-orchestrator-neon",
+            "claude-sonnet-5-5",
             "gemini-4-argon",
             "gemini-4-carbon",
             "gemini-4-hydrogen",
@@ -214,28 +264,46 @@ export function pickEligibleModelForTier(
       "gemini-4-carbon",
       "gemini-4-neon",
       "gemini-4-argon",
+      "gemini-pro-orchestrator",
+      "claude-opus-5-5",
       "gemini-4-hydrogen",
       "gemini-3.5-flash-lite",
     ],
   };
 
-  for (const candidate of preferredOrder[tier]) {
-    if (isModelEligible(candidate, prefs, totalContextTokens)) {
+  // Append any newly discovered models matching this tier
+  const dynamicSameTier = catalogIds.filter(
+    (id) =>
+      activeCatalog[id]?.tier === tier && !preferredOrder[tier].includes(id)
+  );
+  const candidates = [...preferredOrder[tier], ...dynamicSameTier];
+
+  for (const candidate of candidates) {
+    if (isModelEligible(candidate, prefs, totalContextTokens, activeCatalog, usageSnapshot)) {
       return candidate;
     }
   }
 
-  for (const candidate of ALL_MODEL_IDS) {
-    if (isModelEligible(candidate, prefs, totalContextTokens)) {
+  for (const candidate of catalogIds) {
+    if (isModelEligible(candidate, prefs, totalContextTokens, activeCatalog, usageSnapshot)) {
       return candidate;
     }
   }
 
-  const anyPolicyAllowed = ALL_MODEL_IDS.some(
+  // Soft fallback: if policy allows models but all were quota-exhausted, relax quota filter
+  if (usageSnapshot) {
+    for (const candidate of [...candidates, ...catalogIds]) {
+      if (isModelEligible(candidate, prefs, totalContextTokens, activeCatalog, usageSnapshot, true)) {
+        return candidate;
+      }
+    }
+  }
+
+  const anyPolicyAllowed = catalogIds.some(
     (id) =>
       !prefs.blockedModels.includes(id) &&
       (prefs.allowedModels.length === 0 || prefs.allowedModels.includes(id)) &&
-      (!prefs.freeTierOnly || MODEL_CATALOG[id].freeTierAvailable)
+      (!prefs.freeTierOnly || (activeCatalog[id]?.freeTierAvailable ?? false))
   );
 
   if (anyPolicyAllowed) {
@@ -255,39 +323,42 @@ export function buildFallbackChain(
   primaryModel: GeminiModelId,
   prefs: RouterPreferences,
   totalContextTokens: number,
-  overrideApplied: boolean
+  overrideApplied: boolean,
+  catalog?: Record<string, ModelSpec>,
+  usageSnapshot?: LiveUsageSnapshot | null
 ): GeminiModelId[] {
   if (!prefs.fallback.enabled) return [];
   if (overrideApplied && !prefs.allowFallbackOnOverride) return [];
 
+  const activeCatalog = catalog ?? getCatalogForSource(prefs.catalogSource ?? "antigravity");
   const configured = prefs.fallback.chains[primaryModel] ?? [];
   const seen = new Set<GeminiModelId>([primaryModel]);
   const chain: GeminiModelId[] = [];
 
   for (const candidate of configured) {
     if (seen.has(candidate)) continue;
-    if (isModelEligible(candidate, prefs, totalContextTokens)) {
+    if (isModelEligible(candidate, prefs, totalContextTokens, activeCatalog, usageSnapshot)) {
       seen.add(candidate);
       chain.push(candidate);
     }
   }
 
-  // Guarantee at least one eligible safety-net fallback if all configured were filtered
   if (chain.length === 0) {
     const safetyNets: GeminiModelId[] = [
       "gemini-4-hydrogen",
+      "gemini-4-neon",
       "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",
-      ...ALL_MODEL_IDS,
+      ...Object.keys(activeCatalog),
     ];
     for (const candidate of safetyNets) {
       if (
         !seen.has(candidate) &&
-        isModelEligible(candidate, prefs, totalContextTokens)
+        isModelEligible(candidate, prefs, totalContextTokens, activeCatalog, usageSnapshot)
       ) {
         seen.add(candidate);
         chain.push(candidate);
-        break;
+        if (chain.length >= 2) break;
       }
     }
   }
@@ -359,6 +430,8 @@ export function classifyPromptCore(options: {
   ruleMatch?: RuleMatchResult | null;
   sessionMomentum?: SessionMomentumEntry | null;
   budgetAction?: "none" | "soft_downgrade" | "hard_downgrade" | "blocked";
+  catalog?: Record<string, ModelSpec>;
+  usageSnapshot?: LiveUsageSnapshot | null;
 }): ClassificationResult {
   const {
     input,
@@ -367,7 +440,10 @@ export function classifyPromptCore(options: {
     resolvedOverride,
     sessionMomentum,
     budgetAction = "none",
+    usageSnapshot,
   } = options;
+  const activeCatalog =
+    options.catalog ?? getCatalogForSource(prefs.catalogSource ?? "antigravity");
 
   const tokens = estimateContextTokens({
     prompt: cleanedPrompt,
@@ -527,8 +603,8 @@ export function classifyPromptCore(options: {
 
     if (resolvedOverride.model) {
       selectedModel = resolvedOverride.model;
-      const spec = MODEL_CATALOG[selectedModel];
-      tier = spec.tier;
+      const spec = getModelSpec(selectedModel, activeCatalog);
+      tier = spec?.tier ?? tier;
 
       if (prefs.blockedModels.includes(selectedModel)) {
         warnings.push(
@@ -543,14 +619,19 @@ export function classifyPromptCore(options: {
           `Manual override model "${selectedModel}" is not in allowedModels.`
         );
       }
-      if (prefs.freeTierOnly && !spec.freeTierAvailable) {
+      if (prefs.freeTierOnly && spec && !spec.freeTierAvailable) {
         warnings.push(
           `Manual override model "${selectedModel}" is not available on the free tier.`
         );
       }
-      if (tokens.totalContextTokens > spec.contextWindow) {
+      if (spec && tokens.totalContextTokens > spec.contextWindow) {
         warnings.push(
           `Manual override model "${selectedModel}" context window (${spec.contextWindow.toLocaleString()}) is smaller than prompt context (${tokens.totalContextTokens.toLocaleString()}).`
+        );
+      }
+      if (spec && isQuotaExhaustedForModel(spec, prefs, usageSnapshot)) {
+        warnings.push(
+          `Manual override model "${selectedModel}" provider quota is currently exhausted.`
         );
       }
     } else if (resolvedOverride.tier) {
@@ -559,17 +640,21 @@ export function classifyPromptCore(options: {
         tier,
         prefs,
         tokens.totalContextTokens,
-        dims
+        dims,
+        activeCatalog,
+        usageSnapshot
       );
-      tier = MODEL_CATALOG[selectedModel].tier;
+      tier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
     } else {
       selectedModel = pickEligibleModelForTier(
         tier,
         prefs,
         tokens.totalContextTokens,
-        dims
+        dims,
+        activeCatalog,
+        usageSnapshot
       );
-      tier = MODEL_CATALOG[selectedModel].tier;
+      tier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
     }
   } else {
     const isBudgetDowngrade =
@@ -581,27 +666,31 @@ export function classifyPromptCore(options: {
           isModelEligible(
             effectiveRuleMatch.model,
             prefs,
-            tokens.totalContextTokens
+            tokens.totalContextTokens,
+            activeCatalog,
+            usageSnapshot
           )
         ) {
           selectedModel = effectiveRuleMatch.model;
-          tier = MODEL_CATALOG[selectedModel].tier;
+          tier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
         } else {
           warnings.push(
             `Rule "${effectiveRuleMatch.ruleId}" targeted ineligible model "${effectiveRuleMatch.model}"; falling back to eligible model.`
           );
-          tier = MODEL_CATALOG[effectiveRuleMatch.model].tier;
+          tier = getModelSpec(effectiveRuleMatch.model, activeCatalog)?.tier ?? tier;
           selectedModel = pickEligibleModelForTier(
             tier,
             prefs,
             tokens.totalContextTokens,
-            dims
+            dims,
+            activeCatalog,
+            usageSnapshot
           );
-          tier = MODEL_CATALOG[selectedModel].tier;
+          tier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
         }
       } else {
         const targetTier = effectiveRuleMatch.model
-          ? MODEL_CATALOG[effectiveRuleMatch.model].tier
+          ? (getModelSpec(effectiveRuleMatch.model, activeCatalog)?.tier ?? tier)
           : (effectiveRuleMatch.tier ?? tier);
         tier = isBudgetDowngrade
           ? downgradeTier(targetTier, budgetAction)
@@ -610,9 +699,11 @@ export function classifyPromptCore(options: {
           tier,
           prefs,
           tokens.totalContextTokens,
-          dims
+          dims,
+          activeCatalog,
+          usageSnapshot
         );
-        tier = MODEL_CATALOG[selectedModel].tier;
+        tier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
       }
     } else {
       if (isBudgetDowngrade) {
@@ -622,30 +713,72 @@ export function classifyPromptCore(options: {
         tier,
         prefs,
         tokens.totalContextTokens,
-        dims
+        dims,
+        activeCatalog,
+        usageSnapshot
       );
-      tier = MODEL_CATALOG[selectedModel].tier;
+      // In Antigravity mode where lite uses gemini-4-hydrogen-low, keep resolved routing tier when lite
+      const resolvedSpecTier = getModelSpec(selectedModel, activeCatalog)?.tier ?? tier;
+      tier =
+        tier === "lite" && selectedModel === "gemini-4-hydrogen"
+          ? "lite"
+          : resolvedSpecTier;
     }
   }
 
-  const modelSpec = MODEL_CATALOG[selectedModel];
+  const modelSpec =
+    getModelSpec(selectedModel, activeCatalog) ??
+    MODEL_CATALOG["gemini-4-hydrogen"]!;
+
   const requestedThinking =
     resolvedOverride?.thinkingLevel ?? effectiveRuleMatch?.thinkingLevel;
-  const thinkingLevel = requestedThinking
-    ? clampThinkingLevelForModel(selectedModel, requestedThinking)
-    : selectThinkingLevel(selectedModel, tier, dims, weightedScore);
+  let thinkingLevel = requestedThinking
+    ? clampThinkingLevelForModel(selectedModel, requestedThinking, activeCatalog)
+    : selectThinkingLevel(selectedModel, tier, dims, weightedScore, activeCatalog);
+
+  let quotaStatusNote: string | undefined;
+  const quotaBucket = getQuotaBucketForModel(modelSpec, usageSnapshot);
+  if (quotaBucket) {
+    const lowThresh = prefs.lowQuotaThresholdPercent ?? 15;
+    if (quotaBucket.exhausted) {
+      quotaStatusNote = `${quotaBucket.label} quota exhausted`;
+    } else if (
+      quotaBucket.fiveHourRemainingPercent !== null &&
+      quotaBucket.fiveHourRemainingPercent <= lowThresh &&
+      !overrideApplied &&
+      !requestedThinking &&
+      tier !== "deep"
+    ) {
+      // Conserve scarce 5-hour quota on non-deep prompts by keeping thinking at medium/low
+      if (thinkingLevel === "xhigh" || thinkingLevel === "high") {
+        thinkingLevel = clampThinkingLevelForModel(
+          selectedModel,
+          "medium",
+          activeCatalog
+        );
+      }
+      quotaStatusNote = `${quotaBucket.label} 5h quota low (${quotaBucket.fiveHourRemainingPercent}%)`;
+    } else if (quotaBucket.fiveHourRemainingPercent !== null) {
+      quotaStatusNote = `${quotaBucket.label} 5h=${quotaBucket.fiveHourRemainingPercent}%`;
+    }
+  }
+
+  const agyVariantId = resolveAgyVariantId(modelSpec, thinkingLevel);
 
   const fallbackChain = buildFallbackChain(
     selectedModel,
     prefs,
     tokens.totalContextTokens,
-    overrideApplied
+    overrideApplied,
+    activeCatalog,
+    usageSnapshot
   );
 
   const costEstimate = computeCostEstimate(
     selectedModel,
     tokens.totalContextTokens,
-    analysis.expectsLongOutput
+    analysis.expectsLongOutput,
+    activeCatalog
   );
 
   const confidence =
@@ -692,6 +825,9 @@ export function classifyPromptCore(options: {
   if (prefs.freeTierOnly && !overrideApplied) {
     rationaleParts.push("free-tier-only constraint active");
   }
+  if (quotaStatusNote) {
+    rationaleParts.push(quotaStatusNote);
+  }
 
   const previewSource = redactSecrets(cleanedPrompt.replace(/\s+/g, " ").trim());
   const promptPreview = prefs.redactPromptPreviews
@@ -729,5 +865,7 @@ export function classifyPromptCore(options: {
     hysteresisApplied,
     budgetAction,
     warnings: warnings.length > 0 ? warnings : undefined,
+    agyVariantId,
+    quotaStatusNote,
   };
 }

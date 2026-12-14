@@ -4,6 +4,7 @@ import {
 } from "../catalog/models.js";
 import type {
   GeminiModelId,
+  ModelSpec,
   OverrideRule,
   OverrideSource,
   OverrideStoreData,
@@ -74,7 +75,10 @@ function isExpiredRule(rule: OverrideRule | null | undefined): boolean {
  * and inline code spans. Strips only matched directives and at most one adjacent
  * horizontal space, preserving all newlines and indentation byte-for-byte.
  */
-export function parseInlineDirectives(prompt: string): ParsedInlineOverride {
+export function parseInlineDirectives(
+  prompt: string,
+  catalog?: Record<string, ModelSpec>
+): ParsedInlineOverride {
   const rawDirectives: string[] = [];
   let forceAuto = false;
   let model: GeminiModelId | undefined;
@@ -177,7 +181,7 @@ export function parseInlineDirectives(prompt: string): ParsedInlineOverride {
           tier = undefined;
           matched = true;
         } else if (kind === "model") {
-          const res = resolveModelIdentifier(lowerVal);
+          const res = resolveModelIdentifier(lowerVal, catalog);
           if (res.modelId) {
             model = res.modelId;
             forceAuto = false;
@@ -265,8 +269,9 @@ export function resolveEffectiveOverride(options: {
   };
   storeData: OverrideStoreData;
   sessionId?: string;
+  catalog?: Record<string, ModelSpec>;
 }): ResolvedOverride {
-  const { inline, explicitOverride, storeData, sessionId } = options;
+  const { inline, explicitOverride, storeData, sessionId, catalog } = options;
 
   if (inline.forceAuto) {
     return {
@@ -290,7 +295,7 @@ export function resolveEffectiveOverride(options: {
     (explicitOverride.model || explicitOverride.tier || explicitOverride.thinkingLevel)
   ) {
     const modelRes = explicitOverride.model
-      ? resolveModelIdentifier(explicitOverride.model)
+      ? resolveModelIdentifier(explicitOverride.model, catalog)
       : {};
     const tierRes = explicitOverride.tier
       ? resolveTierIdentifier(explicitOverride.tier)

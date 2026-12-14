@@ -1,13 +1,26 @@
 import crypto from "node:crypto";
+import {
+  DEFAULT_MODEL_CACHE_TTL_MS,
+  DEFAULT_USAGE_CACHE_TTL_MS,
+  isCacheStale,
+  syncLiveModels,
+  syncLiveUsage,
+  type ExecFileFn,
+} from "../catalog/sync.js";
 import { refineWithDecisionApi } from "../classifier/decision-api.js";
 import { computeModelCost } from "../classifier/engine.js";
 import type {
   BudgetConfig,
   BudgetLedger,
+  CatalogSource,
   CircuitStoreData,
   ClassificationResult,
   DeclarativeRule,
+  LiveUsageSnapshot,
+  ModelCacheSnapshot,
+  ModelSpec,
   OverrideStoreData,
+  PluginUpdateStatus,
   PromptAnalysisInput,
   RouteExecutionResult,
   RouterPreferences,
@@ -15,8 +28,14 @@ import type {
   SimulatedErrorType,
   TelemetryEntry,
 } from "../types.js";
+import { log } from "../utils/logger.js";
 import { sanitizeSessionId } from "../utils/security.js";
-import { evaluateBudget, DEFAULT_BUDGET_CONFIG } from "./budget.js";
+import {
+  DEFAULT_UPDATE_CHECK_TTL_MS,
+  applyPluginUpdate,
+  checkForPluginUpdate,
+} from "../utils/updater.js";
+import { DEFAULT_BUDGET_CONFIG, evaluateBudget } from "./budget.js";
 import {
   createInitialCircuitStore,
   projectEffectiveCircuitStore,
@@ -31,8 +50,22 @@ import { executeWithFallback, FallbackExhaustedError } from "./fallback.js";
 import { LightweightGeminiRouter } from "./lightweight.js";
 import { validateAndMergePreferences } from "./preferences.js";
 
+function isAutoSyncDisabledEnv(): boolean {
+  return (
+    process.env.VITEST === "true" ||
+    Boolean(process.env.VITEST) ||
+    process.env.NODE_ENV === "test" ||
+    process.env.GEMINI_ROUTER_DISABLE_AUTO_SYNC === "1"
+  );
+}
+
 export class GeminiRouter extends LightweightGeminiRouter {
   private readonly executor: ModelExecutorFn;
+  private inflightSync: Promise<{
+    modelCache: ModelCacheSnapshot | null;
+    usageSnapshot: LiveUsageSnapshot | null;
+  }> | null = null;
+  private inflightUpdateCheck: Promise<PluginUpdateStatus> | null = null;
 
   constructor(options?: { dataDir?: string; executor?: ModelExecutorFn }) {
     super(options);
@@ -43,8 +76,6 @@ export class GeminiRouter extends LightweightGeminiRouter {
     patch: Parameters<typeof validateAndMergePreferences>[1]
   ): RouterPreferences {
     return this.store.updatePreferencesAtomic((current) => {
-      // If blockedModels is updated explicitly (e.g. from Studio toggle) without allowedModels,
-      // keep allowedModels free of newly enabled models / prune blocked models cleanly when needed.
       const nextPatch = { ...patch };
       if (
         patch.blockedModels &&
@@ -62,7 +93,7 @@ export class GeminiRouter extends LightweightGeminiRouter {
           );
         }
       }
-      return validateAndMergePreferences(current, nextPatch);
+      return validateAndMergePreferences(current, patch);
     });
   }
 
@@ -71,15 +102,22 @@ export class GeminiRouter extends LightweightGeminiRouter {
   }
 
   getCircuitStore(): CircuitStoreData {
-    return this.store.getCircuitStore();
+    const activeIds = Object.keys(this.getActiveCatalog());
+    return this.store.getCircuitStore(activeIds);
   }
 
   getEffectiveCircuitStore(now: Date = new Date()): CircuitStoreData {
-    return projectEffectiveCircuitStore(this.store.getCircuitStore(), now);
+    const activeIds = Object.keys(this.getActiveCatalog());
+    return projectEffectiveCircuitStore(
+      this.store.getCircuitStore(activeIds),
+      now,
+      activeIds
+    );
   }
 
   resetCircuits(): CircuitStoreData {
-    return this.store.saveCircuitStore(createInitialCircuitStore());
+    const activeIds = Object.keys(this.getActiveCatalog());
+    return this.store.saveCircuitStore(createInitialCircuitStore(activeIds));
   }
 
   updateBudget(patch: Partial<BudgetConfig>): BudgetConfig {
@@ -120,22 +158,184 @@ export class GeminiRouter extends LightweightGeminiRouter {
     return updated.rules ?? [];
   }
 
+  async syncModelsAndQuota(options?: {
+    force?: boolean;
+    sourceOverride?: CatalogSource;
+    execFileFn?: ExecFileFn;
+    fetchFn?: typeof fetch;
+  }): Promise<{
+    modelCache: ModelCacheSnapshot | null;
+    usageSnapshot: LiveUsageSnapshot | null;
+    modelsSynced: boolean;
+    usageSynced: boolean;
+  }> {
+    const prefs = this.store.getPreferences();
+    const source = options?.sourceOverride ?? prefs.catalogSource ?? "antigravity";
+
+    const existingModels = this.store.getModelCache();
+    const existingUsage = this.store.getUsageSnapshot();
+    const needModelSync =
+      options?.force ||
+      !existingModels ||
+      existingModels.source !== source ||
+      isCacheStale(existingModels.fetchedAt, DEFAULT_MODEL_CACHE_TTL_MS);
+    const needUsageSync =
+      options?.force ||
+      !existingUsage ||
+      isCacheStale(existingUsage.fetchedAt, DEFAULT_USAGE_CACHE_TTL_MS);
+
+    if (!needModelSync && !needUsageSync) {
+      return {
+        modelCache: existingModels,
+        usageSnapshot: existingUsage,
+        modelsSynced: false,
+        usageSynced: false,
+      };
+    }
+
+    if (this.inflightSync && !options?.force) {
+      const joined = await this.inflightSync;
+      return {
+        modelCache: joined.modelCache,
+        usageSnapshot: joined.usageSnapshot,
+        modelsSynced: Boolean(joined.modelCache),
+        usageSynced: Boolean(joined.usageSnapshot),
+      };
+    }
+
+    const work = (async () => {
+      const [freshModels, freshUsage] = await Promise.all([
+        needModelSync
+          ? syncLiveModels({
+              source,
+              execFileFn: options?.execFileFn,
+              fetchFn: options?.fetchFn,
+            })
+          : Promise.resolve(null),
+        needUsageSync
+          ? syncLiveUsage({ execFileFn: options?.execFileFn })
+          : Promise.resolve(null),
+      ]);
+
+      const modelCache = freshModels
+        ? this.store.saveModelCache(freshModels)
+        : existingModels;
+      const usageSnapshot = freshUsage
+        ? this.store.saveUsageSnapshot(freshUsage)
+        : existingUsage;
+
+      return {
+        modelCache,
+        usageSnapshot,
+        modelsSynced: Boolean(freshModels),
+        usageSynced: Boolean(freshUsage),
+      };
+    })();
+
+    this.inflightSync = work.then((r) => ({
+      modelCache: r.modelCache,
+      usageSnapshot: r.usageSnapshot,
+    }));
+
+    try {
+      return await work;
+    } finally {
+      this.inflightSync = null;
+    }
+  }
+
+  getCachedUpdateStatus(): PluginUpdateStatus | null {
+    return this.store.getUpdateStatus();
+  }
+
+  async checkForUpdates(options?: {
+    force?: boolean;
+    fetchFn?: typeof fetch;
+    currentVersion?: string;
+  }): Promise<PluginUpdateStatus> {
+    const existing = this.store.getUpdateStatus();
+    if (
+      !options?.force &&
+      existing &&
+      !isCacheStale(existing.checkedAt, DEFAULT_UPDATE_CHECK_TTL_MS)
+    ) {
+      return existing;
+    }
+
+    if (this.inflightUpdateCheck && !options?.force) {
+      return this.inflightUpdateCheck;
+    }
+
+    const promise = (async () => {
+      const status = await checkForPluginUpdate({
+        currentVersion: options?.currentVersion ?? "2.1.0",
+        fetchFn: options?.fetchFn,
+      });
+      return this.store.saveUpdateStatus(status);
+    })();
+
+    this.inflightUpdateCheck = promise;
+    try {
+      return await promise;
+    } finally {
+      this.inflightUpdateCheck = null;
+    }
+  }
+
+  async applyUpdate(options?: { execFileFn?: ExecFileFn }) {
+    return applyPluginUpdate({ execFileFn: options?.execFileFn });
+  }
+
+  /**
+   * Triggers non-blocking background sync of models, quota, and update status
+   * when local caches are stale. Never runs in unit-test environments.
+   */
+  triggerBackgroundSyncIfStale(): void {
+    if (isAutoSyncDisabledEnv()) return;
+    const prefs = this.store.getPreferences();
+
+    if (prefs.autoSyncModels !== false) {
+      void this.syncModelsAndQuota({ force: false }).catch((err) => {
+        log("debug", "background_model_sync_failed", { error: err });
+      });
+    }
+
+    if (prefs.autoCheckUpdates !== false) {
+      void this.checkForUpdates({ force: false }).catch((err) => {
+        log("debug", "background_update_check_failed", { error: err });
+      });
+    }
+  }
+
   async classify(
     input: PromptAnalysisInput,
     options?: {
       recordTelemetry?: boolean;
       source?: TelemetryEntry["source"];
       skipHybridApi?: boolean;
+      catalogOverride?: Record<string, ModelSpec>;
+      ignoreQuota?: boolean;
     }
   ): Promise<ClassificationResult> {
     const prefs = this.store.getPreferences();
+    const activeCatalog = options?.catalogOverride ?? this.getActiveCatalog(prefs);
+    const usageSnapshot = options?.ignoreQuota ? null : this.getUsageSnapshot();
+
     const localResult = await this.classifyLocal(input, {
       recordTelemetry: false,
+      catalogOverride: activeCatalog,
+      ignoreQuota: options?.ignoreQuota,
     });
 
     const finalResult = options?.skipHybridApi
       ? localResult
-      : await refineWithDecisionApi(localResult, prefs);
+      : await refineWithDecisionApi(
+          localResult,
+          prefs,
+          undefined,
+          activeCatalog,
+          usageSnapshot
+        );
 
     if (options?.recordTelemetry) {
       const sanitizedSid = sanitizeSessionId(input.sessionId);
@@ -178,8 +378,12 @@ export class GeminiRouter extends LightweightGeminiRouter {
     }
   ): Promise<RouteExecutionResult> {
     const prefs = this.store.getPreferences();
-    const classification = await this.classify(input, { recordTelemetry: false });
-    const circuitStore = this.store.getCircuitStore();
+    const activeCatalog = this.getActiveCatalog(prefs);
+    const classification = await this.classify(input, {
+      recordTelemetry: false,
+      catalogOverride: activeCatalog,
+    });
+    const circuitStore = this.getCircuitStore();
     const sanitizedSid = sanitizeSessionId(input.sessionId);
 
     const shouldPersistCircuits =
@@ -225,7 +429,8 @@ export class GeminiRouter extends LightweightGeminiRouter {
         this.store.updateCircuitStoreAtomic((latest) => {
           const merged = { ...latest };
           for (const m of touched) {
-            merged[m] = updatedCircuitStore[m];
+            const rec = updatedCircuitStore[m];
+            if (rec) merged[m] = rec;
           }
           return merged;
         });
@@ -240,12 +445,14 @@ export class GeminiRouter extends LightweightGeminiRouter {
       const actualCostUsd = computeModelCost(
         result.executedModel,
         inputTok,
-        outputTok
+        outputTok,
+        activeCatalog
       );
       const baselineCostUsd = computeModelCost(
         "gemini-4-carbon",
         inputTok,
-        outputTok
+        outputTok,
+        activeCatalog
       );
       const savingsUsd = Number(
         Math.max(0, baselineCostUsd - actualCostUsd).toFixed(6)
@@ -294,7 +501,8 @@ export class GeminiRouter extends LightweightGeminiRouter {
           this.store.updateCircuitStoreAtomic((latest) => {
             const merged = { ...latest };
             for (const m of touched) {
-              merged[m] = err.updatedCircuitStore[m];
+              const rec = err.updatedCircuitStore[m];
+              if (rec) merged[m] = rec;
             }
             return merged;
           });
@@ -331,7 +539,7 @@ export class GeminiRouter extends LightweightGeminiRouter {
   }
 
   override getAnalytics(recentLimit = 25): RoutingAnalyticsSummary {
-    return this.store.getAnalytics(recentLimit);
+    return super.getAnalytics(recentLimit);
   }
 
   clearHistory(): void {

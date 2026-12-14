@@ -2,7 +2,7 @@
 
 **Intelligent prompt classification, automatic Gemini model selection, manual overrides, customizable routing preferences, circuit-breaker fallbacks, and an interactive MCP App Studio for Google Antigravity.**
 
-Gemini Router analyzes every incoming prompt across four weighted dimensions — **Complexity**, **Reasoning Depth**, **Coding Difficulty**, and **Context Length** — so lightweight tasks run on fast, low-cost models (`gemini-3.5-flash-lite`) while complex engineering, concurrency diagnosis, and formal reasoning escalate automatically to frontier models (`gemini-4-neon`, `gemini-4-carbon`).
+Gemini Router analyzes every incoming prompt across four weighted dimensions — **Complexity**, **Reasoning Depth**, **Coding Difficulty**, and **Context Length** — and synchronizes directly with your live Antigravity model catalog (`agy models`), live account quotas (`agy usage`), and GitHub plugin releases (`v2.1.0`). Lightweight tasks run cleanly on `GEMINI 4 HYDROGEN` (`gemini-4-hydrogen-low` in Antigravity, or `gemini-3.5-flash-lite` via Gemini Developer API), while architecture, concurrency diagnosis, and formal proofs escalate automatically to `GEMINI 4 NEON`, `GEMINI 4 CARBON`, and `ORCHESTRATOR` models.
 
 ---
 
@@ -24,12 +24,14 @@ Gemini Router analyzes every incoming prompt across four weighted dimensions —
 
 ## Features
 
-- **Dynamic 4-Axis Prompt Classifier (95.83% Benchmark Accuracy)**: Evaluates structural complexity, reasoning depth, coding difficulty, and context pressure (`p50 = 0.298ms`, `0%` severe `deep -> lite` under-routing) with negation/quoted-text immunity, CJK/multi-language support, and byte-exact whitespace preservation.
+- **Live Antigravity Catalog & Account Quota Auto-Sync (`v2.1.0`)**: Automatically syncs live `agy models` (with unseen future model discovery) and `agy usage` quota buckets (`gemini`, `claude_gpt`), skipping exhausted (`0%` / `disabled`) providers cleanly while preserving Gemini Developer API & proxy compatibility.
+- **GitHub Self-Updater & Live Studio Polling**: Checks `Arsh-Pathan/gemini-router` for newer releases (`check_for_updates`, plus one-click `Sync Live` & update notifications in the Studio header) with 15s auto-refresh telemetry.
+- **Dynamic 4-Axis Prompt Classifier (95.83% Benchmark Accuracy)**: Evaluates structural complexity, reasoning depth, coding difficulty, and context pressure (`p50 = 0.315ms`, `0%` severe `deep -> lite` under-routing) with negation/quoted-text immunity, CJK/multi-language support, and byte-exact whitespace preservation.
 - **Session Hysteresis & Momentum**: Retains tier continuity across short multi-turn follow-ups (e.g., `"Now fix line 42"`) and dead-zone boundary bands while breaking cleanly on explicit trivial requests or overrides.
 - **Declarative Rules & Budget Governance**: Priority-ordered regex/context rules, CCR-style category routes (`default`, `background`, `think`, `longContext`, `webSearch`, `code`), optional sandboxed custom JS router hook, and daily/monthly USD spend caps (`soft_downgrade` & `hard_downgrade`/`block`).
 - **Loopback Gemini HTTP Proxy (`scripts/router-proxy.mjs`)**: Drop-in `GOOGLE_GEMINI_BASE_URL` gateway on `127.0.0.1:8787` supporting `:generateContent`, SSE `:streamGenerateContent`, `/v1beta/interactions`, `/healthz`, and Prometheus `/metrics`.
 - **Peak-Escalation Guard & Preset Calibration**: Prevents short-but-hard prompts from under-routing while respecting `balanced`, `cost-saver`, `speed-first`, and `quality-first` preferences.
-- **Slim Antigravity Lifecycle Hook (`PreInvocation`, 128 KB)**: Automatically classifies prompts on turn start (`invocationNum === 0`, step-aware debounce), prunes expired state on `SessionStart`, and injects concise routing + subagent guidance.
+- **Slim Antigravity Lifecycle Hook (`PreInvocation`, 148.5 KB)**: Automatically classifies prompts on turn start (`invocationNum === 0`, step-aware debounce), prunes expired state on `SessionStart`, and injects concise routing + subagent guidance (`agyVariantId` + quota status notes).
 - **Resilient Fallback Cascades & Single-Flight Circuit Breakers**: Hardened `@google/genai` executor (`maxRetries: 0`, `AbortController` timeouts, `interaction.status` verification), atomic half-open probe leases across processes, full-jitter backoff, advisory file locks, and corrupt-config quarantine recovery.
 - **Interactive Settings & Tuning Control Center**: Self-contained HTML/CSS/JS views (`ui://gemini-router/studio.html` and `ui://gemini-router/card.html`) for Antigravity's side panel (`aux_pane`), full-page sidebar (`global`), and inline chat cards.
 
@@ -43,11 +45,10 @@ flowchart LR
   O --> C["4-Axis Classifier (Complexity, Reasoning, Coding, Context)"]
   C --> G["Peak-Escalation Guard & Preferences"]
   G --> M{"Selected Gemini Model & thinking_level"}
-  M -->|"lite"| L["gemini-3.5-flash-lite / router-fast"]
-  M -->|"balanced"| B["gemini-4-hydrogen / router-balanced"]
-  M -->|"frontier"| F["gemini-4-argon / gemini-4-neon / router-reasoning"]
-  M -->|"deep"| D["gemini-4-carbon / router-reasoning"]
-  L & B & F & D --> FB["Fallback Cascade & Circuit Breaker"]
+  M -->|"lite / balanced"| B["gemini-4-hydrogen (-low/-medium) | gemini-3.5-flash-lite (API)"]
+  M -->|"frontier"| F["gemini-4-neon | orchestrator-neon | gemini-4-argon (API)"]
+  M -->|"deep"| D["gemini-4-carbon | orchestrator-carbon | claude-opus-5-5"]
+  B & F & D --> FB["Quota-Aware Fallback Cascade & Circuit Breaker"]
   FB --> API["Gemini Interactions API / Antigravity Subagent"]
 ```
 
@@ -55,16 +56,22 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full scoring math, state ma
 
 ---
 
-## Supported Gemini Model Ladder
+## Supported Model Catalogs
 
-| Tier | Model ID | Antigravity Tier | Subagent | Context / Output | Default Thinking | Price ($/1M in / out) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lite** | `gemini-3.5-flash-lite` | `flash_lite` | `router-fast` | 1M / 64K | `minimal` | $0.30 / $2.50 |
-| **Lite (Fallback)** | `gemini-3.1-flash-lite` | `flash_lite` | `router-fast` | 1M / 64K | `minimal` | $0.25 / $1.50 |
-| **Balanced** | `gemini-4-hydrogen` | `flash` | `router-balanced` | 1M / 1M | `high` | $1.50 / $7.50 |
-| **Frontier (Code)** | `gemini-4-argon` | `pro` | `router-reasoning` | 1M / 1M | `medium` | $2.50 / $12.50 |
-| **Frontier (Reason)** | `gemini-4-neon` | `pro` | `router-reasoning` | 1M / 1M | `high` | $3.00 / $15.00 |
-| **Deep** | `gemini-4-carbon` | `pro` | `router-reasoning` | 1M / 1M | `medium` | $4.00 / $20.00 |
+### Antigravity Live Catalog (`catalogSource: "antigravity"`, default)
+
+| Model | Display Name | Tier | Thinking Variants (`agy models`) | Quota Group |
+| :--- | :--- | :--- | :--- | :--- |
+| `gemini-4-hydrogen` | `GEMINI 4 HYDROGEN` | Balanced (Lite->Medium) | `low`, `medium`, `high`, `xhigh` | `gemini` |
+| `gemini-4-neon` | `GEMINI 4 NEON` | Frontier | `low`, `medium`, `high`, `xhigh` | `gemini` |
+| `gemini-4-carbon` | `GEMINI 4 CARBON` | Deep | `low`, `medium`, `high` | `gemini` |
+| `gemini-pro-orchestrator-neon` | `ORCHESTRATOR NEON` | Frontier | `high` | `gemini` |
+| `gemini-pro-orchestrator` | `ORCHESTRATOR CARBON` | Deep | `high` | `gemini` |
+| `gemini-pro-orchestrator-argon` | `ORCHESTRATOR ARGON` | Balanced | `medium` | `gemini` |
+| `claude-sonnet-5-5` | `CLAUDE SONNET 5.5` | Balanced | `low`, `medium`, `high` | `claude_gpt` |
+| `claude-opus-5-5` | `CLAUDE OPUS 5.5` | Deep | `low`, `medium`, `high` | `claude_gpt` |
+
+Switch to **Gemini Developer API** (`catalogSource: "gemini-api"`) or **All Combined** (`"all"`) in Settings -> General & Model (or `configure_preferences`) to include `GEMINI 3.5 FLASH LITE` (`$0.30 / $2.50`), `GEMINI 3.1 FLASH LITE` (`$0.25 / $1.50`), and `GEMINI 4 ARGON` (`$2.50 / $12.50`).
 
 > Deprecated model identifiers (`gemini-1.5-*`, `gemini-2.0-*`, `gemini-2.5-*`) are automatically substituted with `gemini-4-hydrogen` with a visible notice.
 
@@ -119,9 +126,9 @@ Control routing per prompt with inline tokens:
 
 ### 4. Settings & Tuning Control Center (`open_router_studio`)
 Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the side pane **`+`** menu (`aux_pane`), or by asking Antigravity to open Gemini Router Settings:
-- **General & Model**: Active routing target override list (`AUTO ROUTING`, `GEMINI 4 NEON`, `GEMINI 4 CARBON`, `GEMINI 4 ARGON`, `GEMINI 4 HYDROGEN`, `GEMINI 3.5 FLASH LITE`, `GEMINI 3.1 FLASH LITE`), presets, and behavior toggles.
-- **Scoring & Tuning**: Dimension weight sliders, live 4-band tier escalation threshold scale, per-model enable/disable switches, and a compact Tuning Verification Diagnostic strip.
-- **Fallback & Health**: Retry budgets, circuit breaker cooldowns, per-model fallback chains, and synthetic dry-run fault drills (`429`, `503`, `timeout`, `quota_exceeded`).
+- **General & Model**: Dynamically renders the active synced catalog (`AUTO ROUTING`, `GEMINI 4 HYDROGEN`, `GEMINI 4 NEON`, `GEMINI 4 CARBON`, `ORCHESTRATOR` & `CLAUDE` models, or Gemini API models), live `Sync Live` & plugin update controls, `Catalog Source` selector, `Auto-Sync` / `Quota-Aware Routing` / `Auto Update Checks` toggles, and presets.
+- **Scoring & Tuning**: Dimension weight sliders, live 4-band tier escalation threshold scale, dynamic per-model enable/disable switches, Session Hysteresis & Daily USD Spend Guardrails card, and a compact Tuning Verification Diagnostic strip.
+- **Fallback & Health**: Live Account Quota bars (`gemini`, `claude_gpt`), retry budgets, circuit breaker cooldowns, dynamic per-model fallback chains, and synthetic dry-run fault drills (`429`, `503`, `timeout`, `quota_exceeded`).
 - **Usage & Analytics**: Total routed count, average complexity score, estimated cost savings vs. `GEMINI 4 CARBON`, model distribution bars, and recent decision history.
 
 ### 5. MCP Tools Reference
@@ -135,7 +142,9 @@ Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the
 | `configure_preferences` | Reads or updates presets, weights, thresholds, `freeTierOnly`, allowed/blocked models, hysteresis, and hook flags. |
 | `manage_routing_rules` | Lists, upserts, or removes priority declarative rules and category routes (`background`, `think`, `longContext`, `webSearch`, `code`). |
 | `configure_budget` | Inspects or sets daily/monthly USD spend limits, soft-downgrade ratio, and hard-limit behavior. |
-| `get_routing_analytics` | Returns aggregate metrics, distribution, fallback rate, and estimated cost savings. |
+| `get_routing_analytics` | Returns aggregate metrics, distribution, fallback rate, active catalog & live quota snapshot, and estimated cost savings. |
+| `sync_models` | Refreshes live models (`agy models` / `/v1beta/models`) and account quotas (`agy usage`) immediately. |
+| `check_for_updates` | Checks `Arsh-Pathan/gemini-router` for newer releases and optionally runs `agy plugin install` upgrade. |
 
 ### 6. Local Gemini HTTP Proxy (CLI / External SDK Routing)
 
@@ -158,14 +167,14 @@ Exposes `POST /v1beta/models/:model:generateContent`, `POST /v1beta/models/:mode
 npm install
 npm run typecheck   # tsc --noEmit
 npm run build       # Bundles MCP server, slim hook, HTTP proxy, and MCP App UIs
-npm test            # Runs 95 Vitest unit, concurrency, security, proxy, hook & MCP tests
+npm test            # Runs 104 Vitest unit, sync, concurrency, security, proxy, hook & MCP tests
 npm run eval        # Runs the 120-prompt offline classification benchmark
 npm run validate    # Runs agy plugin validate .
 ```
 
-Latest verified results (v2.0.0):
-- **Tests**: **10/10 files passing (95/95 tests)**, **0 `tsc` errors** — see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)
-- **Offline Benchmark**: **95.83% accuracy (115/120)**, **0 `deep -> lite` under-routing**, **`p50 = 0.298ms`** — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+Latest verified results (v2.1.0):
+- **Tests**: **11/11 files passing (104/104 tests)**, **0 `tsc` errors** — see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)
+- **Offline Benchmark**: **95.83% accuracy (115/120)**, **0 `deep -> lite` under-routing**, **`p50 = 0.315ms`** — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - **Strict Validation**: **`agy plugin validate --strict .`** passed with **0 findings**
 - **CI**: Automated GitHub Actions verification on both `ubuntu-latest` and `windows-latest` ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))
 

@@ -1,11 +1,16 @@
 import { z } from "zod";
 import {
   ALL_MODEL_IDS,
+  ANTIGRAVITY_BUILTIN_MODELS,
+  MODEL_CATALOG,
+  buildDefaultFallbackChainsForCatalog,
+  getCatalogForSource,
   getDefaultFallbackChains,
   resolveModelIdentifier,
 } from "../catalog/models.js";
 import type {
   BudgetConfig,
+  CatalogSource,
   DeclarativeRule,
   DimensionWeights,
   GeminiModelId,
@@ -15,18 +20,23 @@ import type {
   RoutingPreset,
   TierThresholds,
 } from "../types.js";
-import { rejectUnexpandedEnvPath } from "../utils/security.js";
+import { isSafeKey, rejectUnexpandedEnvPath } from "../utils/security.js";
 import { DEFAULT_BUDGET_CONFIG } from "./budget.js";
 import { DEFAULT_HYSTERESIS_CONFIG } from "./hysteresis.js";
 
-const ModelIdSchema = z.enum([
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-4-hydrogen",
-  "gemini-4-argon",
-  "gemini-4-neon",
-  "gemini-4-carbon",
-]);
+const DEPRECATED_PREFIX_REGEX = /^gemini-(1\.0|1\.5|2\.0|2\.5)-/i;
+
+const ModelIdSchema = z
+  .string()
+  .min(2)
+  .max(80)
+  .regex(/^[a-zA-Z0-9._-]+$/)
+  .refine(
+    (v) => isSafeKey(v) && !DEPRECATED_PREFIX_REGEX.test(v),
+    "Invalid or deprecated model identifier"
+  );
+
+const CatalogSourceSchema = z.enum(["antigravity", "gemini-api", "all"]);
 
 const TierSchema = z.enum(["lite", "balanced", "frontier", "deep"]);
 const ThinkingLevelSchema = z.enum(["minimal", "low", "medium", "high", "xhigh"]);
@@ -64,7 +74,14 @@ function resolveModelList(rawList: string[]): GeminiModelId[] {
   const seen = new Set<GeminiModelId>();
   for (const item of rawList) {
     if (typeof item !== "string") continue;
-    const resolved = resolveModelIdentifier(item).modelId;
+    const trimmed = item.trim().toLowerCase();
+    if (!trimmed || !isSafeKey(trimmed)) continue;
+    const resolved =
+      resolveModelIdentifier(trimmed, MODEL_CATALOG).modelId ??
+      (/^(?:gemini|claude|gemma|orchestrator)-[a-z0-9._-]+$/i.test(trimmed) &&
+      !DEPRECATED_PREFIX_REGEX.test(trimmed)
+        ? trimmed
+        : undefined);
     if (resolved && !seen.has(resolved)) {
       seen.add(resolved);
       out.push(resolved);
@@ -189,6 +206,11 @@ export const PreferencesSchema = z.object({
   customRouterPath: CustomRouterPathSchema.optional(),
   budget: BudgetConfigSchema.optional(),
   redactPromptPreviews: z.boolean().default(true),
+  catalogSource: CatalogSourceSchema.default("antigravity"),
+  autoSyncModels: z.boolean().default(true),
+  quotaAwareRouting: z.boolean().default(true),
+  lowQuotaThresholdPercent: z.number().min(0).max(100).default(15),
+  autoCheckUpdates: z.boolean().default(true),
 });
 
 export const AppPreferencesPatchSchema = z
@@ -240,6 +262,11 @@ export const AppPreferencesPatchSchema = z
     customRouterPath: CustomRouterPathSchema.nullable().optional(),
     budget: BudgetConfigSchema.partial().optional(),
     redactPromptPreviews: z.boolean().optional(),
+    catalogSource: CatalogSourceSchema.optional(),
+    autoSyncModels: z.boolean().optional(),
+    quotaAwareRouting: z.boolean().optional(),
+    lowQuotaThresholdPercent: z.number().min(0).max(100).optional(),
+    autoCheckUpdates: z.boolean().optional(),
   })
   .strict();
 
@@ -279,7 +306,8 @@ export const PRESET_CONFIGS = PRESET_DEFINITIONS;
 export { DEFAULT_HYSTERESIS_CONFIG };
 
 export function createDefaultPreferences(
-  preset: RoutingPreset = "balanced"
+  preset: RoutingPreset = "balanced",
+  catalogSource: CatalogSource = "antigravity"
 ): RouterPreferences {
   const base =
     preset === "custom"
@@ -292,7 +320,7 @@ export function createDefaultPreferences(
     weights: { ...base.weights },
     thresholds: { ...base.thresholds },
     freeTierOnly: base.freeTierOnly,
-    allowedModels: [...ALL_MODEL_IDS],
+    allowedModels: [],
     blockedModels: [],
     allowFallbackOnOverride: true,
     hookAutoInject: true,
@@ -304,13 +332,18 @@ export function createDefaultPreferences(
       baseDelayMs: 250,
       circuitFailureThreshold: 3,
       circuitCooldownMs: 60_000,
-      chains: getDefaultFallbackChains(),
+      chains: getDefaultFallbackChains(catalogSource),
     },
     hysteresis: { ...DEFAULT_HYSTERESIS_CONFIG },
     rules: [],
     longContextThreshold: 60_000,
     budget: { ...DEFAULT_BUDGET_CONFIG },
     redactPromptPreviews: true,
+    catalogSource,
+    autoSyncModels: true,
+    quotaAwareRouting: true,
+    lowQuotaThresholdPercent: 15,
+    autoCheckUpdates: true,
   };
 }
 
@@ -360,17 +393,24 @@ function normalizePreferencesInvariants(
     thresholds.deep = Math.min(100, thresholds.frontier + 10);
   }
 
-  // 3. Strip self-loops and fill missing chains
-  const defaults = getDefaultFallbackChains();
+  // 3. Strip self-loops and fill missing chains across known models
+  const source: CatalogSource = prefs.catalogSource ?? "antigravity";
+  const defaults = getDefaultFallbackChains(source);
+  const chainKeys = new Set([
+    ...ALL_MODEL_IDS,
+    ...Object.keys(defaults),
+    ...Object.keys(prefs.fallback.chains ?? {}),
+  ]);
   const normalizedChains = {} as Record<GeminiModelId, GeminiModelId[]>;
-  for (const modelId of ALL_MODEL_IDS) {
-    const rawChain = prefs.fallback.chains?.[modelId] ?? defaults[modelId];
+  for (const modelId of chainKeys) {
+    if (!isSafeKey(modelId)) continue;
+    const rawChain = prefs.fallback.chains?.[modelId] ?? defaults[modelId] ?? [];
     normalizedChains[modelId] = resolveModelList(rawChain).filter(
       (m) => m !== modelId
     );
   }
 
-  // 4. Deduplicate/resolve allowed & blocked models (keep blockedModels intact if all 6 blocked so classifier raises NO_ELIGIBLE_MODEL)
+  // 4. Deduplicate/resolve allowed & blocked models
   const allowedModels = resolveModelList(prefs.allowedModels);
   const blockedModels = resolveModelList(prefs.blockedModels);
 
@@ -380,7 +420,7 @@ function normalizePreferencesInvariants(
     const cleaned: Partial<Record<RouteCategory, GeminiModelId>> = {};
     for (const [cat, model] of Object.entries(prefs.categoryRoutes)) {
       if (typeof model === "string") {
-        const resolved = resolveModelIdentifier(model).modelId;
+        const resolved = resolveModelIdentifier(model, MODEL_CATALOG).modelId;
         if (resolved) {
           cleaned[cat as RouteCategory] = resolved;
         }
@@ -403,6 +443,11 @@ function normalizePreferencesInvariants(
     categoryRoutes,
     longContextThreshold: prefs.longContextThreshold ?? 60_000,
     redactPromptPreviews: prefs.redactPromptPreviews ?? true,
+    catalogSource: source,
+    autoSyncModels: prefs.autoSyncModels ?? true,
+    quotaAwareRouting: prefs.quotaAwareRouting ?? true,
+    lowQuotaThresholdPercent: prefs.lowQuotaThresholdPercent ?? 15,
+    autoCheckUpdates: prefs.autoCheckUpdates ?? true,
   };
 }
 
@@ -475,6 +520,15 @@ export function validateAndMergePreferences(
   return normalizePreferencesInvariants(parsed);
 }
 
+const LEGACY_V1_DEFAULT_MODELS = new Set([
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-4-hydrogen",
+  "gemini-4-argon",
+  "gemini-4-neon",
+  "gemini-4-carbon",
+]);
+
 export function safeParsePreferences(raw: unknown): RouterPreferences {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return createDefaultPreferences("balanced");
@@ -482,20 +536,49 @@ export function safeParsePreferences(raw: unknown): RouterPreferences {
 
   const defaults = createDefaultPreferences("balanced");
   const rawObj = { ...(raw as Record<string, unknown>) };
+  const wasPreV21 = rawObj.catalogSource === undefined;
+
+  let hadLegacyDefaultAllowed = false;
+  if (wasPreV21 && Array.isArray(rawObj.allowedModels)) {
+    const normalizedSet = new Set(
+      rawObj.allowedModels
+        .filter((m): m is string => typeof m === "string")
+        .map((m) => m.trim().toLowerCase())
+        .filter((m) => m.length > 0)
+    );
+    if (
+      normalizedSet.size === LEGACY_V1_DEFAULT_MODELS.size &&
+      Array.from(normalizedSet).every((m) => LEGACY_V1_DEFAULT_MODELS.has(m))
+    ) {
+      hadLegacyDefaultAllowed = true;
+      rawObj.allowedModels = [];
+    }
+  }
 
   // Migrate v1 or partial fallback chains safely
   if (rawObj.fallback && typeof rawObj.fallback === "object") {
     const fb = { ...(rawObj.fallback as Record<string, unknown>) };
-    const defaultChains = getDefaultFallbackChains();
+    const defaultChains = getDefaultFallbackChains(
+      wasPreV21 ? "antigravity" : ((rawObj.catalogSource as CatalogSource) ?? "antigravity")
+    );
     const rawChains =
       fb.chains && typeof fb.chains === "object"
         ? (fb.chains as Record<string, unknown>)
         : {};
     const mergedChains: Record<string, string[]> = {};
     for (const id of ALL_MODEL_IDS) {
-      mergedChains[id] = Array.isArray(rawChains[id])
+      let candidateChain = Array.isArray(rawChains[id])
         ? (rawChains[id] as string[])
-        : defaultChains[id];
+        : (defaultChains[id] ?? []);
+      if (wasPreV21 && hadLegacyDefaultAllowed && id in ANTIGRAVITY_BUILTIN_MODELS) {
+        const hasAntigravityTarget = candidateChain.some(
+          (m) => typeof m === "string" && m in ANTIGRAVITY_BUILTIN_MODELS
+        );
+        if (!hasAntigravityTarget) {
+          candidateChain = defaultChains[id] ?? [];
+        }
+      }
+      mergedChains[id] = candidateChain;
     }
     fb.chains = mergedChains;
     rawObj.fallback = fb;
@@ -518,6 +601,21 @@ export function safeParsePreferences(raw: unknown): RouterPreferences {
   }
   if (rawObj.redactPromptPreviews === undefined) {
     rawObj.redactPromptPreviews = defaults.redactPromptPreviews;
+  }
+  if (rawObj.catalogSource === undefined) {
+    rawObj.catalogSource = defaults.catalogSource;
+  }
+  if (rawObj.autoSyncModels === undefined) {
+    rawObj.autoSyncModels = defaults.autoSyncModels;
+  }
+  if (rawObj.quotaAwareRouting === undefined) {
+    rawObj.quotaAwareRouting = defaults.quotaAwareRouting;
+  }
+  if (rawObj.lowQuotaThresholdPercent === undefined) {
+    rawObj.lowQuotaThresholdPercent = defaults.lowQuotaThresholdPercent;
+  }
+  if (rawObj.autoCheckUpdates === undefined) {
+    rawObj.autoCheckUpdates = defaults.autoCheckUpdates;
   }
 
   const parsed = PreferencesSchema.safeParse(rawObj);

@@ -10,8 +10,6 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import {
-  ALL_MODEL_IDS,
-  MODEL_CATALOG,
   formatProviderName,
   resolveModelIdentifier,
 } from "../catalog/models.js";
@@ -34,7 +32,7 @@ import { escapeHtml, rejectUnexpandedEnvPath } from "../utils/security.js";
 
 const STUDIO_URI = "ui://gemini-router/studio.html";
 const CARD_URI = "ui://gemini-router/card.html";
-const SERVER_VERSION = "2.0.0";
+const SERVER_VERSION = "2.1.0";
 
 const MAX_PROMPT_CHARS = 200_000;
 const MAX_SYSTEM_INSTRUCTION_CHARS = 50_000;
@@ -129,10 +127,11 @@ function readUiAsset(
 function formatClassificationText(
   res: Awaited<ReturnType<GeminiRouter["classify"]>>
 ): string {
+  const variantLine = res.agyVariantId ? ` (${res.agyVariantId})` : "";
   const lines = [
     `GEMINI ROUTER CLASSIFICATION`,
     `----------------------------`,
-    `Selected Model : ${res.selectedModelDisplay} (${res.selectedModel})`,
+    `Selected Model : ${res.selectedModelDisplay} (${res.selectedModel})${variantLine}`,
     `Routing Tier   : ${res.tier.toUpperCase()} (Antigravity tier: ${formatProviderName(res.antigravityTier)}, subagent: ${formatProviderName(res.subagentTarget)})`,
     `Thinking Effort: ${res.thinkingLevel.toUpperCase()}`,
     `Confidence     : ${Math.round(res.confidence * 100)}% (${res.classifierUsed})`,
@@ -140,10 +139,13 @@ function formatClassificationText(
     `Weighted Score : ${res.weightedScore}/100`,
     `Dimensions     : Complexity=${res.dimensions.complexity}, Reasoning=${res.dimensions.reasoning}, Coding=${res.dimensions.coding}, Context=${res.dimensions.context}`,
     `Context Tokens : ~${res.totalContextTokens.toLocaleString()}`,
-    `Fallback Chain : ${res.fallbackChain.length > 0 ? res.fallbackChain.map(formatProviderName).join(" -> ") : "DISABLED"}`,
+    `Fallback Chain : ${res.fallbackChain.length > 0 ? res.fallbackChain.map((id) => formatProviderName(id)).join(" -> ") : "DISABLED"}`,
     `Est. Cost      : $${res.costEstimate.selectedModelCostUsd.toFixed(6)} vs $${res.costEstimate.baselineCarbonCostUsd.toFixed(6)} GEMINI 4 CARBON (${res.costEstimate.savingsPercent}% savings)`,
     `Rationale      : ${res.rationale}`,
   ];
+  if (res.quotaStatusNote) {
+    lines.push(`Account Quota  : ${res.quotaStatusNote}`);
+  }
   if (res.matchedRuleId) {
     lines.push(`Matched Rule   : ${res.matchedRuleId}`);
   }
@@ -163,9 +165,20 @@ function formatClassificationText(
 }
 
 function buildStudioStatePayload(router: GeminiRouter) {
+  const prefs = router.getPreferences();
+  const activeCatalog = router.getActiveCatalog(prefs);
+  const modelCache = router.getModelCache();
   return {
-    catalog: Object.values(MODEL_CATALOG),
-    preferences: router.getPreferences(),
+    version: SERVER_VERSION,
+    catalog: Object.values(activeCatalog),
+    catalogMeta: {
+      source: prefs.catalogSource ?? "antigravity",
+      fetchedAt: modelCache?.fetchedAt ?? null,
+      count: Object.keys(activeCatalog).length,
+    },
+    usage: router.getUsageSnapshot(),
+    updateStatus: router.getCachedUpdateStatus(),
+    preferences: prefs,
     overrides: router.getOverrides(),
     circuits: router.getEffectiveCircuitStore(),
     analytics: router.getAnalytics(25),
@@ -174,13 +187,18 @@ function buildStudioStatePayload(router: GeminiRouter) {
   };
 }
 
-function resolveModelArrayInput(values: string[]): GeminiModelId[] {
+function resolveModelArrayInput(
+  values: string[],
+  router: GeminiRouter
+): GeminiModelId[] {
+  const activeCatalog = router.getActiveCatalog();
+  const supported = Object.keys(activeCatalog);
   const out: GeminiModelId[] = [];
   for (const val of values) {
-    const resolved = resolveModelIdentifier(val);
+    const resolved = resolveModelIdentifier(val, activeCatalog);
     if (!resolved.modelId) {
       throw new Error(
-        `Unknown Gemini model identifier "${val}". Supported models: ${ALL_MODEL_IDS.join(", ")}`
+        `Unknown Gemini model identifier "${val}". Supported models: ${supported.join(", ")}`
       );
     }
     if (!out.includes(resolved.modelId)) {
@@ -586,16 +604,21 @@ export function createGeminiRouterServer(options?: {
         fallbackEnabled: z.boolean().optional(),
         longContextThreshold: z.number().int().min(1_000).max(1_048_576).optional(),
         redactPromptPreviews: z.boolean().optional(),
+        catalogSource: z.enum(["antigravity", "gemini-api", "all"]).optional(),
+        autoSyncModels: z.boolean().optional(),
+        quotaAwareRouting: z.boolean().optional(),
+        lowQuotaThresholdPercent: z.number().min(0).max(100).optional(),
+        autoCheckUpdates: z.boolean().optional(),
         resetToPreset: z.boolean().optional(),
       },
     },
     async (args) => {
       try {
         const resolvedAllowed = args.allowedModels
-          ? resolveModelArrayInput(args.allowedModels)
+          ? resolveModelArrayInput(args.allowedModels, router)
           : undefined;
         const resolvedBlocked = args.blockedModels
-          ? resolveModelArrayInput(args.blockedModels)
+          ? resolveModelArrayInput(args.blockedModels, router)
           : undefined;
 
         const updated = args.resetToPreset
@@ -613,6 +636,11 @@ export function createGeminiRouterServer(options?: {
               classifierMode: args.classifierMode,
               longContextThreshold: args.longContextThreshold,
               redactPromptPreviews: args.redactPromptPreviews,
+              catalogSource: args.catalogSource,
+              autoSyncModels: args.autoSyncModels,
+              quotaAwareRouting: args.quotaAwareRouting,
+              lowQuotaThresholdPercent: args.lowQuotaThresholdPercent,
+              autoCheckUpdates: args.autoCheckUpdates,
               fallback:
                 args.fallbackEnabled !== undefined
                   ? { enabled: args.fallbackEnabled }
@@ -754,10 +782,11 @@ export function createGeminiRouterServer(options?: {
           };
         }
 
+        const activeCatalog = router.getActiveCatalog();
         const normalizedCategories: Partial<Record<RouteCategory, GeminiModelId>> = {};
         if (args.categoryRoutes) {
           for (const [cat, modelVal] of Object.entries(args.categoryRoutes)) {
-            const res = resolveModelIdentifier(modelVal);
+            const res = resolveModelIdentifier(modelVal, activeCatalog);
             if (!res.modelId) {
               throw new Error(`Unknown model "${modelVal}" for category "${cat}"`);
             }
@@ -1041,6 +1070,160 @@ export function createGeminiRouterServer(options?: {
     }
   );
 
+  // 11. Live Model Catalog & Account Quota Auto-Sync
+  server.registerTool(
+    "sync_models",
+    {
+      title: "Sync Live Models & Account Quota",
+      description:
+        "Synchronize the live available model catalog (via `agy models` and/or Gemini API `/v1beta/models`) and real-time account quota (`agy usage`) into persistent cache.",
+      inputSchema: {
+        force: z.boolean().optional(),
+        source: z.enum(["antigravity", "gemini-api", "all"]).optional(),
+      },
+    },
+    async (args) => {
+      try {
+        const syncRes = await router.syncModelsAndQuota({
+          force: args?.force ?? true,
+          sourceOverride: args?.source,
+        });
+        const catalog = router.getActiveCatalog();
+        const usage = syncRes.usageSnapshot ?? router.getUsageSnapshot();
+        const bucketLines =
+          usage?.buckets
+            .map(
+              (b) =>
+                `  - ${b.label}: weekly=${b.weeklyRemainingPercent ?? "?"}%, 5h=${b.fiveHourDisabled ? "disabled" : `${b.fiveHourRemainingPercent ?? "?"}%`}${b.exhausted ? " [EXHAUSTED]" : ""}`
+            )
+            .join("\n") ?? "  - Unavailable (using cached/built-in defaults)";
+        const text = [
+          `GEMINI ROUTER LIVE SYNC`,
+          `Active Models (${Object.keys(catalog).length}): ${Object.values(catalog).map((m) => m.displayName).join(", ")}`,
+          `Account Quota:\n${bucketLines}`,
+        ].join("\n");
+        return {
+          content: [{ type: "text", text }],
+          structuredContent: {
+            catalog: Object.values(catalog),
+            usage,
+            modelsSynced: syncRes.modelsSynced,
+            usageSynced: syncRes.usageSynced,
+          },
+        };
+      } catch (err) {
+        return formatToolError(err);
+      }
+    }
+  );
+
+  // 12. GitHub Plugin Auto-Update Checker & Installer
+  server.registerTool(
+    "check_for_updates",
+    {
+      title: "Check for Gemini Router Updates",
+      description:
+        "Check GitHub (`Arsh-Pathan/gemini-router`) for a newer Gemini Router plugin release, and optionally apply the update via `agy plugin install`.",
+      inputSchema: {
+        force: z.boolean().optional(),
+        applyUpdate: z.boolean().optional(),
+      },
+    },
+    async (args) => {
+      try {
+        const status = await router.checkForUpdates({ force: args?.force ?? true });
+        let applyResult: { ok: boolean; output: string } | undefined;
+        if (args?.applyUpdate && status.updateAvailable) {
+          applyResult = await router.applyUpdate();
+        }
+        const text = [
+          `Current Version : ${status.currentVersion}`,
+          `Latest Version  : ${status.latestVersion ?? "unknown"}`,
+          `Update Available: ${status.updateAvailable ? "YES" : "No"}`,
+          status.error ? `Error           : ${status.error}` : "",
+          applyResult
+            ? `Apply Result    : ${applyResult.ok ? "Updated" : "Failed"} (${applyResult.output})`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+        return {
+          content: [{ type: "text", text }],
+          structuredContent: {
+            ...status,
+            applied: applyResult,
+          },
+        };
+      } catch (err) {
+        return formatToolError(err);
+      }
+    }
+  );
+
+  server.registerTool(
+    "app_sync_live",
+    {
+      description: "Internal app-only tool to sync live models and account quota.",
+      inputSchema: {
+        force: z.boolean().optional(),
+      },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (args) => {
+      try {
+        await router.syncModelsAndQuota({ force: args?.force ?? true });
+        const state = buildStudioStatePayload(router);
+        return {
+          content: [
+            {
+              type: "text",
+              text: `Synced ${state.catalog.length} active models`,
+            },
+          ],
+          structuredContent: state,
+        };
+      } catch (err) {
+        return formatToolError(err);
+      }
+    }
+  );
+
+  server.registerTool(
+    "app_check_updates",
+    {
+      description: "Internal app-only tool to check GitHub for plugin updates.",
+      inputSchema: {
+        force: z.boolean().optional(),
+        applyUpdate: z.boolean().optional(),
+      },
+      _meta: { ui: { visibility: ["app"] } },
+    },
+    async (args) => {
+      try {
+        const updateStatus = await router.checkForUpdates({
+          force: args?.force ?? true,
+        });
+        let applied: { ok: boolean; output: string } | undefined;
+        if (args?.applyUpdate && updateStatus.updateAvailable) {
+          applied = await router.applyUpdate();
+        }
+        return {
+          content: [
+            {
+              type: "text",
+              text: updateStatus.updateAvailable
+                ? `Update ${updateStatus.latestVersion} available`
+                : `Up to date (v${updateStatus.currentVersion})`,
+            },
+          ],
+          structuredContent: { updateStatus, applied },
+        };
+      } catch (err) {
+        return formatToolError(err);
+      }
+    }
+  );
+
   return { server, router };
 }
 
@@ -1061,7 +1244,7 @@ function isEntrypointModule(): boolean {
 
 async function runCli(): Promise<void> {
   const dataDir = parseDataDirArg(process.argv.slice(2));
-  const { server } = createGeminiRouterServer({ dataDir });
+  const { server, router } = createGeminiRouterServer({ dataDir });
   const transport = new StdioServerTransport();
 
   let closing = false;
@@ -1078,6 +1261,7 @@ async function runCli(): Promise<void> {
   process.once("SIGTERM", shutdown);
 
   await server.connect(transport);
+  router.triggerBackgroundSyncIfStale();
 }
 
 if (isEntrypointModule()) {

@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { z } from "zod";
-import { ALL_MODEL_IDS } from "../catalog/models.js";
+import { ALL_MODEL_IDS, ANTIGRAVITY_MODEL_IDS } from "../catalog/models.js";
 import {
   applyBudgetSpend,
   createInitialBudgetLedger,
@@ -18,8 +18,11 @@ import type {
   BudgetLedger,
   CircuitStoreData,
   GeminiModelId,
+  LiveUsageSnapshot,
+  ModelCacheSnapshot,
   OverrideRule,
   OverrideStoreData,
+  PluginUpdateStatus,
   RouterPreferences,
   RoutingAnalyticsSummary,
   RoutingTier,
@@ -48,14 +51,12 @@ const MAX_SESSION_OVERRIDES = 200;
 const MAX_SESSION_MOMENTUM = 200;
 const SESSION_MOMENTUM_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
-const ModelIdSchema = z.enum([
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-4-hydrogen",
-  "gemini-4-argon",
-  "gemini-4-neon",
-  "gemini-4-carbon",
-]);
+const ModelIdSchema = z
+  .string()
+  .min(2)
+  .max(80)
+  .regex(/^[a-zA-Z0-9._-]+$/)
+  .refine((v) => isSafeKey(v), "Unsafe model identifier");
 
 const TierSchema = z.enum(["lite", "balanced", "frontier", "deep"]);
 const ThinkingLevelSchema = z.enum(["minimal", "low", "medium", "high", "xhigh"]);
@@ -205,14 +206,19 @@ function sanitizeOverridesData(raw: unknown, nowMs = Date.now()): OverrideStoreD
   };
 }
 
-function sanitizeCircuitStoreData(raw: unknown): CircuitStoreData {
-  const initial = createInitialCircuitStore();
+function sanitizeCircuitStoreData(
+  raw: unknown,
+  modelIds: string[] = ALL_MODEL_IDS
+): CircuitStoreData {
+  const initial = createInitialCircuitStore(modelIds);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return initial;
   }
 
   const rawObj = raw as Record<string, unknown>;
-  for (const id of ALL_MODEL_IDS) {
+  const keys = new Set([...modelIds, ...Object.keys(rawObj)]);
+  for (const id of keys) {
+    if (!isSafeKey(id)) continue;
     const candidate = rawObj[id];
     if (!candidate || typeof candidate !== "object") continue;
     const parsed = CircuitRecordSchema.safeParse(candidate);
@@ -284,6 +290,9 @@ export class RouterStore {
   readonly hookStatePath: string;
   readonly budgetPath: string;
   readonly sessionStatePath: string;
+  readonly modelCachePath: string;
+  readonly usageCachePath: string;
+  readonly updateCachePath: string;
 
   constructor(dataDir = resolveDefaultDataDir()) {
     this.dataDir = dataDir;
@@ -295,6 +304,9 @@ export class RouterStore {
     this.hookStatePath = path.join(this.dataDir, "hook-state.json");
     this.budgetPath = path.join(this.dataDir, "budget.json");
     this.sessionStatePath = path.join(this.dataDir, "session-state.json");
+    this.modelCachePath = path.join(this.dataDir, "models-cache.json");
+    this.usageCachePath = path.join(this.dataDir, "usage-cache.json");
+    this.updateCachePath = path.join(this.dataDir, "update-cache.json");
   }
 
   getPreferences(): RouterPreferences {
@@ -380,12 +392,12 @@ export class RouterStore {
     });
   }
 
-  getCircuitStore(): CircuitStoreData {
+  getCircuitStore(modelIds?: string[]): CircuitStoreData {
     const res = safeReadJsonWithQuarantine<unknown>(this.circuitPath);
     if (res.status !== "ok") {
-      return createInitialCircuitStore();
+      return createInitialCircuitStore(modelIds);
     }
-    return sanitizeCircuitStoreData(res.data);
+    return sanitizeCircuitStoreData(res.data, modelIds);
   }
 
   saveCircuitStore(store: CircuitStoreData): CircuitStoreData {
@@ -489,16 +501,17 @@ export class RouterStore {
     });
   }
 
-  getAnalytics(recentLimit = 25): RoutingAnalyticsSummary {
+  getAnalytics(
+    recentLimit = 25,
+    activeModelIds: string[] = ANTIGRAVITY_MODEL_IDS
+  ): RoutingAnalyticsSummary {
     const entries = this.readHistory(MAX_HISTORY_ENTRIES);
-    const modelDistribution: Record<GeminiModelId, number> = {
-      "gemini-3.5-flash-lite": 0,
-      "gemini-3.1-flash-lite": 0,
-      "gemini-4-hydrogen": 0,
-      "gemini-4-argon": 0,
-      "gemini-4-neon": 0,
-      "gemini-4-carbon": 0,
-    };
+    const modelDistribution: Record<GeminiModelId, number> = {};
+    for (const id of activeModelIds) {
+      if (isSafeKey(id)) {
+        modelDistribution[id] = 0;
+      }
+    }
     const tierDistribution: Record<RoutingTier, number> = {
       lite: 0,
       balanced: 0,
@@ -539,8 +552,9 @@ export class RouterStore {
       savingsPctSum += Number.isFinite(entry.savingsPercent)
         ? entry.savingsPercent
         : 0;
-      if (entry.executedModel in modelDistribution) {
-        modelDistribution[entry.executedModel] += 1;
+      if (isSafeKey(entry.executedModel)) {
+        modelDistribution[entry.executedModel] =
+          (modelDistribution[entry.executedModel] ?? 0) + 1;
       }
       if (entry.tier in tierDistribution) {
         tierDistribution[entry.tier] += 1;
@@ -688,6 +702,63 @@ export class RouterStore {
       map[safeSid] = parsedEntry.data;
       const finalized = sanitizeSessionMomentumMap(map);
       atomicWriteJsonSync(this.sessionStatePath, finalized);
+    });
+  }
+
+  getModelCache(): ModelCacheSnapshot | null {
+    const res = safeReadJsonWithQuarantine<unknown>(this.modelCachePath);
+    if (res.status !== "ok" || !res.data || typeof res.data !== "object") {
+      return null;
+    }
+    const obj = res.data as ModelCacheSnapshot;
+    if (!Array.isArray(obj.models) || typeof obj.fetchedAt !== "string") {
+      return null;
+    }
+    return obj;
+  }
+
+  saveModelCache(snapshot: ModelCacheSnapshot): ModelCacheSnapshot {
+    return withFileLockSync(this.modelCachePath, () => {
+      atomicWriteJsonSync(this.modelCachePath, snapshot);
+      return snapshot;
+    });
+  }
+
+  getUsageSnapshot(): LiveUsageSnapshot | null {
+    const res = safeReadJsonWithQuarantine<unknown>(this.usageCachePath);
+    if (res.status !== "ok" || !res.data || typeof res.data !== "object") {
+      return null;
+    }
+    const obj = res.data as LiveUsageSnapshot;
+    if (!Array.isArray(obj.buckets) || typeof obj.fetchedAt !== "string") {
+      return null;
+    }
+    return obj;
+  }
+
+  saveUsageSnapshot(snapshot: LiveUsageSnapshot): LiveUsageSnapshot {
+    return withFileLockSync(this.usageCachePath, () => {
+      atomicWriteJsonSync(this.usageCachePath, snapshot);
+      return snapshot;
+    });
+  }
+
+  getUpdateStatus(): PluginUpdateStatus | null {
+    const res = safeReadJsonWithQuarantine<unknown>(this.updateCachePath);
+    if (res.status !== "ok" || !res.data || typeof res.data !== "object") {
+      return null;
+    }
+    const obj = res.data as PluginUpdateStatus;
+    if (typeof obj.checkedAt !== "string" || typeof obj.currentVersion !== "string") {
+      return null;
+    }
+    return obj;
+  }
+
+  saveUpdateStatus(status: PluginUpdateStatus): PluginUpdateStatus {
+    return withFileLockSync(this.updateCachePath, () => {
+      atomicWriteJsonSync(this.updateCachePath, status);
+      return status;
     });
   }
 

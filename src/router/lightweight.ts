@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import {
+  getCatalogForSource,
   resolveModelIdentifier,
   resolveTierIdentifier,
 } from "../catalog/models.js";
@@ -12,6 +13,9 @@ import type {
   BudgetLedger,
   ClassificationResult,
   DeclarativeRule,
+  LiveUsageSnapshot,
+  ModelCacheSnapshot,
+  ModelSpec,
   OverrideRule,
   OverrideStoreData,
   PromptAnalysisInput,
@@ -53,6 +57,19 @@ export class LightweightGeminiRouter {
     return this.store.getPreferences();
   }
 
+  getActiveCatalog(prefs = this.store.getPreferences()): Record<string, ModelSpec> {
+    const cache = this.store.getModelCache();
+    return getCatalogForSource(prefs.catalogSource ?? "antigravity", cache?.models);
+  }
+
+  getModelCache(): ModelCacheSnapshot | null {
+    return this.store.getModelCache();
+  }
+
+  getUsageSnapshot(): LiveUsageSnapshot | null {
+    return this.store.getUsageSnapshot();
+  }
+
   updatePreferences(
     patch: Parameters<typeof validateAndMergePreferences>[1]
   ): RouterPreferences {
@@ -61,8 +78,13 @@ export class LightweightGeminiRouter {
     );
   }
 
-  resetPreferences(preset: RouterPreferences["preset"] = "balanced"): RouterPreferences {
-    return this.store.savePreferences(createDefaultPreferences(preset));
+  resetPreferences(
+    preset: RouterPreferences["preset"] = "balanced"
+  ): RouterPreferences {
+    const current = this.store.getPreferences();
+    return this.store.savePreferences(
+      createDefaultPreferences(preset, current.catalogSource ?? "antigravity")
+    );
   }
 
   getOverrides(): OverrideStoreData {
@@ -102,6 +124,7 @@ export class LightweightGeminiRouter {
       return { overrides: updated };
     }
 
+    const activeCatalog = this.getActiveCatalog();
     let substitutionNotice: string | undefined;
     const rule: OverrideRule = {
       updatedAt: new Date().toISOString(),
@@ -110,7 +133,7 @@ export class LightweightGeminiRouter {
     };
 
     if (options.model) {
-      const res = resolveModelIdentifier(options.model);
+      const res = resolveModelIdentifier(options.model, activeCatalog);
       if (!res.modelId) {
         throw new Error(`Unknown Gemini model identifier: "${options.model}"`);
       }
@@ -169,11 +192,15 @@ export class LightweightGeminiRouter {
     options?: {
       recordTelemetry?: boolean;
       source?: TelemetryEntry["source"];
+      catalogOverride?: Record<string, ModelSpec>;
+      ignoreQuota?: boolean;
     }
   ): Promise<ClassificationResult> {
     const prefs = this.store.getPreferences();
+    const activeCatalog = options?.catalogOverride ?? this.getActiveCatalog(prefs);
+    const usageSnapshot = options?.ignoreQuota ? null : this.getUsageSnapshot();
     const overrideData = this.store.getOverrides();
-    const inline = parseInlineDirectives(input.prompt);
+    const inline = parseInlineDirectives(input.prompt, activeCatalog);
     const sanitizedSid = sanitizeSessionId(input.sessionId);
 
     const resolvedOverride = resolveEffectiveOverride({
@@ -181,6 +208,7 @@ export class LightweightGeminiRouter {
       explicitOverride: input.explicitOverride,
       storeData: overrideData,
       sessionId: sanitizedSid,
+      catalog: activeCatalog,
     });
 
     const cleanedPrompt = inline.cleanedPrompt || input.prompt;
@@ -252,6 +280,8 @@ export class LightweightGeminiRouter {
       ruleMatch,
       sessionMomentum,
       budgetAction: hasManualOverride ? "none" : budgetEval.action,
+      catalog: activeCatalog,
+      usageSnapshot,
     });
 
     if (sanitizedSid && (prefs.hysteresis?.enabled ?? true)) {
@@ -299,6 +329,7 @@ export class LightweightGeminiRouter {
   }
 
   getAnalytics(recentLimit = 25): RoutingAnalyticsSummary {
-    return this.store.getAnalytics(recentLimit);
+    const activeIds = Object.keys(this.getActiveCatalog());
+    return this.store.getAnalytics(recentLimit, activeIds);
   }
 }
