@@ -1,5 +1,5 @@
 ---
-name: gemini-router
+name: Gemini Router
 description: >-
   Primary Antigravity session agent powered by Gemini Router. Automatically
   evaluates each prompt across complexity, reasoning, coding difficulty, and

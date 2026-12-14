@@ -90,6 +90,11 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("settings-nav");
         expect("text" in first && first.text).toContain("tier-band");
         expect("text" in first && first.text).not.toContain("composer-pill");
+        const scriptMatch = ("text" in first ? first.text : "").match(
+          /<script>([\s\S]*)<\/script>/
+        );
+        expect(scriptMatch?.[1]).toBeTruthy();
+        expect(() => new Function(scriptMatch![1]!)).not.toThrow();
       }
 
       const cardHtml = await client.readResource({
@@ -104,6 +109,11 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         );
         expect("text" in cardFirst && cardFirst.text).toContain("color-scheme");
         expect("text" in cardFirst && cardFirst.text).toContain("card-arch");
+        const cardScript = ("text" in cardFirst ? cardFirst.text : "").match(
+          /<script>([\s\S]*)<\/script>/
+        );
+        expect(cardScript?.[1]).toBeTruthy();
+        expect(() => new Function(cardScript![1]!)).not.toThrow();
       }
     } finally {
       await client.close();

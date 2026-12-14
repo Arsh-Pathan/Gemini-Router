@@ -65,8 +65,8 @@ async function buildSingleFileHtml({ htmlPath, cssPath, tsPath, outPath }) {
   const safeJs = jsCode.replace(/<\/script/gi, "<\\/script");
 
   const finalHtml = htmlTemplate
-    .replace("<!-- INLINE_CSS -->", `<style>${cssRes.code}</style>`)
-    .replace("<!-- INLINE_JS -->", `<script>${safeJs}</script>`);
+    .replace("<!-- INLINE_CSS -->", () => `<style>${cssRes.code}</style>`)
+    .replace("<!-- INLINE_JS -->", () => `<script>${safeJs}</script>`);
 
   fs.writeFileSync(outPath, finalHtml, "utf8");
 }

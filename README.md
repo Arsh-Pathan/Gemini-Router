@@ -6,6 +6,22 @@ Gemini Router analyzes every incoming prompt across four weighted dimensions —
 
 ---
 
+## Screenshots
+
+### General & Model Selection (Dark Theme)
+![Gemini Router General and Model Settings (Dark)](docs/screenshots/settings-general-dark.png)
+
+### Scoring & Tuning Controls (Dark Theme)
+![Gemini Router Scoring and Tuning (Dark)](docs/screenshots/settings-tuning-dark.png)
+
+### Usage & Cost Analytics (Light Theme)
+![Gemini Router Usage and Analytics (Light)](docs/screenshots/settings-analytics-light.png)
+
+### Inline Routing Card
+![Gemini Router Inline Routing Card](docs/screenshots/inline-card-dark.png)
+
+---
+
 ## Features
 
 - **Dynamic 4-Axis Prompt Classifier**: Evaluates structural signals, domain patterns, code blocks, stack traces, and token/transcript context pressure in `< 5ms` locally, with optional hybrid calibration via the Gemini Decisions API (`gemini-decision-1`, `v1beta`).

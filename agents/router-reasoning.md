@@ -5,8 +5,8 @@ description: >-
   and race-condition debugging, formal proofs, security audits, and large-context
   synthesis. Delegate here when Gemini Router recommends frontier/deep tiers.
 model: pro
-mainAgent: true
 subagent: true
+mainAgent: false
 commandExecutionPolicy: sandbox
 tools:
   - read_file
