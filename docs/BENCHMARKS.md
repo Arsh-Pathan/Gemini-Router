@@ -1,4 +1,4 @@
-# Gemini Router v2.0 — Offline Routing Benchmark
+# Gemini Router v2.1 — Offline Routing Benchmark
 
 Evaluated with `npm run eval` ([`eval/benchmark.mjs`](../eval/benchmark.mjs)) against [`eval/dataset.json`](../eval/dataset.json), executing the live TypeScript classifier and directive parser across 120 curated prompts (30 per tier: `lite`, `balanced`, `frontier`, `deep`).
 
@@ -10,9 +10,9 @@ Evaluated with `npm run eval` ([`eval/benchmark.mjs`](../eval/benchmark.mjs)) ag
 | **Exact Tier Accuracy** | **95.83%** (`115 / 120`) | `>= 90.00%` | Pass |
 | **Severe Under-Routing (`deep -> lite`)** | **0** (`0.00%`) | `== 0` | Pass |
 | **Override / Indentation Failures** | **0** | `== 0` | Pass |
-| **Classification Latency (`p50`)** | **0.298 ms** | — | Pass |
-| **Classification Latency (`p95`)** | **1.011 ms** | — | Pass |
-| **Classification Latency (`p99`)** | **10.395 ms** | `< 15.000 ms` | Pass |
+| **Classification Latency (`p50`)** | **0.276 ms** | — | Pass |
+| **Classification Latency (`p95`)** | **1.425 ms** | — | Pass |
+| **Classification Latency (`p99`)** | **8.980 ms** | `< 15.000 ms` | Pass |
 
 ## Confusion Matrix
 
