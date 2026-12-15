@@ -141,7 +141,7 @@ interface StudioState {
   } | null;
 }
 
-const app = new App({ name: "Gemini Router Settings", version: "2.1.0" }, {});
+const app = new App({ name: "Gemini Router Settings", version: "2.2.0" }, {});
 let currentState: StudioState | null = null;
 let themeMode: "auto" | "dark" | "light" = "auto";
 let refreshSeq = 0;
@@ -621,7 +621,7 @@ function renderState(state: StudioState) {
   const p = state.preferences;
 
   const updateBtn = $("btn-check-update");
-  const ver = state.version ?? state.updateStatus?.currentVersion ?? "2.1.0";
+  const ver = state.version ?? state.updateStatus?.currentVersion ?? "2.2.0";
   if (state.updateStatus?.updateAvailable && state.updateStatus.latestVersion) {
     updateBtn.textContent = `Update v${state.updateStatus.latestVersion}`;
     updateBtn.classList.add("pill-alert");

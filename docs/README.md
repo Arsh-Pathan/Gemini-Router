@@ -1,6 +1,6 @@
 # Gemini Router Documentation
 
-Welcome to the documentation hub for **Gemini Router (v2.1.0)** — an intelligent prompt-classification, model-routing, quota-aware, and resilient execution plugin for Google Antigravity.
+Welcome to the documentation hub for **Gemini Router (v2.2.0)** — an intelligent prompt-classification, model-routing, quota-aware, and resilient execution plugin for Google Antigravity.
 
 | Document | Audience | Summary |
 | :--- | :--- | :--- |

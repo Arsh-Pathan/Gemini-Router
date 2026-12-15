@@ -32,7 +32,7 @@ import { escapeHtml, rejectUnexpandedEnvPath } from "../utils/security.js";
 
 const STUDIO_URI = "ui://gemini-router/studio.html";
 const CARD_URI = "ui://gemini-router/card.html";
-const SERVER_VERSION = "2.1.0";
+const SERVER_VERSION = "2.2.0";
 
 const MAX_PROMPT_CHARS = 200_000;
 const MAX_SYSTEM_INSTRUCTION_CHARS = 50_000;

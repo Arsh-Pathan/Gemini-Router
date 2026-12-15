@@ -1,6 +1,6 @@
-# Gemini Router — Verification & Test Results (v2.1.0)
+# Gemini Router — Verification & Test Results (v2.2.0)
 
-All checks below were executed cleanly after final v2.1.0 edits in `c:\Users\ArshPathan\OneDrive\Attachments\Desktop\Plugin`.
+All checks below were executed cleanly after final v2.2.0 edits in `c:\Users\ArshPathan\OneDrive\Attachments\Desktop\Plugin`.
 
 ## 1. Static Checks & Production Bundles (`npm run typecheck && npm run build`)
 
@@ -9,14 +9,14 @@ All checks below were executed cleanly after final v2.1.0 edits in `c:\Users\Ars
   - `scripts/mcp-server.mjs`: `1276.0 KB` (MCP server + Interactions executor + Live Catalog/Quota Sync + Updater + MCP Apps)
   - `scripts/router-hook.mjs`: `150.4 KB` (slim `LightweightGeminiRouter` hook — zero `@google/genai` SDK dependency)
   - `scripts/router-proxy.mjs`: `798.4 KB` (loopback Gemini HTTP routing proxy & SSE gateway)
-  - `assets/router-app.html`: `360.5 KB` (dynamic Antigravity-themed Overview & Settings Studio with live quota, tier stack & sync bar)
-  - `assets/router-card.html`: `308.7 KB` (self-contained inline routing card UI)
+  - `assets/router-app.html`: `391.8 KB` (Material 3 Antigravity-themed Overview & Settings Studio with live quota, tier stack & sync bar)
+  - `assets/router-card.html`: `311.4 KB` (Material 3 self-contained inline routing card UI)
 
 ## 2. Automated Test Suite (`npm test` / Vitest v3.2.7)
 
 - **Test Files**: `11 passed (11)`
 - **Tests**: `105 passed (105)`, `0` failed, `0` skipped
-- **Duration**: `19.97s`
+- **Duration**: `3.50s`
 
 | Test Suite | Tests | Scope Verified |
 | :--- | :---: | :--- |
@@ -36,7 +36,7 @@ All checks below were executed cleanly after final v2.1.0 edits in `c:\Users\Ars
 
 - **Accuracy**: **95.83%** (`115 / 120` prompts)
 - **Severe Under-Routing (`deep -> lite`)**: **0** (`0.00%`)
-- **Latency**: `p50 = 0.315 ms` | `p95 = 1.304 ms` | `p99 = 8.989 ms`
+- **Latency**: `p50 = 0.102 ms` | `p95 = 0.419 ms` | `p99 = 2.843 ms`
 - Full breakdown in [docs/BENCHMARKS.md](BENCHMARKS.md).
 
 ## 4. Antigravity Plugin Validation & CI

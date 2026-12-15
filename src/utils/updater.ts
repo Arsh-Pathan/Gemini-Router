@@ -36,7 +36,7 @@ export async function checkForPluginUpdate(options?: {
   fetchFn?: typeof fetch;
   timeoutMs?: number;
 }): Promise<PluginUpdateStatus> {
-  const currentVersion = options?.currentVersion ?? "2.1.0";
+  const currentVersion = options?.currentVersion ?? "2.2.0";
   const repo = options?.repo ?? DEFAULT_GITHUB_REPO;
   const fetchImpl = options?.fetchFn ?? globalThis.fetch;
   const timeoutMs = options?.timeoutMs ?? 5_000;
