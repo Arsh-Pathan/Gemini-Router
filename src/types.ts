@@ -28,6 +28,7 @@ export type RoutingPreset =
   | "speed-first"
   | "custom";
 export type ClassifierMode = "local" | "hybrid";
+export type RoutingBadgeStyle = "card" | "compact";
 export type RouteCategory =
   | "default"
   | "background"
@@ -196,6 +197,7 @@ export interface RouterPreferences {
   allowFallbackOnOverride: boolean;
   hookAutoInject: boolean;
   showRoutingBadge: boolean;
+  badgeStyle?: RoutingBadgeStyle;
   classifierMode: ClassifierMode;
   fallback: FallbackPolicy;
   hysteresis?: HysteresisConfig;

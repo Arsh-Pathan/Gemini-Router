@@ -24,6 +24,7 @@ Gemini Router analyzes every incoming prompt across four weighted dimensions —
 
 ## Features
 
+- **Native GFM Alert Card & Analytics Overview**: `PreInvocation` renders an adaptive GitHub-flavored alert card (`[!TIP]`, `[!NOTE]`, `[!WARNING]`) with a 10-bar score meter, per-axis pills (`C`/`R`/`CODE`/`CTX`), live quota pill, and one-click Studio link (`badgeStyle: "card"` or `"compact"`), paired with an **Overview & Model** analytics landing card right inside Router Settings.
 - **Live Antigravity Catalog & Account Quota Auto-Sync (`v2.1.0`)**: Automatically syncs live `agy models` (with unseen future model discovery) and `agy usage` quota buckets (`gemini`, `claude_gpt`), skipping exhausted (`0%` / `disabled`) providers cleanly while preserving Gemini Developer API & proxy compatibility.
 - **GitHub Self-Updater & Live Studio Polling**: Checks `Arsh-Pathan/gemini-router` for newer releases (`check_for_updates`, plus one-click `Sync Live` & update notifications in the Studio header) with 15s auto-refresh telemetry.
 - **Dynamic 4-Axis Prompt Classifier (95.83% Benchmark Accuracy)**: Evaluates structural complexity, reasoning depth, coding difficulty, and context pressure (`p50 = 0.315ms`, `0%` severe `deep -> lite` under-routing) with negation/quoted-text immunity, CJK/multi-language support, and byte-exact whitespace preservation.
@@ -126,10 +127,10 @@ Control routing per prompt with inline tokens:
 
 ### 4. Settings & Tuning Control Center (`open_router_studio`)
 Open **Gemini Router** from **Plugins** in the left sidebar (`global` view), the side pane **`+`** menu (`aux_pane`), or by asking Antigravity to open Gemini Router Settings:
-- **General & Model**: Dynamically renders the active synced catalog (`AUTO ROUTING`, `GEMINI 4 HYDROGEN`, `GEMINI 4 NEON`, `GEMINI 4 CARBON`, `ORCHESTRATOR` & `CLAUDE` models, or Gemini API models), live `Sync Live` & plugin update controls, `Catalog Source` selector, `Auto-Sync` / `Quota-Aware Routing` / `Auto Update Checks` toggles, and presets.
+- **Overview & Model**: Live Routing Overview KPIs (`ROUTED TURNS`, `EST. SAVINGS`, `AVG SCORE`, `LIVE QUOTA`), 4-tier breakdown bar, last-turn strip, dynamically synced catalog (`AUTO ROUTING`, `GEMINI 4 HYDROGEN`, `GEMINI 4 NEON`, `GEMINI 4 CARBON`, `ORCHESTRATOR` & `CLAUDE` models, or Gemini API models), `Sync Live` & update controls, `Chat Badge Style` (`CARD` / `COMPACT`), `Catalog Source`, and presets.
 - **Scoring & Tuning**: Dimension weight sliders, live 4-band tier escalation threshold scale, dynamic per-model enable/disable switches, Session Hysteresis & Daily USD Spend Guardrails card, and a compact Tuning Verification Diagnostic strip.
 - **Fallback & Health**: Live Account Quota bars (`gemini`, `claude_gpt`), retry budgets, circuit breaker cooldowns, dynamic per-model fallback chains, and synthetic dry-run fault drills (`429`, `503`, `timeout`, `quota_exceeded`).
-- **Usage & Analytics**: Total routed count, average complexity score, estimated cost savings vs. `GEMINI 4 CARBON`, model distribution bars, and recent decision history.
+- **Usage & Analytics**: 7 KPIs (`TOTAL ROUTED`, `AVG SCORE`, `EST. SAVINGS`, `FALLBACK RATE`, `EST. USD SAVED`, `AVG CONTEXT`, `OVERRIDE RATE`), tier breakdown bar, model distribution bars, and 6-column recent decision history.
 
 ### 5. MCP Tools Reference
 
@@ -167,13 +168,13 @@ Exposes `POST /v1beta/models/:model:generateContent`, `POST /v1beta/models/:mode
 npm install
 npm run typecheck   # tsc --noEmit
 npm run build       # Bundles MCP server, slim hook, HTTP proxy, and MCP App UIs
-npm test            # Runs 104 Vitest unit, sync, concurrency, security, proxy, hook & MCP tests
+npm test            # Runs 105 Vitest unit, sync, concurrency, security, proxy, hook & MCP tests
 npm run eval        # Runs the 120-prompt offline classification benchmark
 npm run validate    # Runs agy plugin validate .
 ```
 
 Latest verified results (v2.1.0):
-- **Tests**: **11/11 files passing (104/104 tests)**, **0 `tsc` errors** — see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)
+- **Tests**: **11/11 files passing (105/105 tests)**, **0 `tsc` errors** — see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md)
 - **Offline Benchmark**: **95.83% accuracy (115/120)**, **0 `deep -> lite` under-routing**, **`p50 = 0.315ms`** — see [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - **Strict Validation**: **`agy plugin validate --strict .`** passed with **0 findings**
 - **CI**: Automated GitHub Actions verification on both `ubuntu-latest` and `windows-latest` ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))

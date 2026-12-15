@@ -43,7 +43,7 @@
     <div class="settings-body">
       <nav class="settings-nav" aria-label="Settings Sections">
         <div role="tablist" aria-label="Gemini Router Settings" class="nav-tablist">
-          <button type="button" role="tab" id="tab-general" aria-selected="true" tabindex="0">General &amp; Model</button>
+          <button type="button" role="tab" id="tab-general" aria-selected="true" tabindex="0">Overview &amp; Model</button>
           <button type="button" role="tab" id="tab-tuning" aria-selected="false" tabindex="-1">Scoring &amp; Tuning</button>
           <button type="button" role="tab" id="tab-fallback" aria-selected="false" tabindex="-1">Fallback &amp; Health</button>
           <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">Usage &amp; Analytics</button>
@@ -52,12 +52,43 @@
 
       <main class="settings-content">
         <div class="settings-inner">
-          <!-- SECTION 1: GENERAL & MODEL -->
+          <!-- SECTION 1: OVERVIEW & MODEL -->
           <section id="sec-general" role="tabpanel" aria-labelledby="tab-general" tabindex="0">
             <header class="sec-header">
-              <h1>General &amp; Model Selection</h1>
-              <p>Configure active routing overrides, live synced models, presets, and automatic Antigravity hook behavior.</p>
+              <h1>Overview &amp; Model Selection</h1>
+              <p>Live routing analytics, active overrides, synced Antigravity models, presets, and hook behavior.</p>
             </header>
+
+            <div class="setting-card overview-card">
+              <div class="setting-card-head">
+                <div>
+                  <h2>Routing Overview</h2>
+                  <p id="ov-sync-status">Live routing telemetry · auto-refresh 15s</p>
+                </div>
+                <button type="button" id="btn-goto-analytics" class="btn-secondary">Full Analytics →</button>
+              </div>
+              <div class="kpi-grid compact-kpis">
+                <div class="kpi-card">
+                  <span>ROUTED TURNS</span>
+                  <strong id="ov-kpi-total" class="mono">0</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>EST. SAVINGS</span>
+                  <strong id="ov-kpi-savings" class="mono good">0%</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>AVG SCORE</span>
+                  <strong id="ov-kpi-score" class="mono">0/100</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>LIVE QUOTA</span>
+                  <strong id="ov-kpi-quota" class="mono">—</strong>
+                </div>
+              </div>
+              <div id="ov-tier-bar" class="tier-stack-bar" aria-label="Tier Distribution"></div>
+              <div id="ov-tier-legend" class="tier-legend mono"></div>
+              <div id="ov-last-decision" class="last-decision-strip muted-xs mono">Waiting for first routed turn...</div>
+            </div>
 
             <div class="info-callout">
               <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 7.2v4M8 4.8h.01" /></svg>
@@ -148,9 +179,16 @@
                   <input type="checkbox" class="ag-switch" id="chk-hook-inject" checked />
                 </label>
                 <label class="setting-row">
-                  <span><strong>Inline Routing Badge</strong><small>Show compact routing telemetry summary in Antigravity chat turns</small></span>
+                  <span><strong>Inline Routing Badge</strong><small>Show compact or card routing telemetry summary in Antigravity chat turns</small></span>
                   <input type="checkbox" class="ag-switch" id="chk-badge" checked />
                 </label>
+                <div class="setting-row">
+                  <span><strong>Chat Badge Style</strong><small>Choose between a rich multi-line Alert Card or compact single-line summary</small></span>
+                  <select id="sel-badge-style" class="compact-select" aria-label="Chat Badge Style">
+                    <option value="card">CARD (ALERT BOX)</option>
+                    <option value="compact">COMPACT (SINGLE LINE)</option>
+                  </select>
+                </div>
                 <label class="setting-row">
                   <span><strong>Fallback on Overrides</strong><small>Cascade to fallback models if a manually pinned model errors</small></span>
                   <input type="checkbox" class="ag-switch" id="chk-fallback-ovr" checked />
@@ -390,6 +428,29 @@
                 <span>FALLBACK RATE</span>
                 <strong id="kpi-fallback" class="mono">0%</strong>
               </div>
+              <div class="kpi-card">
+                <span>EST. USD SAVED</span>
+                <strong id="kpi-usd" class="mono good">$0.0000</strong>
+              </div>
+              <div class="kpi-card">
+                <span>AVG CONTEXT</span>
+                <strong id="kpi-ctx" class="mono">0 TOK</strong>
+              </div>
+              <div class="kpi-card">
+                <span>OVERRIDE RATE</span>
+                <strong id="kpi-override" class="mono">0%</strong>
+              </div>
+            </div>
+
+            <div class="setting-card">
+              <div class="setting-card-head">
+                <div>
+                  <h2>Tier Breakdown</h2>
+                  <p>Share of prompts across Lite, Balanced, Frontier, and Deep complexity tiers.</p>
+                </div>
+              </div>
+              <div id="analytics-tier-bar" class="tier-stack-bar" aria-label="Analytics Tier Distribution"></div>
+              <div id="analytics-tier-legend" class="tier-legend mono"></div>
             </div>
 
             <div class="setting-card">
@@ -416,8 +477,10 @@
                     <tr>
                       <th>Prompt</th>
                       <th>Provider</th>
+                      <th>Tier</th>
                       <th>Score</th>
                       <th>Savings</th>
+                      <th>Source</th>
                     </tr>
                   </thead>
                   <tbody id="history-tbody"></tbody>

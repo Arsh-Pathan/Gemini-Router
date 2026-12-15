@@ -101,6 +101,10 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("data-theme");
         expect("text" in first && first.text).toContain("settings-nav");
         expect("text" in first && first.text).toContain("tier-band");
+        expect("text" in first && first.text).toContain("ov-kpi-total");
+        expect("text" in first && first.text).toContain("ov-tier-bar");
+        expect("text" in first && first.text).toContain("sel-badge-style");
+        expect("text" in first && first.text).toContain("kpi-usd");
         expect("text" in first && first.text).not.toContain("composer-pill");
         const scriptMatch = ("text" in first ? first.text : "").match(
           /<script>([\s\S]*)<\/script>/

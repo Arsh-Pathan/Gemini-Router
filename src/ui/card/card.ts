@@ -77,10 +77,14 @@ function render(c: CardResult) {
   }
 
   $("rationale-text").textContent = c.rationale;
-  $("fallback-text").textContent =
+  const fbText =
     c.fallbackChain.length > 0
       ? `FALLBACK: ${c.fallbackChain.map(formatUpperNoHyphens).join(" → ")}`
       : "FALLBACK: DISABLED";
+  const quotaSuffix = c.quotaStatusNote
+    ? ` · QUOTA: ${formatUpperNoHyphens(c.quotaStatusNote)}`
+    : "";
+  $("fallback-text").textContent = `${fbText}${quotaSuffix}`;
 }
 
 app.ontoolinput = ({ arguments: args }) => {

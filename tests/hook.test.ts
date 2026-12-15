@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { createDefaultPreferences } from "../src/router/preferences.js";
 
 const HOOK_SCRIPT = path.resolve(process.cwd(), "scripts/router-hook.mjs");
 const tempDirs: string[] = [];
@@ -62,12 +63,47 @@ describe("Antigravity Lifecycle Hook (scripts/router-hook.mjs)", () => {
     expect(steps).toHaveLength(1);
     expect(steps[0]?.systemMessage.systemMessage).toContain("[Gemini Router]");
     expect(steps[0]?.systemMessage.systemMessage).toContain("gemini-4-hydrogen-low");
-    expect(steps[0]?.systemMessage.metadata?.user_markdown).toContain(
-      "GEMINI ROUTER"
+    const userMarkdown = steps[0]?.systemMessage.metadata?.user_markdown ?? "";
+    expect(userMarkdown).toContain("GEMINI ROUTER");
+    expect(userMarkdown).toContain("GEMINI 4 HYDROGEN");
+    expect(userMarkdown).toMatch(/^> \[!(TIP|NOTE|WARNING)\]/);
+    expect(userMarkdown).toMatch(/[█░]{10}/);
+    expect(userMarkdown).toContain("`C ");
+    expect(userMarkdown).toContain("`R ");
+    expect(userMarkdown).toContain("`CODE ");
+    expect(userMarkdown).toContain("`CTX ");
+    expect(userMarkdown).toContain("[Overview & Settings](customization://gemini-router)");
+  });
+
+  it("supports compact single-line badgeStyle when configured in preferences", () => {
+    const dataDir = makeDataDir();
+    fs.writeFileSync(
+      path.join(dataDir, "config.json"),
+      JSON.stringify(
+        {
+          ...createDefaultPreferences("balanced"),
+          badgeStyle: "compact",
+        },
+        null,
+        2
+      ),
+      "utf8"
     );
-    expect(steps[0]?.systemMessage.metadata?.user_markdown).toContain(
-      "GEMINI 4 HYDROGEN"
+    const out = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-compact",
+        invocationNum: 0,
+        lastUserInput: "Hi, what is a mutex?",
+      },
+      dataDir
     );
+    const steps = out.injectSteps as Array<{
+      systemMessage: { metadata?: { user_markdown?: string } };
+    }>;
+    const badge = steps[0]?.systemMessage.metadata?.user_markdown ?? "";
+    expect(badge).toContain("**GEMINI ROUTER** · GEMINI 4 HYDROGEN");
+    expect(badge).not.toContain("> [!");
   });
 
   it("debounces identical prompts in the same conversation and skips invocationNum > 0", () => {

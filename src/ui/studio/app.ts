@@ -67,6 +67,7 @@ interface StudioState {
     blockedModels: string[];
     hookAutoInject: boolean;
     showRoutingBadge: boolean;
+    badgeStyle?: "card" | "compact";
     allowFallbackOnOverride: boolean;
     classifierMode: "local" | "hybrid";
     catalogSource?: "antigravity" | "gemini-api" | "all";
@@ -104,14 +105,22 @@ interface StudioState {
   analytics: {
     totalRouted: number;
     averageScore: number;
+    averageContextTokens?: number;
     fallbackRatePercent: number;
+    overrideRatePercent?: number;
+    totalEstimatedSavingsUsd?: number;
     averageSavingsPercent: number;
     modelDistribution: Record<string, number>;
+    tierDistribution?: Record<string, number>;
     recentDecisions: Array<{
       promptPreview: string;
       executedModel: string;
+      tier?: string;
+      thinkingLevel?: string;
       weightedScore: number;
       savingsPercent: number;
+      source?: string;
+      timestamp?: string;
     }>;
   };
   initialTab?: string;
@@ -331,6 +340,114 @@ function renderDynamicModelRows(
   }
 }
 
+function renderTierStack(
+  barEl: HTMLElement,
+  legendEl: HTMLElement,
+  tierDist: Record<string, number> | undefined,
+  total: number
+) {
+  barEl.replaceChildren();
+  legendEl.replaceChildren();
+  const tiers: Array<{ key: "lite" | "balanced" | "frontier" | "deep"; label: string }> = [
+    { key: "lite", label: "LITE" },
+    { key: "balanced", label: "BALANCED" },
+    { key: "frontier", label: "FRONTIER" },
+    { key: "deep", label: "DEEP" },
+  ];
+  const counts = tiers.map((t) => ({
+    ...t,
+    count: tierDist?.[t.key] ?? 0,
+  }));
+  const denom = Math.max(
+    1,
+    total || counts.reduce((sum, item) => sum + item.count, 0)
+  );
+
+  for (const item of counts) {
+    if (item.count > 0) {
+      const seg = document.createElement("div");
+      seg.className = `tier-seg seg-${item.key}`;
+      seg.style.width = `${Math.max(2, Math.round((item.count / denom) * 1000) / 10)}%`;
+      seg.title = `${item.label}: ${item.count}`;
+      barEl.appendChild(seg);
+    }
+
+    const leg = document.createElement("span");
+    const dot = document.createElement("span");
+    dot.className = `tier-dot seg-${item.key}`;
+    const pct = total > 0 ? Math.round((item.count / denom) * 100) : 0;
+    leg.append(dot, document.createTextNode(`${item.label} ${item.count} (${pct}%)`));
+    legendEl.appendChild(leg);
+  }
+}
+
+function renderOverviewAnalytics(state: StudioState) {
+  const a = state.analytics;
+  $("ov-kpi-total").textContent = String(a.totalRouted);
+  $("ov-kpi-savings").textContent = `${a.averageSavingsPercent}%`;
+  $("ov-kpi-score").textContent = `${a.averageScore}/100`;
+
+  const quotaEl = $("ov-kpi-quota");
+  const geminiBucket =
+    state.usage?.buckets?.find((b) => b.group === "gemini") ??
+    state.usage?.buckets?.[0];
+  quotaEl.classList.remove("quota-ok", "quota-warn", "quota-bad");
+  if (!geminiBucket) {
+    quotaEl.textContent = "—";
+  } else if (geminiBucket.exhausted) {
+    quotaEl.textContent = "0% EXHAUSTED";
+    quotaEl.classList.add("quota-bad");
+  } else {
+    const fiveH =
+      geminiBucket.fiveHourRemainingPercent !== null
+        ? `5H ${geminiBucket.fiveHourRemainingPercent}%`
+        : "5H —";
+    const wk =
+      geminiBucket.weeklyRemainingPercent !== null
+        ? `WK ${geminiBucket.weeklyRemainingPercent}%`
+        : "";
+    quotaEl.textContent = wk ? `${fiveH} · ${wk}` : fiveH;
+    const minPct = Math.min(
+      geminiBucket.fiveHourRemainingPercent ?? 100,
+      geminiBucket.weeklyRemainingPercent ?? 100
+    );
+    quotaEl.classList.add(minPct <= 15 ? "quota-warn" : "quota-ok");
+  }
+
+  const ovStatus = $("ov-sync-status");
+  if (state.catalogMeta) {
+    const syncTime = state.catalogMeta.fetchedAt
+      ? `synced ${new Date(state.catalogMeta.fetchedAt).toLocaleTimeString()}`
+      : "built-in defaults";
+    ovStatus.textContent = `${state.catalogMeta.count} models active (${formatUpperNoHyphens(
+      state.catalogMeta.source
+    )} · ${syncTime}) · auto-refresh 15s`;
+  }
+
+  renderTierStack(
+    $("ov-tier-bar"),
+    $("ov-tier-legend"),
+    a.tierDistribution,
+    a.totalRouted
+  );
+
+  const lastEl = $("ov-last-decision");
+  const latest = a.recentDecisions[0];
+  if (!latest) {
+    lastEl.textContent = "Waiting for first routed turn...";
+  } else {
+    const tierPart = latest.tier ? ` · ${formatUpperNoHyphens(latest.tier)}` : "";
+    const thinkPart = latest.thinkingLevel
+      ? ` · THINK ${formatUpperNoHyphens(latest.thinkingLevel)}`
+      : "";
+    lastEl.textContent = `LAST TURN: ${formatUpperNoHyphens(
+      latest.executedModel
+    )}${tierPart}${thinkPart} · SCORE ${latest.weightedScore}/100 · ${
+      latest.savingsPercent
+    }% SAVED · "${latest.promptPreview}"`;
+  }
+}
+
 function renderQuotaCard(state: StudioState) {
   const listEl = $("quota-list");
   const metaEl = $("quota-updated-at");
@@ -438,6 +555,7 @@ function renderState(state: StudioState) {
   ($("chk-free-tier") as HTMLInputElement).checked = p.freeTierOnly;
   ($("chk-hook-inject") as HTMLInputElement).checked = p.hookAutoInject;
   ($("chk-badge") as HTMLInputElement).checked = p.showRoutingBadge;
+  ($("sel-badge-style") as HTMLSelectElement).value = p.badgeStyle ?? "card";
   ($("chk-fallback-ovr") as HTMLInputElement).checked = p.allowFallbackOnOverride;
   ($("chk-hybrid-cls") as HTMLInputElement).checked = p.classifierMode === "hybrid";
 
@@ -517,8 +635,9 @@ function renderState(state: StudioState) {
     enabledList.appendChild(row);
   }
 
-  // Quota card
+  // Quota card & Overview analytics
   renderQuotaCard(state);
+  renderOverviewAnalytics(state);
 
   // Fallback policy
   ($("chk-fb-enabled") as HTMLInputElement).checked = p.fallback.enabled;
@@ -579,6 +698,16 @@ function renderState(state: StudioState) {
   $("kpi-score").textContent = `${a.averageScore}/100`;
   $("kpi-savings").textContent = `${a.averageSavingsPercent}%`;
   $("kpi-fallback").textContent = `${a.fallbackRatePercent}%`;
+  $("kpi-usd").textContent = `$${(a.totalEstimatedSavingsUsd ?? 0).toFixed(4)}`;
+  $("kpi-ctx").textContent = `${(a.averageContextTokens ?? 0).toLocaleString()} TOK`;
+  $("kpi-override").textContent = `${a.overrideRatePercent ?? 0}%`;
+
+  renderTierStack(
+    $("analytics-tier-bar"),
+    $("analytics-tier-legend"),
+    a.tierDistribution,
+    a.totalRouted
+  );
 
   const distEl = $("model-dist");
   distEl.replaceChildren();
@@ -610,7 +739,7 @@ function renderState(state: StudioState) {
   if (a.recentDecisions.length === 0) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 4;
+    td.colSpan = 6;
     td.className = "muted-xs";
     td.textContent = "No routing decisions recorded yet.";
     tr.appendChild(td);
@@ -623,13 +752,21 @@ function renderState(state: StudioState) {
       const tdModel = document.createElement("td");
       tdModel.className = "mono";
       tdModel.textContent = formatUpperNoHyphens(item.executedModel);
+      const tdTier = document.createElement("td");
+      tdTier.className = "mono";
+      tdTier.textContent = item.tier ? formatUpperNoHyphens(item.tier) : "—";
       const tdScore = document.createElement("td");
       tdScore.className = "mono";
       tdScore.textContent = String(item.weightedScore);
       const tdSav = document.createElement("td");
       tdSav.className = "mono";
       tdSav.textContent = `${item.savingsPercent}%`;
-      tr.append(tdPrompt, tdModel, tdScore, tdSav);
+      const tdSource = document.createElement("td");
+      const pill = document.createElement("span");
+      pill.className = "source-pill mono";
+      pill.textContent = item.source ? formatUpperNoHyphens(item.source) : "AUTO";
+      tdSource.appendChild(pill);
+      tr.append(tdPrompt, tdModel, tdTier, tdScore, tdSav, tdSource);
       tbody.appendChild(tr);
     }
   }
@@ -695,6 +832,7 @@ function wireEvents() {
 
   $("btn-sync-live").addEventListener("click", () => void runLiveSync());
   $("btn-sync-quota").addEventListener("click", () => void runLiveSync());
+  $("btn-goto-analytics").addEventListener("click", () => switchSection("analytics"));
 
   $("btn-check-update").addEventListener("click", () => {
     void runSerializedSave(async () => {
@@ -824,6 +962,11 @@ function wireEvents() {
   $("chk-badge").addEventListener("change", (e) => {
     void savePreferencesPatch({
       showRoutingBadge: (e.target as HTMLInputElement).checked,
+    });
+  });
+  $("sel-badge-style").addEventListener("change", (e) => {
+    void savePreferencesPatch({
+      badgeStyle: (e.target as HTMLSelectElement).value,
     });
   });
   $("chk-fallback-ovr").addEventListener("change", (e) => {

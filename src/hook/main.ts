@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { LightweightGeminiRouter } from "../router/lightweight.js";
-import type { ClassificationResult } from "../types.js";
+import type { ClassificationResult, RoutingBadgeStyle } from "../types.js";
 import { log } from "../utils/logger.js";
 import { sanitizeSessionId } from "../utils/security.js";
 
@@ -125,16 +125,81 @@ function formatHookSystemMessage(res: ClassificationResult): string {
   return lines.join("\n");
 }
 
-function formatUserBadge(res: ClassificationResult): string {
+function renderScoreMeter(score: number): string {
+  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+  const filled = Math.max(0, Math.min(10, Math.round(clamped / 10)));
+  return `${"█".repeat(filled)}${"░".repeat(10 - filled)}`;
+}
+
+function formatUserBadge(
+  res: ClassificationResult,
+  style: RoutingBadgeStyle = "card"
+): string {
   const modeLabel = res.overrideApplied
     ? `OVERRIDE ${res.overrideSource.toUpperCase()}`
-    : `AUTO (${res.weightedScore}/100)`;
-  const savings =
-    res.costEstimate.savingsPercent > 0
-      ? ` · ${res.costEstimate.savingsPercent}% EST. SAVINGS`
+    : "AUTO";
+
+  if (style === "compact") {
+    const compactMode = res.overrideApplied
+      ? modeLabel
+      : `AUTO (${res.weightedScore}/100)`;
+    const savings =
+      res.costEstimate.savingsPercent > 0
+        ? ` · ${res.costEstimate.savingsPercent}% EST. SAVINGS`
+        : "";
+    const quota = res.quotaStatusNote
+      ? ` · ${res.quotaStatusNote.toUpperCase()}`
       : "";
-  const quota = res.quotaStatusNote ? ` · ${res.quotaStatusNote.toUpperCase()}` : "";
-  return `**GEMINI ROUTER** · ${res.selectedModelDisplay} · ${res.tier.toUpperCase()} · THINKING ${res.thinkingLevel.toUpperCase()} · ${modeLabel}${savings}${quota}`;
+    return `**GEMINI ROUTER** · ${res.selectedModelDisplay} · ${res.tier.toUpperCase()} · THINKING ${res.thinkingLevel.toUpperCase()} · ${compactMode}${savings}${quota}`;
+  }
+
+  const alertTag =
+    (res.budgetAction && res.budgetAction !== "none") ||
+    /0%|disabled|skipped/i.test(res.quotaStatusNote ?? "")
+      ? "[!WARNING]"
+      : res.tier === "lite" || res.costEstimate.savingsPercent >= 50
+        ? "[!TIP]"
+        : "[!NOTE]";
+
+  const headerParts = [
+    `**GEMINI ROUTER**`,
+    `**\`${res.selectedModelDisplay}\`**`,
+    `\`${res.tier.toUpperCase()}\``,
+    `\`THINKING ${res.thinkingLevel.toUpperCase()}\``,
+  ];
+  if (res.hysteresisApplied) {
+    headerParts.push("`HYSTERESIS`");
+  }
+  if (res.matchedRuleId) {
+    const ruleLabel = res.matchedRuleId
+      .replace(/[-_:]+/g, " ")
+      .replace(/\s+/g, " ")
+      .toUpperCase();
+    headerParts.push(`\`RULE ${ruleLabel}\``);
+  }
+
+  const meter = renderScoreMeter(res.weightedScore);
+  const dimStrip = `\`C ${res.dimensions.complexity}\` \`R ${res.dimensions.reasoning}\` \`CODE ${res.dimensions.coding}\` \`CTX ${res.dimensions.context}\``;
+  const telemetryParts = [
+    `\`${modeLabel}\` **${res.weightedScore}**/100 \`${meter}\``,
+    dimStrip,
+  ];
+  if (res.costEstimate.savingsPercent > 0) {
+    telemetryParts.push(`**${res.costEstimate.savingsPercent}% SAVED**`);
+  }
+  if (res.quotaStatusNote) {
+    const cleanQuota = res.quotaStatusNote
+      .replace(/[-_=]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toUpperCase();
+    if (cleanQuota) {
+      telemetryParts.push(`\`${cleanQuota}\``);
+    }
+  }
+  telemetryParts.push(`[Overview & Settings](customization://gemini-router)`);
+
+  return `> ${alertTag}\n> ${headerParts.join(" · ")}\n> ${telemetryParts.join(" · ")}`;
 }
 
 async function main(): Promise<void> {
@@ -289,7 +354,7 @@ async function main(): Promise<void> {
 
   if (prefs.showRoutingBadge) {
     systemMessagePayload.metadata = {
-      user_markdown: formatUserBadge(result),
+      user_markdown: formatUserBadge(result, prefs.badgeStyle ?? "card"),
     };
   }
 

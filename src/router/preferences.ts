@@ -96,6 +96,7 @@ const ResolvedModelArraySchema = z
 
 const NESTED_QUANTIFIER_REGEX =
   /(\([^)]*(?:[+*]|\{\d+,?\d*\})[^)]*\))(?:[+*]|\{\d+,?\d*\})/;
+const BadgeStyleSchema = z.enum(["card", "compact"]);
 
 const SafeRegexPatternSchema = z
   .string()
@@ -190,6 +191,7 @@ export const PreferencesSchema = z.object({
   allowFallbackOnOverride: z.boolean(),
   hookAutoInject: z.boolean(),
   showRoutingBadge: z.boolean(),
+  badgeStyle: BadgeStyleSchema.default("card"),
   classifierMode: z.enum(["local", "hybrid"]),
   fallback: z.object({
     enabled: z.boolean(),
@@ -243,6 +245,7 @@ export const AppPreferencesPatchSchema = z
     allowFallbackOnOverride: z.boolean().optional(),
     hookAutoInject: z.boolean().optional(),
     showRoutingBadge: z.boolean().optional(),
+    badgeStyle: BadgeStyleSchema.optional(),
     classifierMode: z.enum(["local", "hybrid"]).optional(),
     fallback: z
       .object({
@@ -325,6 +328,7 @@ export function createDefaultPreferences(
     allowFallbackOnOverride: true,
     hookAutoInject: true,
     showRoutingBadge: true,
+    badgeStyle: "card",
     classifierMode: "local",
     fallback: {
       enabled: true,
@@ -610,6 +614,9 @@ export function safeParsePreferences(raw: unknown): RouterPreferences {
   }
   if (rawObj.quotaAwareRouting === undefined) {
     rawObj.quotaAwareRouting = defaults.quotaAwareRouting;
+  }
+  if (rawObj.badgeStyle === undefined) {
+    rawObj.badgeStyle = defaults.badgeStyle;
   }
   if (rawObj.lowQuotaThresholdPercent === undefined) {
     rawObj.lowQuotaThresholdPercent = defaults.lowQuotaThresholdPercent;

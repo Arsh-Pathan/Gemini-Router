@@ -6,16 +6,16 @@ All checks below were executed cleanly after final v2.1.0 edits in `c:\Users\Ars
 
 - `tsc --noEmit`: **0 errors**
 - `node build.mjs`:
-  - `scripts/mcp-server.mjs`: `1275.2 KB` (MCP server + Interactions executor + Live Catalog/Quota Sync + Updater + MCP Apps)
-  - `scripts/router-hook.mjs`: `148.5 KB` (slim `LightweightGeminiRouter` hook — zero `@google/genai` SDK dependency)
-  - `scripts/router-proxy.mjs`: `797.8 KB` (loopback Gemini HTTP routing proxy & SSE gateway)
-  - `assets/router-app.html`: `353.5 KB` (dynamic Antigravity-themed Settings & Tuning Studio with live quota & sync bar)
-  - `assets/router-card.html`: `308.6 KB` (self-contained inline routing card UI)
+  - `scripts/mcp-server.mjs`: `1276.0 KB` (MCP server + Interactions executor + Live Catalog/Quota Sync + Updater + MCP Apps)
+  - `scripts/router-hook.mjs`: `150.4 KB` (slim `LightweightGeminiRouter` hook — zero `@google/genai` SDK dependency)
+  - `scripts/router-proxy.mjs`: `798.4 KB` (loopback Gemini HTTP routing proxy & SSE gateway)
+  - `assets/router-app.html`: `360.5 KB` (dynamic Antigravity-themed Overview & Settings Studio with live quota, tier stack & sync bar)
+  - `assets/router-card.html`: `308.7 KB` (self-contained inline routing card UI)
 
 ## 2. Automated Test Suite (`npm test` / Vitest v3.2.7)
 
 - **Test Files**: `11 passed (11)`
-- **Tests**: `104 passed (104)`, `0` failed, `0` skipped
+- **Tests**: `105 passed (105)`, `0` failed, `0` skipped
 - **Duration**: `19.97s`
 
 | Test Suite | Tests | Scope Verified |
@@ -24,8 +24,8 @@ All checks below were executed cleanly after final v2.1.0 edits in `c:\Users\Ars
 | `tests/live-sync-and-updater.test.ts` | 9 passed | `agy models` 20-variant -> 8-model deduplication + unseen future model discovery, `agy usage` percentage/disabled parsing, automatic quota-aware skipping of exhausted `claude_gpt` bucket, `/v1beta/models` deprecated/embedding filtering, merged `all` sync, semver & GitHub `plugin.json` update checks, v1 legacy `allowedModels` & fallback migration |
 | `tests/overrides-and-prefs.test.ts` | 6 passed | Inline directives (`@model:`, `@tier:`, `@thinking:`, `@route:auto`), deprecated model substitution (`gemini-2.5-pro` -> `gemini-4-hydrogen`), override precedence, preference persistence, `freeTierOnly`, `blockedModels`, corrupted config recovery |
 | `tests/fallback.test.ts` | 5 passed | Retryable `429` exponential backoff + cascade, non-retryable `quota_exceeded` cascade, circuit breaker open/cooldown/half-open/close lifecycle, open-circuit skipping, `dryRun` + `simulateError` drills |
-| `tests/hook.test.ts` | 7 passed | Built `scripts/router-hook.mjs` subprocess execution, strict `PreInvocationHookResult` protojson with `gemini-4-hydrogen-low` + `GEMINI 4 HYDROGEN`, `< 200 KB` slim bundle assertion, `initialNumSteps` turn progression, oversized `> 2 MB` & malformed stdin fail-open `{}` |
-| `tests/mcp-server.test.ts` | 5 passed | Real `@modelcontextprotocol/sdk` stdio client against built `scripts/mcp-server.mjs`, tool discovery (`open_router_studio`, `sync_models`, `check_for_updates`, `manage_routing_rules`, `configure_budget`, `app_*` tools), `ui://` resource MIME + script syntax + dynamic catalog checks, structured `isError: true` on invalid inputs, path traversal rejection in `GEMINI_ROUTER_STUDIO_HTML` |
+| `tests/hook.test.ts` | 8 passed | Built `scripts/router-hook.mjs` subprocess execution, GFM Alert Card badge (`> [!TIP]`/`> [!NOTE]`/`> [!WARNING]`, 10-segment score meter, axis strip, settings link) & `compact` style toggle, `< 200 KB` slim bundle assertion, `initialNumSteps` turn progression, oversized `> 2 MB` & malformed stdin fail-open `{}` |
+| `tests/mcp-server.test.ts` | 5 passed | Real `@modelcontextprotocol/sdk` stdio client against built `scripts/mcp-server.mjs`, tool discovery (`open_router_studio`, `sync_models`, `check_for_updates`, `manage_routing_rules`, `configure_budget`, `app_*` tools), `ui://` resource MIME + script syntax + dynamic catalog + Overview analytics & `sel-badge-style` checks, structured `isError: true` on invalid inputs, path traversal rejection in `GEMINI_ROUTER_STUDIO_HTML` |
 | `tests/storage-concurrency.test.ts` | 8 passed | 20 concurrent `Promise.all` writes + multi-process spawned worker lock contention (`withFileLockSync`), stale dead-PID lock reaping, corrupt JSON quarantine, v1 -> v2 schema migration, literal `${PLUGIN_DATA}` rejection, API key/Bearer secret redaction, `NaN` analytics resilience |
 | `tests/executor-and-decision-api.test.ts` | 14 passed | Mocked `@google/genai` `interactions.create` asserting `maxRetries: 0` + `AbortSignal` + `timeout`, `interaction.status` verification, `xhigh -> high` retry reporting, `classifyApiError` coverage, `decision-api` Zod validation & recomputed `thinkingLevel` |
 | `tests/hysteresis-rules-budget.test.ts` | 14 passed | Multi-turn sticky momentum, short follow-up retention, explicit trivial interrupt reset, `stickyTurns` decay, `sessionTtlMs` expiry, dead-zone score margin hysteresis, priority declarative rules, `categoryRoutes` & `longContextThreshold`, custom `.mjs` router hook + timeout fail-open, ReDoS nested quantifier rejection, budget soft/hard downgrade, hard block, UTC daily/monthly rollover |
