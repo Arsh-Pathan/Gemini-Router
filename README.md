@@ -59,7 +59,7 @@ agy plugin install ./gemini-router
 - **Native Chat Alert Card & Live Overview Analytics**: `PreInvocation` renders a clean GFM alert card (`[!TIP]`, `[!NOTE]`, `[!WARNING]`) showing model, tier, thinking effort, 10-bar score meter, `C`/`R`/`CODE`/`CTX` pills, savings %, and live quota — paired with a real-time **Overview & Model** analytics dashboard inside Settings.
 - **Live Antigravity Catalog & Account Quota Auto-Sync (`v2.1.0`)**: Automatically syncs `agy models` (discovering newly released models dynamically) and `agy usage` quota buckets (`gemini`, `claude_gpt`), skipping exhausted (`0%` / `disabled`) providers automatically.
 - **GitHub Self-Updater & Interactive Studio**: Checks `Arsh-Pathan/gemini-router` for updates (`check_for_updates`), switches smoothly between Dark/Obsidian and Light Antigravity themes, and refreshes telemetry every 15s.
-- **High-Precision 4-Axis Classifier (`95.83%` Accuracy)**: Linear CommonMark code/prose scanning, CJK token calibration, negation/quoted-text immunity, Peak-Escalation Guard, and `0%` severe `deep -> lite` under-routing across the 120-prompt benchmark.
+- **High-Precision 4-Axis Classifier (`95.83%` Accuracy, Up to `62.5%–87.5%` Cost Savings)**: Linear CommonMark code/prose scanning, CJK token calibration, negation/quoted-text immunity, Peak-Escalation Guard, and `0%` severe `deep -> lite` under-routing across the 120-prompt benchmark (`40.2%` average savings on Antigravity Live; `47.8%` on Gemini API).
 - **Session Hysteresis, Rules & Spend Guardrails**: Multi-turn tier momentum, priority regex rules, CCR-style category routes (`background`, `think`, `longContext`, `webSearch`, `code`), custom `.mjs` hooks, and daily/monthly USD budget limits.
 - **Circuit Breakers & Local HTTP Proxy**: Jittered retry cascades, cross-process single-flight half-open probe leases, advisory file locking, corrupt JSON quarantine, and an optional loopback Gemini gateway (`scripts/router-proxy.mjs` on `127.0.0.1:8787`).
 
@@ -71,9 +71,13 @@ agy plugin install ./gemini-router
 | :---: | :---: |
 | ![Gemini Router Settings Overview (Dark)](docs/screenshots/settings-general-dark.png) | ![Gemini Router Scoring and Tuning (Dark)](docs/screenshots/settings-tuning-dark.png) |
 
-| Usage & Analytics (Light) | Inline Routing Card |
+| Live Quota & Circuit Health (Dark) | Usage & Analytics (Light) |
 | :---: | :---: |
-| ![Gemini Router Usage and Analytics (Light)](docs/screenshots/settings-analytics-light.png) | ![Gemini Router Inline Routing Card](docs/screenshots/inline-card-dark.png) |
+| ![Gemini Router Quota and Circuit Health (Dark)](docs/screenshots/settings-fallback-dark.png) | ![Gemini Router Usage and Analytics (Light)](docs/screenshots/settings-analytics-light.png) |
+
+| Inline Routing Card (MCP App) |
+| :---: |
+| ![Gemini Router Inline Routing Card](docs/screenshots/inline-card-dark.png) |
 
 ---
 

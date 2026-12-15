@@ -34,6 +34,15 @@ deep          | 0             | 0             | 0             | 30
 | `frontier` | 30 | `1.0000` | `0.8333` | `0.9091` |
 | `deep` | 30 | `1.0000` | `1.0000` | `1.0000` |
 
+## Verified Cost Savings vs. Always Running `GEMINI 4 CARBON`
+
+Measured across the 120-prompt benchmark dataset under the default `balanced` preset:
+
+| Catalog Mode | Overall Avg Savings | `lite` Avg Savings | `balanced` Avg Savings | `frontier` Avg Savings | `deep` Avg Savings |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Antigravity Live (`antigravity`, default)** | **40.2%** | **62.5%** | **62.5%** | **25.0%** | **0.0%** |
+| **Gemini Developer API (`gemini-api`)** | **47.8%** | **87.5%** | **62.5%** | **28.8%** | **0.0%** |
+
 ## Coverage Categories Included
 
 - **Lightweight & Conversational (`lite`)**: greetings, short translations, definitions, date/unit lookups, simple regex/formatting questions.
