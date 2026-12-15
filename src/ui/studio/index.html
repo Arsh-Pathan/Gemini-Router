@@ -1,14 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="gemini-models" content="GEMINI 4 NEON, GEMINI 4 CARBON, GEMINI 4 HYDROGEN" />
   <title>Gemini Router Settings</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&display=swap" rel="stylesheet" />
   <!-- INLINE_CSS -->
 </head>
 <body>
@@ -26,19 +22,17 @@
           <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18q-.425 0-.712-.288T3 17t.288-.712T4 16h16q.425 0 .713.288T21 17t-.288.713T20 18zm0-5q-.425 0-.712-.288T3 12t.288-.712T4 11h16q.425 0 .713.288T21 12t-.288.713T20 13zm0-5q-.425 0-.712-.288T3 7t.288-.712T4 6h16q.425 0 .713.288T21 7t-.288.713T20 8z"/></svg>
         </button>
         <div class="brand-lockup">
-          <span class="sparkle-orb" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="20" height="20">
-              <defs>
-                <linearGradient id="st-gemini-spec" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ff7769" />
-                  <stop offset="30%" stop-color="#fbbc04" />
-                  <stop offset="65%" stop-color="#24c1e0" />
-                  <stop offset="100%" stop-color="#4285f4" />
-                </linearGradient>
-              </defs>
-              <path d="M24 0C24 13.255 13.255 24 0 24C13.255 24 24 34.745 24 48C24 34.745 34.745 24 48 24C34.745 24 24 13.255 24 0Z" fill="url(#st-gemini-spec)" />
-            </svg>
-          </span>
+          <svg class="topbar-arch" viewBox="0 0 256 256" width="22" height="22" aria-hidden="true">
+            <defs>
+              <linearGradient id="st-arch-g" x1="36" y1="210" x2="220" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#4285F4" />
+                <stop offset="36%" stop-color="#EA4335" />
+                <stop offset="68%" stop-color="#FBBC05" />
+                <stop offset="100%" stop-color="#34A853" />
+              </linearGradient>
+            </defs>
+            <path d="M 52 220 C 74 220, 92 118, 128 118 C 164 118, 182 220, 204 220 C 218 220, 222 204, 211 174 C 188 114, 162 28, 128 28 C 94 28, 68 114, 45 174 C 34 204, 38 220, 52 220 Z" fill="url(#st-arch-g)" />
+          </svg>
           <span class="crumb-title">Gemini Router</span>
           <span class="crumb-sub">Settings &amp; Telemetry</span>
         </div>
@@ -198,7 +192,7 @@
                       </span>
                       <strong>Speed First</strong>
                     </div>
-                    <span>Favors lower thinking &amp; Gemini 4 Hydrogen</span>
+                    <span>Favors lower thinking &amp; GEMINI 4 HYDROGEN</span>
                   </button>
                   <button type="button" class="preset-card" data-preset="cost-saver">
                     <div class="preset-head">
@@ -216,7 +210,7 @@
                       </span>
                       <strong>Quality First</strong>
                     </div>
-                    <span>Escalates earlier to Gemini 4 Neon &amp; Carbon</span>
+                    <span>Escalates earlier to GEMINI 4 NEON &amp; GEMINI 4 CARBON</span>
                   </button>
                 </div>
               </div>
@@ -250,7 +244,7 @@
                         <input type="checkbox" class="ag-switch" id="chk-quota-aware" checked />
                       </label>
                       <label class="setting-row">
-                        <span><strong>Free Tier Only</strong><small>Constrain auto routing to free-tier eligible models (Gemini 4 Hydrogen / Flash Lite)</small></span>
+                        <span><strong>Free Tier Only</strong><small>Constrain auto routing to free-tier eligible models (GEMINI 4 HYDROGEN / Flash Lite)</small></span>
                         <input type="checkbox" class="ag-switch" id="chk-free-tier" />
                       </label>
                       <label class="setting-row">
@@ -273,7 +267,7 @@
                         <input type="checkbox" class="ag-switch" id="chk-fallback-ovr" checked />
                       </label>
                       <label class="setting-row">
-                        <span><strong>Hybrid Classifier (Gemini Decision 1)</strong><small>Refine borderline prompts via v1beta Decisions API when GEMINI_API_KEY is set</small></span>
+                        <span><strong>Hybrid Classifier (GEMINI DECISION 1)</strong><small>Refine borderline prompts via v1beta Decisions API when GEMINI_API_KEY is set</small></span>
                         <input type="checkbox" class="ag-switch" id="chk-hybrid-cls" />
                       </label>
                     </div>
@@ -514,7 +508,7 @@
             <div class="panel-body">
               <header class="sec-header">
                 <h1>Usage &amp; Analytics</h1>
-                <p>Track routed prompt distribution, fallback rate, and estimated savings vs. Gemini 4 Carbon.</p>
+                <p>Track routed prompt distribution, fallback rate, and estimated savings vs. GEMINI 4 CARBON.</p>
               </header>
 
               <div class="kpi-grid">

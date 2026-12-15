@@ -166,7 +166,7 @@ function formatTitleCase(value: string): string {
 }
 
 function formatUpperNoHyphens(value: string): string {
-  return formatTitleCase(value);
+  return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
 }
 
 function setSaveBadge(label: string, isError = false) {
@@ -241,7 +241,9 @@ function switchSection(name: "general" | "tuning" | "fallback" | "analytics") {
     tab.tabIndex = selected ? 0 : -1;
     if (selected) {
       activeTab = tab;
-      tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (window.innerWidth <= 780) {
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     }
   }
   updateNavPin(activeTab);
@@ -302,9 +304,9 @@ function renderDiagnosticClassification(
   const variantTag = c.agyVariantId ? ` (${c.agyVariantId})` : "";
   line1.textContent = `Result: ${formatUpperNoHyphens(
     c.selectedModelDisplay
-  )}${variantTag} · Tier ${formatUpperNoHyphens(c.tier)} · Thinking ${formatUpperNoHyphens(
+  )}${variantTag} · Tier ${formatTitleCase(c.tier)} · Thinking ${formatTitleCase(
     c.thinkingLevel
-  )} · Subagent ${formatUpperNoHyphens(c.subagentTarget)}`;
+  )} · Subagent ${formatTitleCase(c.subagentTarget)}`;
 
   const line2 = document.createElement("div");
   line2.className = "muted-xs mono";
@@ -400,8 +402,8 @@ function renderDynamicModelRows(
     sub.className = "model-sub";
     const exhausted = isModelQuotaExhausted(m, state);
     sub.textContent = exhausted
-      ? `${m.description ?? m.tier} · Quota Exhausted`
-      : (m.description ?? `Tier: ${formatUpperNoHyphens(m.tier)}`);
+      ? `${m.description ?? formatTitleCase(m.tier)} · Quota Exhausted`
+      : (m.description ?? `Tier: ${formatTitleCase(m.tier)}`);
 
     textWrap.append(title, sub);
     left.append(badge, textWrap);
@@ -412,8 +414,8 @@ function renderDynamicModelRows(
     const tag = document.createElement("span");
     tag.className = "tier-tag";
     tag.textContent = exhausted
-      ? `${formatUpperNoHyphens(m.tier)} · 0%`
-      : formatUpperNoHyphens(m.tier);
+      ? `${formatTitleCase(m.tier)} · 0%`
+      : formatTitleCase(m.tier);
 
     const check = document.createElement("span");
     check.className = "row-check";
@@ -523,7 +525,7 @@ function renderOverviewAnalytics(state: StudioState) {
     const syncTime = state.catalogMeta.fetchedAt
       ? `synced ${new Date(state.catalogMeta.fetchedAt).toLocaleTimeString()}`
       : "built-in defaults";
-    const statusText = `${state.catalogMeta.count} models active (${formatUpperNoHyphens(
+    const statusText = `${state.catalogMeta.count} models active (${formatTitleCase(
       state.catalogMeta.source
     )} · ${syncTime}) · auto-refresh 15s`;
     ovStatus.textContent = statusText;
@@ -541,9 +543,9 @@ function renderOverviewAnalytics(state: StudioState) {
   if (!latest) {
     lastEl.textContent = "Waiting for first routed turn...";
   } else {
-    const tierPart = latest.tier ? ` · ${formatUpperNoHyphens(latest.tier)}` : "";
+    const tierPart = latest.tier ? ` · ${formatTitleCase(latest.tier)}` : "";
     const thinkPart = latest.thinkingLevel
-      ? ` · Think ${formatUpperNoHyphens(latest.thinkingLevel)}`
+      ? ` · Think ${formatTitleCase(latest.thinkingLevel)}`
       : "";
     lastEl.textContent = `Last turn: ${formatUpperNoHyphens(
       latest.executedModel
@@ -633,7 +635,7 @@ function renderState(state: StudioState) {
     const syncTime = state.catalogMeta.fetchedAt
       ? `synced ${new Date(state.catalogMeta.fetchedAt).toLocaleTimeString()}`
       : "built-in defaults";
-    metaEl.textContent = `${state.catalogMeta.count} models active (${formatUpperNoHyphens(
+    metaEl.textContent = `${state.catalogMeta.count} models active (${formatTitleCase(
       state.catalogMeta.source
     )} · ${syncTime}).`;
   }
@@ -650,7 +652,7 @@ function renderState(state: StudioState) {
       )
     : "Auto Routing";
   $("nav-active-target").textContent = activeLabel;
-  $("nav-preset-chip").textContent = formatUpperNoHyphens(p.preset);
+  $("nav-preset-chip").textContent = formatTitleCase(p.preset);
 
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".preset-card")) {
     btn.classList.toggle("selected", btn.dataset.preset === p.preset);
@@ -706,8 +708,8 @@ function renderState(state: StudioState) {
     const sub = document.createElement("small");
     const exhausted = isModelQuotaExhausted(m, state);
     sub.textContent = exhausted
-      ? `Tier: ${formatUpperNoHyphens(m.tier)} · Quota Exhausted`
-      : `Tier: ${formatUpperNoHyphens(m.tier)}`;
+      ? `Tier: ${formatTitleCase(m.tier)} · Quota Exhausted`
+      : `Tier: ${formatTitleCase(m.tier)}`;
     left.append(strong, sub);
 
     const toggle = document.createElement("input");
@@ -789,8 +791,8 @@ function renderState(state: StudioState) {
     stateEl.className = `mono ${exhausted ? "quota-bad" : `state-${rec.state}`}`;
     const stateStrong = document.createElement("strong");
     stateStrong.textContent = exhausted
-      ? `Quota 0% · ${formatUpperNoHyphens(rec.state)}`
-      : formatUpperNoHyphens(rec.state);
+      ? `Quota 0% · ${formatTitleCase(rec.state)}`
+      : formatTitleCase(rec.state);
     stateEl.appendChild(stateStrong);
 
     row.append(info, stateEl);
@@ -861,7 +863,7 @@ function renderState(state: StudioState) {
       const tdTier = document.createElement("td");
       tdTier.dataset.label = "Tier";
       tdTier.className = "mono";
-      tdTier.textContent = item.tier ? formatUpperNoHyphens(item.tier) : "—";
+      tdTier.textContent = item.tier ? formatTitleCase(item.tier) : "—";
       const tdScore = document.createElement("td");
       tdScore.dataset.label = "Score";
       tdScore.className = "mono";
@@ -874,7 +876,7 @@ function renderState(state: StudioState) {
       tdSource.dataset.label = "Source";
       const pill = document.createElement("span");
       pill.className = "source-pill mono";
-      pill.textContent = item.source ? formatUpperNoHyphens(item.source) : "Auto";
+      pill.textContent = item.source ? formatTitleCase(item.source) : "Auto";
       tdSource.appendChild(pill);
       tr.append(tdPrompt, tdModel, tdTier, tdScore, tdSav, tdSource);
       tbody.appendChild(tr);

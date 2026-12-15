@@ -49,6 +49,10 @@ function formatTitleCase(value: string): string {
     .join(" ");
 }
 
+function formatUpperNoHyphens(value: string): string {
+  return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
+}
+
 function applyTheme(ctx: ReturnType<App["getHostContext"]>) {
   if (!ctx) return;
   if (ctx.theme) applyDocumentTheme(ctx.theme);
@@ -60,11 +64,11 @@ function render(c: CardResult) {
   pill.textContent = formatTitleCase(c.tier);
   pill.className = `tier-pill tier-${c.tier}`;
 
-  $("model-title").textContent = formatTitleCase(
+  $("model-title").textContent = formatUpperNoHyphens(
     c.selectedModelDisplay || c.selectedModel
   );
   const variantLabel = c.agyVariantId
-    ? ` · ${formatTitleCase(c.agyVariantId)}`
+    ? ` · ${formatUpperNoHyphens(c.agyVariantId)}`
     : "";
   $("model-sub").textContent = c.overrideApplied
     ? `Override ${formatTitleCase(c.overrideSource)}${variantLabel}`
@@ -87,7 +91,7 @@ function render(c: CardResult) {
   $("rationale-text").textContent = c.rationale;
   const fbText =
     c.fallbackChain.length > 0
-      ? `Fallback: ${c.fallbackChain.map(formatTitleCase).join(" → ")}`
+      ? `Fallback: ${c.fallbackChain.map(formatUpperNoHyphens).join(" → ")}`
       : "Fallback: Disabled";
   const quotaSuffix = c.quotaStatusNote
     ? ` · Quota: ${formatTitleCase(c.quotaStatusNote)}`

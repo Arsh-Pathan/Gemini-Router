@@ -108,7 +108,9 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("nav-active-pin");
         expect("text" in first && first.text).toContain("model-class-badge");
         expect("text" in first && first.text).toContain("gfd-expandable");
-        expect("text" in first && first.text).toContain("family=Google+Sans");
+        expect("text" in first && first.text).toContain("topbar-arch");
+        expect("text" in first && first.text).not.toContain("fonts.googleapis.com");
+        expect("text" in first && first.text).not.toContain("fonts.gstatic.com");
         expect("text" in first && first.text).not.toContain("composer-pill");
         expect("text" in first && first.text).not.toContain("right-drawer");
         const scriptMatch = ("text" in first ? first.text : "").match(
@@ -131,7 +133,8 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in cardFirst && cardFirst.text).toContain("color-scheme");
         expect("text" in cardFirst && cardFirst.text).toContain("card-arch");
         expect("text" in cardFirst && cardFirst.text).toContain("card-glow");
-        expect("text" in cardFirst && cardFirst.text).toContain("family=Google+Sans");
+        expect("text" in cardFirst && cardFirst.text).not.toContain("fonts.googleapis.com");
+        expect("text" in cardFirst && cardFirst.text).not.toContain("fonts.gstatic.com");
         const cardScript = ("text" in cardFirst ? cardFirst.text : "").match(
           /<script>([\s\S]*)<\/script>/
         );

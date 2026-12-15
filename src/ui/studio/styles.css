@@ -112,10 +112,10 @@
     --ag-scrollbar-track: light-dark(#eef1f6, #080a10);
   }
 
-  --ag-font-display: "Google Sans", sans-serif;
-  --ag-font: "Google Sans", sans-serif;
-  --ag-font-ui: "Google Sans", sans-serif;
-  --ag-mono: "Google Sans", sans-serif;
+  --ag-font-display: var(--font-sans, "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --ag-font: var(--font-sans, "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --ag-font-ui: var(--font-sans, "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --ag-mono: var(--font-mono, "Google Sans", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
 
   accent-color: var(--ag-primary);
   scrollbar-color: var(--ag-scrollbar-thumb) var(--ag-scrollbar-track);
@@ -326,16 +326,9 @@ select:focus-visible,
   min-width: 0;
 }
 
-.sparkle-orb {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ag-pill);
-  border: 1px solid var(--ag-line);
-  display: grid;
-  place-items: center;
+.topbar-arch {
   flex: none;
-  filter: drop-shadow(0 0 10px rgba(66, 133, 244, 0.3));
+  filter: drop-shadow(0 0 8px rgba(66, 133, 244, 0.28));
 }
 
 .crumb-title {
@@ -447,12 +440,15 @@ select:focus-visible,
   padding: 16px 12px;
   background: var(--ag-surface);
   backdrop-filter: blur(18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .nav-tablist {
   position: relative;
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: 6px;
 }
 
