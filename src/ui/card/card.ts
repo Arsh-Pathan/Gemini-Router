@@ -37,8 +37,16 @@ function $(id: string): HTMLElement {
   return el;
 }
 
-function formatUpperNoHyphens(value: string): string {
-  return value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ").toUpperCase();
+function formatTitleCase(value: string): string {
+  const cleaned = value.trim().replace(/[-_]+/g, " ").replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  return cleaned
+    .split(" ")
+    .map((word) => {
+      if (/^(ai|api|usd|tok|mcp|agy)$/i.test(word)) return word.toUpperCase();
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(" ");
 }
 
 function applyTheme(ctx: ReturnType<App["getHostContext"]>) {
@@ -49,26 +57,26 @@ function applyTheme(ctx: ReturnType<App["getHostContext"]>) {
 
 function render(c: CardResult) {
   const pill = $("tier-pill");
-  pill.textContent = formatUpperNoHyphens(c.tier);
+  pill.textContent = formatTitleCase(c.tier);
   pill.className = `tier-pill tier-${c.tier}`;
 
-  $("model-title").textContent = formatUpperNoHyphens(
+  $("model-title").textContent = formatTitleCase(
     c.selectedModelDisplay || c.selectedModel
   );
   const variantLabel = c.agyVariantId
-    ? ` · ${formatUpperNoHyphens(c.agyVariantId)}`
+    ? ` · ${formatTitleCase(c.agyVariantId)}`
     : "";
   $("model-sub").textContent = c.overrideApplied
-    ? `OVERRIDE ${formatUpperNoHyphens(c.overrideSource)}${variantLabel}`
-    : `ANTIGRAVITY AUTO ROUTED${variantLabel}`;
+    ? `Override ${formatTitleCase(c.overrideSource)}${variantLabel}`
+    : `Antigravity Auto Routed${variantLabel}`;
 
   $("savings-val").textContent =
     c.costEstimate.savingsPercent > 0 ? `-${c.costEstimate.savingsPercent}%` : "0%";
 
-  $("meta-score").textContent = `SCORE: ${c.weightedScore}/100`;
-  $("meta-thinking").textContent = `THINKING EFFORT: ${formatUpperNoHyphens(c.thinkingLevel)}`;
-  $("meta-subagent").textContent = `SUBAGENT: ${formatUpperNoHyphens(c.subagentTarget)}`;
-  $("meta-tokens").textContent = `CONTEXT: ~${c.totalContextTokens.toLocaleString()} TOK`;
+  $("meta-score").textContent = `Score: ${c.weightedScore}/100`;
+  $("meta-thinking").textContent = `Thinking: ${formatTitleCase(c.thinkingLevel)}`;
+  $("meta-subagent").textContent = `Subagent: ${formatTitleCase(c.subagentTarget)}`;
+  $("meta-tokens").textContent = `Context: ~${c.totalContextTokens.toLocaleString()} tok`;
 
   for (const axis of ["complexity", "reasoning", "coding", "context"] as const) {
     const val = Math.max(0, Math.min(100, c.dimensions[axis]));
@@ -79,10 +87,10 @@ function render(c: CardResult) {
   $("rationale-text").textContent = c.rationale;
   const fbText =
     c.fallbackChain.length > 0
-      ? `FALLBACK: ${c.fallbackChain.map(formatUpperNoHyphens).join(" → ")}`
-      : "FALLBACK: DISABLED";
+      ? `Fallback: ${c.fallbackChain.map(formatTitleCase).join(" → ")}`
+      : "Fallback: Disabled";
   const quotaSuffix = c.quotaStatusNote
-    ? ` · QUOTA: ${formatUpperNoHyphens(c.quotaStatusNote)}`
+    ? ` · Quota: ${formatTitleCase(c.quotaStatusNote)}`
     : "";
   $("fallback-text").textContent = `${fbText}${quotaSuffix}`;
 }
@@ -90,7 +98,7 @@ function render(c: CardResult) {
 app.ontoolinput = ({ arguments: args }) => {
   const p = typeof args?.prompt === "string" ? args.prompt : "";
   if (p) {
-    $("model-sub").textContent = `ROUTING: "${p.slice(0, 60)}${p.length > 60 ? "..." : ""}"`;
+    $("model-sub").textContent = `Routing: "${p.slice(0, 60)}${p.length > 60 ? "..." : ""}"`;
   }
 };
 

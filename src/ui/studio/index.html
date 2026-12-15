@@ -1,52 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="gemini-models" content="GEMINI 4 NEON, GEMINI 4 CARBON, GEMINI 4 HYDROGEN" />
   <title>Gemini Router Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:opsz,wght@17..18,400..700&display=swap" rel="stylesheet" />
   <!-- INLINE_CSS -->
 </head>
 <body>
   <div class="settings-shell">
-    <!-- Slim 46px Antigravity Settings Topbar -->
+    <!-- Atmospheric Cosmic Radiance Engine -->
+    <div class="gfd-backdrop" aria-hidden="true">
+      <div class="gfd-glow-primary"></div>
+      <div class="gfd-glow-secondary"></div>
+    </div>
+
+    <!-- Floating Glass Topbar (Material 3 + Futuristic Dark) -->
     <header class="ag-topbar">
       <div class="topbar-left">
-        <svg class="topbar-arch" viewBox="0 0 256 256" width="22" height="22" aria-hidden="true">
-          <defs>
-            <linearGradient id="st-arch-g" x1="36" y1="210" x2="220" y2="38" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#4285F4" />
-              <stop offset="36%" stop-color="#EA4335" />
-              <stop offset="68%" stop-color="#FBBC05" />
-              <stop offset="100%" stop-color="#34A853" />
-            </linearGradient>
-          </defs>
-          <path d="M 52 220 C 74 220, 92 118, 128 118 C 164 118, 182 220, 204 220 C 218 220, 222 204, 211 174 C 188 114, 162 28, 128 28 C 94 28, 68 114, 45 174 C 34 204, 38 220, 52 220 Z" fill="url(#st-arch-g)" />
-        </svg>
-        <span class="crumb-title">GEMINI ROUTER</span>
-        <span class="crumb-sub">Settings &amp; Tuning</span>
+        <button type="button" id="btn-nav-drawer" class="gfd-icon-circle nav-drawer-trigger" aria-label="Toggle navigation drawer" aria-expanded="false" title="Toggle navigation">
+          <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18q-.425 0-.712-.288T3 17t.288-.712T4 16h16q.425 0 .713.288T21 17t-.288.713T20 18zm0-5q-.425 0-.712-.288T3 12t.288-.712T4 11h16q.425 0 .713.288T21 12t-.288.713T20 13zm0-5q-.425 0-.712-.288T3 7t.288-.712T4 6h16q.425 0 .713.288T21 7t-.288.713T20 8z"/></svg>
+        </button>
+        <div class="brand-lockup">
+          <span class="sparkle-orb" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="20" height="20">
+              <defs>
+                <linearGradient id="st-gemini-spec" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ff7769" />
+                  <stop offset="30%" stop-color="#fbbc04" />
+                  <stop offset="65%" stop-color="#24c1e0" />
+                  <stop offset="100%" stop-color="#4285f4" />
+                </linearGradient>
+              </defs>
+              <path d="M24 0C24 13.255 13.255 24 0 24C13.255 24 24 34.745 24 48C24 34.745 34.745 24 48 24C34.745 24 24 13.255 24 0Z" fill="url(#st-gemini-spec)" />
+            </svg>
+          </span>
+          <span class="crumb-title">Gemini Router</span>
+          <span class="crumb-sub">Settings &amp; Telemetry</span>
+        </div>
       </div>
 
       <div class="topbar-right">
-        <span id="save-badge" class="save-badge">READY</span>
-        <button type="button" id="btn-sync-live" class="top-pill" title="Sync live models & account quota via agy CLI">Sync Live</button>
+        <span id="save-badge" class="save-badge">Ready</span>
+        <button type="button" id="btn-sync-live" class="top-pill" title="Sync live models &amp; account quota via agy CLI">
+          <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-2h2.75l-.4-.35q-1.225-1.225-1.787-2.662T4 12.05q0-2.775 1.663-4.937T10 4.25v2.1Q8.2 7 7.1 8.563T6 12.05q0 1.125.425 2.188T7.75 16.2l.25.25V14h2v6zm10-.25v-2.1q1.8-.65 2.9-2.212T18 11.95q0-1.125-.425-2.187T16.25 7.8L16 7.55V10h-2V4h6v2h-2.75l.4.35q1.225 1.225 1.788 2.663T20 11.95q0 2.775-1.662 4.938T14 19.75"/></svg>
+          <span>Sync</span>
+        </button>
         <button type="button" id="btn-check-update" class="top-pill mono" title="Check GitHub for plugin updates">v2.1.0</button>
         <button type="button" id="btn-theme-cycle" class="top-pill" title="Cycle color scheme (Auto / Dark / Light)">
-          <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" /><path d="M8 1.5v1.3M8 13.2v1.3M1.5 8h1.3M13.2 8h1.3M3.4 3.4l.9.9M11.7 11.7l.9.9M12.6 3.4l-.9.9M4.3 11.7l-.9.9" /></svg>
-          <span id="theme-label">AUTO</span>
+          <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21q-3.775 0-6.387-2.613T3 12q0-3.45 2.25-5.988T11 3.05q.325-.05.575.088t.4.362t.163.525t-.188.575q-.425.65-.638 1.375T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q.775 0 1.538-.225t1.362-.625q.275-.175.563-.162t.512.137q.25.125.388.375t.087.6q-.35 3.45-2.937 5.725T12 21m0-2q2.2 0 3.95-1.213t2.55-3.162q-.5.125-1 .2t-1 .075q-3.075 0-5.238-2.163T9.1 7.5q0-.5.075-1t.2-1q-1.95.8-3.163 2.55T5 12q0 2.9 2.05 4.95T12 19m-.25-6.75"/></svg>
+          <span id="theme-label">Auto</span>
         </button>
-        <button type="button" id="btn-reset-defaults" class="top-pill">Reset Defaults</button>
+        <button type="button" id="btn-reset-defaults" class="top-pill">Reset</button>
       </div>
     </header>
 
-    <!-- Two-Pane Antigravity Settings Workspace -->
+    <!-- Multi-Pane Material 3 + Futuristic Dark Workspace -->
     <div class="settings-body">
-      <nav class="settings-nav" aria-label="Settings Sections">
+      <nav id="settings-nav" class="settings-nav" aria-label="Settings Sections">
         <div role="tablist" aria-label="Gemini Router Settings" class="nav-tablist">
-          <button type="button" role="tab" id="tab-general" aria-selected="true" tabindex="0">Overview &amp; Model</button>
-          <button type="button" role="tab" id="tab-tuning" aria-selected="false" tabindex="-1">Scoring &amp; Tuning</button>
-          <button type="button" role="tab" id="tab-fallback" aria-selected="false" tabindex="-1">Fallback &amp; Health</button>
-          <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">Usage &amp; Analytics</button>
+          <span class="nav-active-pin" id="nav-active-pin" aria-hidden="true"></span>
+          <button type="button" role="tab" id="tab-general" aria-selected="true" tabindex="0">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.45 15.5q.6.6 1.55.588t1.4-.688l4.225-6.325q.225-.35-.062-.638t-.638-.062L10.6 12.6q-.675.45-.712 1.375t.562 1.525M12 4q.9 0 1.775.15t1.7.475q.4.15.85.563t.25.787t-.9.5t-1.125-.025q-.625-.225-1.262-.337T12 6Q8.675 6 6.337 8.338T4 14q0 1.05.288 2.075T5.1 18h13.8q.575-.95.838-1.975T20 13.9q0-.65-.113-1.275T19.55 11.4q-.15-.425-.05-.825t.45-.675q.325-.25.713-.15t.537.45q.375.875.575 1.788T22 13.85q.025 1.425-.325 2.725T20.65 19.05q-.275.45-.75.7t-1 .25H5.1q-.525 0-1-.25t-.75-.7q-.65-1.125-1-2.387T2 14q0-2.075.788-3.887t2.15-3.175t3.187-2.15T12 4m.175 7.825"/></svg>
+            <span>Overview &amp; Model</span>
+          </button>
+          <button type="button" role="tab" id="tab-tuning" aria-selected="false" tabindex="-1">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21q-.425 0-.712-.288T11 20v-4q0-.425.288-.712T12 15t.713.288T13 16v1h7q.425 0 .713.288T21 18t-.288.713T20 19h-7v1q0 .425-.288.713T12 21m-8-2q-.425 0-.712-.288T3 18t.288-.712T4 17h4q.425 0 .713.288T9 18t-.288.713T8 19zm4-4q-.425 0-.712-.288T7 14v-1H4q-.425 0-.712-.288T3 12t.288-.712T4 11h3v-1q0-.425.288-.712T8 9t.713.288T9 10v4q0 .425-.288.713T8 15m4-2q-.425 0-.712-.288T11 12t.288-.712T12 11h8q.425 0 .713.288T21 12t-.288.713T20 13zm4-4q-.425 0-.712-.288T15 8V4q0-.425.288-.712T16 3t.713.288T17 4v1h3q.425 0 .713.288T21 6t-.288.713T20 7h-3v1q0 .425-.288.713T16 9M4 7q-.425 0-.712-.288T3 6t.288-.712T4 5h8q.425 0 .713.288T13 6t-.288.713T12 7z"/></svg>
+            <span>Scoring &amp; Tuning</span>
+          </button>
+          <button type="button" role="tab" id="tab-fallback" aria-selected="false" tabindex="-1">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.9q-.175 0-.325-.025t-.3-.075Q8 20.675 6 17.637T4 11.1V6.375q0-.625.363-1.125t.937-.725l6-2.25q.35-.125.7-.125t.7.125l6 2.25q.575.225.938.725T20 6.375V11.1q0 3.5-2 6.538T12.625 21.8q-.15.05-.3.075T12 21.9m0-2q2.6-.825 4.3-3.3t1.7-5.5V6.375l-6-2.25l-6 2.25V11.1q0 3.025 1.7 5.5t4.3 3.3"/></svg>
+            <span>Fallback &amp; Health</span>
+          </button>
+          <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1">
+            <svg class="m3-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12q-.425 0-.712.288T7 13v3q0 .425.288.713T8 17t.713-.288T9 16v-3q0-.425-.288-.712T8 12m8-5q-.425 0-.712.288T15 8v8q0 .425.288.713T16 17t.713-.288T17 16V8q0-.425-.288-.712T16 7m-4 7q-.425 0-.712.288T11 15v1q0 .425.288.713T12 17t.713-.288T13 16v-1q0-.425-.288-.712T12 14m-7 7q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm0-2h14V5H5zM5 5v14z"/></svg>
+            <span>Usage &amp; Analytics</span>
+          </button>
+        </div>
+
+        <div class="nav-footer-card">
+          <div class="nav-footer-label mono">System Status</div>
+          <div id="nav-active-target" class="nav-footer-value">Auto Routing</div>
+          <div id="nav-preset-chip" class="nav-footer-sub mono">Balanced</div>
         </div>
       </nav>
 
@@ -54,437 +93,506 @@
         <div class="settings-inner">
           <!-- SECTION 1: OVERVIEW & MODEL -->
           <section id="sec-general" role="tabpanel" aria-labelledby="tab-general" tabindex="0">
-            <header class="sec-header">
-              <h1>Overview &amp; Model Selection</h1>
-              <p>Live routing analytics, active overrides, synced Antigravity models, presets, and hook behavior.</p>
-            </header>
+            <div class="panel-body">
+              <header class="sec-header">
+                <h1>Overview &amp; Model Selection</h1>
+                <p>Routing telemetry, active overrides, synced Antigravity catalog, presets, and hook behavior.</p>
+              </header>
 
-            <div class="setting-card overview-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Routing Overview</h2>
-                  <p id="ov-sync-status">Live routing telemetry · auto-refresh 15s</p>
+              <div class="setting-card overview-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Routing Overview</h2>
+                    <p id="ov-sync-status">Routing telemetry · auto-refresh 15s</p>
+                  </div>
+                  <button type="button" id="btn-goto-analytics" class="btn-secondary">Full Analytics →</button>
                 </div>
-                <button type="button" id="btn-goto-analytics" class="btn-secondary">Full Analytics →</button>
-              </div>
-              <div class="kpi-grid compact-kpis">
-                <div class="kpi-card">
-                  <span>ROUTED TURNS</span>
-                  <strong id="ov-kpi-total" class="mono">0</strong>
+                <div class="kpi-grid compact-kpis">
+                  <div class="kpi-card">
+                    <span>Routed Turns</span>
+                    <strong id="ov-kpi-total" class="mono">0</strong>
+                  </div>
+                  <div class="kpi-card">
+                    <span>Est. Savings</span>
+                    <strong id="ov-kpi-savings" class="mono accent-cyan">0%</strong>
+                  </div>
+                  <div class="kpi-card">
+                    <span>Avg Score</span>
+                    <strong id="ov-kpi-score" class="mono">0/100</strong>
+                  </div>
+                  <div class="kpi-card">
+                    <span>Account Quota</span>
+                    <strong id="ov-kpi-quota" class="mono">—</strong>
+                  </div>
                 </div>
-                <div class="kpi-card">
-                  <span>EST. SAVINGS</span>
-                  <strong id="ov-kpi-savings" class="mono good">0%</strong>
-                </div>
-                <div class="kpi-card">
-                  <span>AVG SCORE</span>
-                  <strong id="ov-kpi-score" class="mono">0/100</strong>
-                </div>
-                <div class="kpi-card">
-                  <span>LIVE QUOTA</span>
-                  <strong id="ov-kpi-quota" class="mono">—</strong>
-                </div>
-              </div>
-              <div id="ov-tier-bar" class="tier-stack-bar" aria-label="Tier Distribution"></div>
-              <div id="ov-tier-legend" class="tier-legend mono"></div>
-              <div id="ov-last-decision" class="last-decision-strip muted-xs mono">Waiting for first routed turn...</div>
-            </div>
-
-            <div class="info-callout">
-              <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 7.2v4M8 4.8h.01" /></svg>
-              <span>Antigravity's built-in prompt Model dropdown is platform-managed. Use this page as your Gemini Router control center, select <strong>GEMINI ROUTER</strong> in <code>/agents</code>, or type <code>@model:carbon</code> / <code>@tier:lite</code> in any chat.</span>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Active Routing Target</h2>
-                  <p id="catalog-sync-meta">Pin any live Antigravity or Gemini API model, or leave on dynamic auto routing.</p>
-                </div>
-                <select id="override-scope" class="compact-select" aria-label="Override Scope">
-                  <option value="global">Global Default</option>
-                  <option value="session">Active Session</option>
-                </select>
+                <div id="ov-tier-bar" class="tier-stack-bar" aria-label="Tier Distribution"></div>
+                <div id="ov-tier-legend" class="tier-legend mono"></div>
+                <div id="ov-last-decision" class="last-decision-strip muted-xs mono">Waiting for first routed turn...</div>
               </div>
 
-              <div class="model-list" id="override-list">
-                <button type="button" class="model-row selected" data-model="">
-                  <span class="model-row-left">
-                    <svg class="row-icon" viewBox="0 0 256 256" width="16" height="16"><path d="M 54 218 C 72 218, 90 120, 128 120 C 166 120, 184 218, 202 218 C 214 218, 217 204, 207 176 C 186 118, 160 32, 128 32 C 96 32, 70 118, 49 176 C 39 204, 42 218, 54 218 Z" fill="currentColor"/></svg>
-                    <span>
-                      <strong class="model-title">AUTO ROUTING</strong>
-                      <span class="model-sub">Dynamic 4-axis classification &amp; quota-aware selection</span>
-                    </span>
-                  </span>
-                  <span class="model-row-right"><span class="tier-tag">DYNAMIC</span><span class="row-check">✓</span></span>
-                </button>
-                <div id="dynamic-model-rows" class="model-list"></div>
+              <div class="info-callout">
+                <svg class="m3-icon callout-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10.55 18.2l5.175-6.2h-4l.725-5.675L7.825 13H11.3zM9 15H5.9q-.6 0-.888-.537t.063-1.038l7.475-10.75q.25-.35.65-.487t.825.012t.625.525t.15.8L14 10h3.875q.65 0 .913.575t-.163 1.075L10.4 21.5q-.275.325-.675.425t-.775-.075t-.587-.537t-.163-.788z"/></svg>
+                <span>Antigravity's built-in prompt dropdown is platform-managed. Use this control center, select <strong>GEMINI ROUTER</strong> in <code>/agents</code>, or type <code>@model:carbon</code> / <code>@tier:lite</code> in chat.</span>
               </div>
-            </div>
 
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Routing Preset</h2>
-                  <p>Adjust how aggressively prompts escalate to higher model tiers.</p>
-                </div>
-              </div>
-              <div class="preset-grid" id="preset-grid">
-                <button type="button" class="preset-card" data-preset="balanced">
-                  <strong>BALANCED</strong>
-                  <span>Optimal speed, quality &amp; cost</span>
-                </button>
-                <button type="button" class="preset-card" data-preset="speed-first">
-                  <strong>SPEED FIRST</strong>
-                  <span>Favors lower thinking &amp; GEMINI 4 HYDROGEN</span>
-                </button>
-                <button type="button" class="preset-card" data-preset="cost-saver">
-                  <strong>COST SAVER</strong>
-                  <span>Maximizes token cost &amp; quota savings</span>
-                </button>
-                <button type="button" class="preset-card" data-preset="quality-first">
-                  <strong>QUALITY FIRST</strong>
-                  <span>Escalates earlier to GEMINI 4 NEON &amp; GEMINI 4 CARBON</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Behavior &amp; Auto-Update</h2>
-                  <p>Control model catalog sync, account quota awareness, and Antigravity integration.</p>
-                </div>
-                <select id="sel-catalog-source" class="compact-select" aria-label="Catalog Source">
-                  <option value="antigravity">ANTIGRAVITY LIVE</option>
-                  <option value="gemini-api">GEMINI API</option>
-                  <option value="all">ALL MODELS</option>
-                </select>
-              </div>
-              <div class="setting-rows">
-                <label class="setting-row">
-                  <span><strong>Auto-Sync Live Models &amp; Quota</strong><small>Refresh catalog via agy models &amp; quota via agy usage automatically in background</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-auto-sync" checked />
-                </label>
-                <label class="setting-row">
-                  <span><strong>Quota-Aware Routing</strong><small>Skip models whose provider quota (e.g. Claude/GPT) is 0% / disabled</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-quota-aware" checked />
-                </label>
-                <label class="setting-row">
-                  <span><strong>Free Tier Only</strong><small>Constrain auto routing to free-tier eligible models (GEMINI 4 HYDROGEN / Flash Lite)</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-free-tier" />
-                </label>
-                <label class="setting-row">
-                  <span><strong>PreInvocation Auto Routing</strong><small>Automatically classify prompts on turn start and inject subagent &amp; model guidance</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-hook-inject" checked />
-                </label>
-                <label class="setting-row">
-                  <span><strong>Inline Routing Badge</strong><small>Show compact or card routing telemetry summary in Antigravity chat turns</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-badge" checked />
-                </label>
-                <div class="setting-row">
-                  <span><strong>Chat Badge Style</strong><small>Choose between a rich multi-line Alert Card or compact single-line summary</small></span>
-                  <select id="sel-badge-style" class="compact-select" aria-label="Chat Badge Style">
-                    <option value="card">CARD (ALERT BOX)</option>
-                    <option value="compact">COMPACT (SINGLE LINE)</option>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Active Routing Target</h2>
+                    <p id="catalog-sync-meta">Pin any synced Antigravity or Gemini API model, or leave on dynamic auto routing.</p>
+                  </div>
+                  <select id="override-scope" class="compact-select" aria-label="Override Scope">
+                    <option value="global">Global Default</option>
+                    <option value="session">Active Session</option>
                   </select>
                 </div>
-                <label class="setting-row">
-                  <span><strong>Fallback on Overrides</strong><small>Cascade to fallback models if a manually pinned model errors</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-fallback-ovr" checked />
-                </label>
-                <label class="setting-row">
-                  <span><strong>Hybrid Classifier (GEMINI DECISION 1)</strong><small>Refine borderline prompts via v1beta Decisions API when GEMINI_API_KEY is set</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-hybrid-cls" />
-                </label>
+
+                <div class="model-list" id="override-list">
+                  <button type="button" class="model-row selected" data-model="">
+                    <span class="model-row-left">
+                      <span class="model-class-badge class-auto" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" width="16" height="16">
+                          <defs>
+                            <linearGradient id="auto-row-spec" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stop-color="#ff7769" />
+                              <stop offset="30%" stop-color="#fbbc04" />
+                              <stop offset="65%" stop-color="#24c1e0" />
+                              <stop offset="100%" stop-color="#4285f4" />
+                            </linearGradient>
+                          </defs>
+                          <path d="M24 0C24 13.255 13.255 24 0 24C13.255 24 24 34.745 24 48C24 34.745 34.745 24 48 24C34.745 24 24 13.255 24 0Z" fill="url(#auto-row-spec)" />
+                        </svg>
+                      </span>
+                      <span>
+                        <strong class="model-title">Auto Routing</strong>
+                        <span class="model-sub">Dynamic 4-axis classification &amp; quota-aware selection</span>
+                      </span>
+                    </span>
+                    <span class="model-row-right"><span class="tier-tag">Dynamic</span><span class="row-check">✓</span></span>
+                  </button>
+                  <div id="dynamic-model-rows" class="model-list"></div>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Routing Preset</h2>
+                    <p>Adjust how aggressively prompts escalate across Material-tuned model tiers.</p>
+                  </div>
+                </div>
+                <div class="preset-grid" id="preset-grid">
+                  <button type="button" class="preset-card" data-preset="balanced">
+                    <div class="preset-head">
+                      <span class="preset-icon-wrap" aria-hidden="true">
+                        <svg class="m3-icon" viewBox="0 0 24 24"><path d="M3 21q-.425 0-.712-.288T2 20t.288-.712T3 19h8V7.825q-.65-.225-1.125-.7T9.175 6H6l2.75 6.45q.125.275.15.563t-.025.587q-.225 1.15-1.237 1.775T5.5 16t-2.137-.625T2.125 13.6q-.05-.3-.025-.587t.15-.563L5 6H4q-.425 0-.712-.287T3 5t.288-.712T4 4h5.175q.3-.875 1.075-1.437T12 2t1.75.563T14.825 4H20q.425 0 .713.288T21 5t-.288.713T20 6h-1l2.75 6.45q.125.275.15.563t-.025.587q-.225 1.15-1.237 1.775T18.5 16t-2.137-.625t-1.238-1.775q-.05-.3-.025-.587t.15-.563L18 6h-3.175q-.225.65-.7 1.125t-1.125.7V19h8q.425 0 .713.288T22 20t-.288.713T21 21zm13.625-8h3.75L18.5 8.65zm-13 0h3.75L5.5 8.65zM12 6q.425 0 .713-.288T13 5t-.288-.712T12 4t-.712.288T11 5t.288.713T12 6"/></svg>
+                      </span>
+                      <strong>Balanced</strong>
+                    </div>
+                    <span>Optimal speed, quality &amp; cost</span>
+                  </button>
+                  <button type="button" class="preset-card" data-preset="speed-first">
+                    <div class="preset-head">
+                      <span class="preset-icon-wrap" aria-hidden="true">
+                        <svg class="m3-icon" viewBox="0 0 24 24"><path d="m10.55 18.2l5.175-6.2h-4l.725-5.675L7.825 13H11.3zM9 15H5.9q-.6 0-.888-.537t.063-1.038l7.475-10.75q.25-.35.65-.487t.825.012t.625.525t.15.8L14 10h3.875q.65 0 .913.575t-.163 1.075L10.4 21.5q-.275.325-.675.425t-.775-.075t-.587-.537t-.163-.788z"/></svg>
+                      </span>
+                      <strong>Speed First</strong>
+                    </div>
+                    <span>Favors lower thinking &amp; Gemini 4 Hydrogen</span>
+                  </button>
+                  <button type="button" class="preset-card" data-preset="cost-saver">
+                    <div class="preset-head">
+                      <span class="preset-icon-wrap" aria-hidden="true">
+                        <svg class="m3-icon" viewBox="0 0 24 24"><path d="M5.925 21q-.575 0-1.112-.4t-.713-.975q-.625-2.1-1.025-3.637t-.638-2.7t-.337-2.063T2 9.5q0-2.3 1.6-3.9T7.5 4h5q.675-.9 1.713-1.45T16.5 2q.625 0 1.063.438T18 3.5q0 .15-.038.3t-.087.275q-.1.275-.187.55t-.138.6L19.825 7.5H21q.425 0 .713.288T22 8.5v5.25q0 .325-.187.575t-.513.375l-2.125.7l-1.25 4.175q-.2.65-.725 1.038T16 21h-2q-.825 0-1.412-.587T12 19h-2q0 .825-.587 1.413T8 21zM6 19h2v-2h6v2h2l1.55-5.15l2.45-.825V9.5h-1L15.5 6q0-.5.063-.975t.187-.925q-.725.2-1.275.688T13.675 6H7.5Q6.05 6 5.025 7.025T4 9.5q0 1.025.525 3.513T6 19m10-8q.425 0 .713-.288T17 10t-.288-.712T16 9t-.712.288T15 10t.288.713T16 11m-4-2q.425 0 .713-.288T13 8t-.288-.712T12 7H9q-.425 0-.712.288T8 8t.288.713T9 9z"/></svg>
+                      </span>
+                      <strong>Cost Saver</strong>
+                    </div>
+                    <span>Maximizes token cost &amp; quota savings</span>
+                  </button>
+                  <button type="button" class="preset-card" data-preset="quality-first">
+                    <div class="preset-head">
+                      <span class="preset-icon-wrap" aria-hidden="true">
+                        <svg class="m3-icon" viewBox="0 0 24 24"><path d="m10.6 20.6l-6.3-6.225q-.55-.55-.6-1.325t.45-1.375l3.25-3.95q.275-.35.687-.537T8.95 7h6.1q.45 0 .863.188t.687.537l3.25 3.95q.5.6.45 1.375t-.6 1.325L13.4 20.6q-.575.575-1.4.575t-1.4-.575M3.175 4.175q.3-.3.7-.3t.7.3l.725.7q.3.3.3.713t-.3.712t-.712.3t-.713-.3l-.7-.725q-.3-.3-.3-.7t.3-.7M12 2q.425 0 .713.288T13 3v1q0 .425-.288.713T12 5t-.712-.288T11 4V3q0-.425.288-.712T12 2m8.8 2.175q.3.3.288.7t-.313.7l-.7.725q-.3.3-.7.3t-.7-.3t-.3-.712t.3-.713l.7-.7q.3-.3.713-.3t.712.3M6.75 14L12 19.2l5.25-5.2zm-.275-2h11.05L15.05 9h-6.1z"/></svg>
+                      </span>
+                      <strong>Quality First</strong>
+                    </div>
+                    <span>Escalates earlier to Gemini 4 Neon &amp; Carbon</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expandable Behavior & Auto-Update Accordion -->
+              <div class="setting-card gfd-expandable" data-open="true">
+                <button type="button" class="gfd-expandable-trigger" aria-expanded="true">
+                  <span class="gfd-expandable-heading">
+                    <span class="gfd-expandable-title">Behavior &amp; Auto-Update</span>
+                    <span class="gfd-expandable-sub">Control model catalog sync, account quota awareness, and hook injection</span>
+                  </span>
+                  <svg class="gfd-expandable-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.125q-.2 0-.375-.062t-.325-.213l-4.6-4.6q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275L12 12.7l3.9-3.9q.275-.275.7-.275t.7.275t.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062"/></svg>
+                </button>
+                <div class="gfd-expandable-panel">
+                  <div class="gfd-expandable-inner">
+                    <div class="expandable-toolbar">
+                      <span class="muted-xs">Catalog Source</span>
+                      <select id="sel-catalog-source" class="compact-select" aria-label="Catalog Source">
+                        <option value="antigravity">Antigravity Sync</option>
+                        <option value="gemini-api">Gemini API</option>
+                        <option value="all">All Models</option>
+                      </select>
+                    </div>
+                    <div class="setting-rows">
+                      <label class="setting-row">
+                        <span><strong>Auto-Sync Models &amp; Quota</strong><small>Refresh catalog via agy models &amp; quota via agy usage automatically</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-auto-sync" checked />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>Quota-Aware Routing</strong><small>Skip models whose provider quota (e.g. Claude/GPT) is 0% / disabled</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-quota-aware" checked />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>Free Tier Only</strong><small>Constrain auto routing to free-tier eligible models (Gemini 4 Hydrogen / Flash Lite)</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-free-tier" />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>PreInvocation Auto Routing</strong><small>Automatically classify prompts on turn start and inject subagent &amp; model guidance</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-hook-inject" checked />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>Inline Routing Badge</strong><small>Show compact or card routing telemetry summary in Antigravity chat turns</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-badge" checked />
+                      </label>
+                      <div class="setting-row">
+                        <span><strong>Chat Badge Style</strong><small>Choose between a rich multi-line Alert Card or compact single-line summary</small></span>
+                        <select id="sel-badge-style" class="compact-select" aria-label="Chat Badge Style">
+                          <option value="card">Card (Alert Box)</option>
+                          <option value="compact">Compact (Single Line)</option>
+                        </select>
+                      </div>
+                      <label class="setting-row">
+                        <span><strong>Fallback on Overrides</strong><small>Cascade to fallback models if a manually pinned model errors</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-fallback-ovr" checked />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>Hybrid Classifier (Gemini Decision 1)</strong><small>Refine borderline prompts via v1beta Decisions API when GEMINI_API_KEY is set</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-hybrid-cls" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
 
           <!-- SECTION 2: SCORING & TUNING -->
-          <section id="sec-tuning" role="tabpanel" aria-labelledby="tab-tuning" hidden>
-            <header class="sec-header">
-              <h1>Scoring &amp; Tuning</h1>
-              <p>Tune the 4-axis classifier weights, tier escalation bands, hysteresis, budget caps, and model availability.</p>
-            </header>
+          <section id="sec-tuning" role="tabpanel" aria-labelledby="tab-tuning" hidden="until-found">
+            <div class="panel-body">
+              <header class="sec-header">
+                <h1>Scoring &amp; Tuning</h1>
+                <p>Tune the 4-axis classifier weights, tier escalation bands, hysteresis, budget caps, and model availability.</p>
+              </header>
 
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Dimension Weights</h2>
-                  <p>Relative influence of each prompt signal (automatically normalized).</p>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Dimension Weights</h2>
+                    <p>Relative influence of each prompt signal (automatically normalized).</p>
+                  </div>
+                  <button type="button" id="btn-save-tuning" class="btn-primary">Save Tuning</button>
                 </div>
-                <button type="button" id="btn-save-tuning" class="btn-primary">Save Tuning</button>
-              </div>
 
-              <div class="setting-rows">
-                <label class="slider-setting">
-                  <div class="slider-head">
-                    <span><strong>Complexity</strong><small>Multi-step structure, invariants, system scope</small></span>
-                    <strong id="w-complexity-val" class="mono">25%</strong>
-                  </div>
-                  <input type="range" class="ag-range" id="w-complexity" min="0" max="100" value="25" />
-                </label>
-                <label class="slider-setting">
-                  <div class="slider-head">
-                    <span><strong>Reasoning Depth</strong><small>Formal proofs, concurrency, root-cause, security</small></span>
-                    <strong id="w-reasoning-val" class="mono">35%</strong>
-                  </div>
-                  <input type="range" class="ag-range" id="w-reasoning" min="0" max="100" value="35" />
-                </label>
-                <label class="slider-setting">
-                  <div class="slider-head">
-                    <span><strong>Coding Difficulty</strong><small>Code blocks, stack traces, systems &amp; DB engineering</small></span>
-                    <strong id="w-coding-val" class="mono">25%</strong>
-                  </div>
-                  <input type="range" class="ag-range" id="w-coding" min="0" max="100" value="25" />
-                </label>
-                <label class="slider-setting">
-                  <div class="slider-head">
-                    <span><strong>Context Length</strong><small>Prompt tokens, transcript size, attached files</small></span>
-                    <strong id="w-context-val" class="mono">15%</strong>
-                  </div>
-                  <input type="range" class="ag-range" id="w-context" min="0" max="100" value="15" />
-                </label>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Tier Escalation Thresholds</h2>
-                  <p>Composite score cutoffs (0–100) mapping prompts to model tiers.</p>
+                <div class="setting-rows">
+                  <label class="slider-setting">
+                    <div class="slider-head">
+                      <span><strong>Complexity</strong><small>Multi-step structure, invariants, system scope</small></span>
+                      <strong id="w-complexity-val" class="mono">25%</strong>
+                    </div>
+                    <input type="range" class="ag-range" id="w-complexity" min="0" max="100" value="25" />
+                  </label>
+                  <label class="slider-setting">
+                    <div class="slider-head">
+                      <span><strong>Reasoning Depth</strong><small>Formal proofs, concurrency, root-cause, security</small></span>
+                      <strong id="w-reasoning-val" class="mono">35%</strong>
+                    </div>
+                    <input type="range" class="ag-range" id="w-reasoning" min="0" max="100" value="35" />
+                  </label>
+                  <label class="slider-setting">
+                    <div class="slider-head">
+                      <span><strong>Coding Difficulty</strong><small>Code blocks, stack traces, systems &amp; DB engineering</small></span>
+                      <strong id="w-coding-val" class="mono">25%</strong>
+                    </div>
+                    <input type="range" class="ag-range" id="w-coding" min="0" max="100" value="25" />
+                  </label>
+                  <label class="slider-setting">
+                    <div class="slider-head">
+                      <span><strong>Context Length</strong><small>Prompt tokens, transcript size, attached files</small></span>
+                      <strong id="w-context-val" class="mono">15%</strong>
+                    </div>
+                    <input type="range" class="ag-range" id="w-context" min="0" max="100" value="15" />
+                  </label>
                 </div>
               </div>
 
-              <div id="tier-band" class="tier-band" aria-label="Score Threshold Scale">
-                <div class="band-seg band-lite"><span class="band-name">LITE</span><span id="band-lite-range" class="mono">0–23</span></div>
-                <div class="band-seg band-balanced"><span class="band-name">BALANCED</span><span id="band-bal-range" class="mono">24–51</span></div>
-                <div class="band-seg band-frontier"><span class="band-name">FRONTIER</span><span id="band-front-range" class="mono">52–75</span></div>
-                <div class="band-seg band-deep"><span class="band-name">DEEP</span><span id="band-deep-range" class="mono">76–100</span></div>
-              </div>
-
-              <div class="thresholds-grid">
-                <label><span>BALANCED &gt;=</span><input type="number" id="t-balanced" min="5" max="90" value="24" /></label>
-                <label><span>FRONTIER &gt;=</span><input type="number" id="t-frontier" min="10" max="95" value="52" /></label>
-                <label><span>DEEP &gt;=</span><input type="number" id="t-deep" min="15" max="100" value="76" /></label>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Hysteresis &amp; Spend Guardrails</h2>
-                  <p>Prevent multi-turn model flapping and enforce optional daily USD spend caps.</p>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Tier Escalation Thresholds</h2>
+                    <p>Composite score cutoffs (0–100) mapping prompts to model tiers.</p>
+                  </div>
                 </div>
-                <button type="button" id="btn-save-guardrails" class="btn-secondary">Save Guardrails</button>
+
+                <div id="tier-band" class="tier-band" aria-label="Score Threshold Scale">
+                  <div class="band-seg band-lite"><span class="band-name">Lite</span><span id="band-lite-range" class="mono">0–23</span></div>
+                  <div class="band-seg band-balanced"><span class="band-name">Balanced</span><span id="band-bal-range" class="mono">24–51</span></div>
+                  <div class="band-seg band-frontier"><span class="band-name">Frontier</span><span id="band-front-range" class="mono">52–75</span></div>
+                  <div class="band-seg band-deep"><span class="band-name">Deep</span><span id="band-deep-range" class="mono">76–100</span></div>
+                </div>
+
+                <div class="thresholds-grid">
+                  <label><span>Balanced &gt;=</span><input type="number" id="t-balanced" min="5" max="90" value="24" /></label>
+                  <label><span>Frontier &gt;=</span><input type="number" id="t-frontier" min="10" max="95" value="52" /></label>
+                  <label><span>Deep &gt;=</span><input type="number" id="t-deep" min="15" max="100" value="76" /></label>
+                </div>
               </div>
-              <div class="setting-rows">
-                <label class="setting-row">
-                  <span><strong>Session Momentum Hysteresis</strong><small>Hold session tier across short follow-up turns to protect KV-cache locality</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-hysteresis" checked />
-                </label>
-                <label class="setting-row">
-                  <span><strong>Daily USD Budget Cap</strong><small>Soft-downgrade at 80% utilization and apply hard action at 100%</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-budget-enabled" />
-                </label>
+
+              <!-- Expandable Guardrails Accordion -->
+              <div class="setting-card gfd-expandable" data-open="true">
+                <button type="button" class="gfd-expandable-trigger" aria-expanded="true">
+                  <span class="gfd-expandable-heading">
+                    <span class="gfd-expandable-title">Hysteresis &amp; Spend Guardrails</span>
+                    <span class="gfd-expandable-sub">Prevent multi-turn model flapping and enforce optional daily USD spend caps</span>
+                  </span>
+                  <svg class="gfd-expandable-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.125q-.2 0-.375-.062t-.325-.213l-4.6-4.6q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275L12 12.7l3.9-3.9q.275-.275.7-.275t.7.275t.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062"/></svg>
+                </button>
+                <div class="gfd-expandable-panel">
+                  <div class="gfd-expandable-inner">
+                    <div class="setting-rows">
+                      <label class="setting-row">
+                        <span><strong>Session Momentum Hysteresis</strong><small>Hold session tier across short follow-up turns to protect KV-cache locality</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-hysteresis" checked />
+                      </label>
+                      <label class="setting-row">
+                        <span><strong>Daily USD Budget Cap</strong><small>Soft-downgrade at 80% utilization and apply hard action at 100%</small></span>
+                        <input type="checkbox" class="ag-switch" id="chk-budget-enabled" />
+                      </label>
+                    </div>
+                    <div class="thresholds-grid" style="margin-top:12px">
+                      <label><span>Daily Cap ($ USD)</span><input type="number" id="budget-daily-limit" min="0.1" step="0.5" value="5" /></label>
+                      <label><span>Hard Action</span>
+                        <select id="budget-hard-action" class="compact-select" style="width:100%;margin-top:4px">
+                          <option value="downgrade">Downgrade</option>
+                          <option value="block">Block</option>
+                        </select>
+                      </label>
+                      <label><span>Today Spend</span><input type="text" id="budget-spend-readonly" value="$0.0000" readonly /></label>
+                    </div>
+                    <div class="expandable-actions">
+                      <button type="button" id="btn-save-guardrails" class="btn-secondary">Save Guardrails</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div class="thresholds-grid" style="margin-top:10px">
-                <label><span>DAILY CAP ($ USD)</span><input type="number" id="budget-daily-limit" min="0.1" step="0.5" value="5" /></label>
-                <label><span>HARD ACTION</span>
-                  <select id="budget-hard-action" class="compact-select" style="width:100%;margin-top:4px">
-                    <option value="downgrade">DOWNGRADE</option>
-                    <option value="block">BLOCK</option>
+
+              <!-- Expandable Enabled Models Accordion -->
+              <div class="setting-card gfd-expandable" data-open="false">
+                <button type="button" class="gfd-expandable-trigger" aria-expanded="false">
+                  <span class="gfd-expandable-heading">
+                    <span class="gfd-expandable-title">Enabled Models Policy</span>
+                    <span class="gfd-expandable-sub">Disable models you want excluded from automatic routing and fallback chains</span>
+                  </span>
+                  <svg class="gfd-expandable-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.125q-.2 0-.375-.062t-.325-.213l-4.6-4.6q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275L12 12.7l3.9-3.9q.275-.275.7-.275t.7.275t.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062"/></svg>
+                </button>
+                <div class="gfd-expandable-panel">
+                  <div class="gfd-expandable-inner">
+                    <div id="enabled-models-list" class="setting-rows"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Tuning Verification Diagnostic</h2>
+                    <p>Dry-test how your current tuning rules, catalog, and quota score and route a sample prompt.</p>
+                  </div>
+                </div>
+                <div class="diag-bar gfd-floating-pill">
+                  <input type="text" id="diag-input" class="diag-input" placeholder="Enter a sample prompt to verify scoring..." />
+                  <select id="diag-ctx" class="compact-select" aria-label="Simulated Context">
+                    <option value="0">Auto Context</option>
+                    <option value="4000">4k tokens</option>
+                    <option value="16000">16k tokens</option>
+                    <option value="64000">64k tokens</option>
+                    <option value="200000">200k tokens</option>
                   </select>
-                </label>
-                <label><span>TODAY SPEND</span><input type="text" id="budget-spend-readonly" value="$0.0000" readonly /></label>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Enabled Models</h2>
-                  <p>Disable models you want excluded from automatic routing and fallback chains.</p>
+                  <button type="button" id="btn-run-diag" class="btn-primary">Test Tuning</button>
                 </div>
+                <div id="diag-result" class="diag-result" hidden></div>
               </div>
-              <div id="enabled-models-list" class="setting-rows"></div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Tuning Verification Diagnostic</h2>
-                  <p>Dry-test how your current tuning rules, active catalog, and quota score and route a sample input.</p>
-                </div>
-              </div>
-              <div class="diag-bar">
-                <input type="text" id="diag-input" class="diag-input" placeholder="Enter a sample prompt to verify scoring..." />
-                <select id="diag-ctx" class="compact-select" aria-label="Simulated Context">
-                  <option value="0">AUTO CTX</option>
-                  <option value="4000">4K TOKENS</option>
-                  <option value="16000">16K TOKENS</option>
-                  <option value="64000">64K TOKENS</option>
-                  <option value="200000">200K TOKENS</option>
-                </select>
-                <button type="button" id="btn-run-diag" class="btn-primary">Test Tuning</button>
-              </div>
-              <div id="diag-result" class="diag-result" hidden></div>
             </div>
           </section>
 
           <!-- SECTION 3: FALLBACK & HEALTH -->
-          <section id="sec-fallback" role="tabpanel" aria-labelledby="tab-fallback" hidden>
-            <header class="sec-header">
-              <h1>Fallback, Quota &amp; Circuit Health</h1>
-              <p>Monitor live Antigravity quota (`agy usage`), retry budgets, circuit breakers, and fallback cascades.</p>
-            </header>
+          <section id="sec-fallback" role="tabpanel" aria-labelledby="tab-fallback" hidden="until-found">
+            <div class="panel-body">
+              <header class="sec-header">
+                <h1>Fallback, Quota &amp; Circuit Health</h1>
+                <p>Monitor Antigravity quota (<code>agy usage</code>), retry budgets, circuit breakers, and fallback cascades.</p>
+              </header>
 
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Live Account Quota (agy usage)</h2>
-                  <p id="quota-updated-at">Synced provider quota buckets; exhausted providers are skipped automatically.</p>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Account Quota (agy usage)</h2>
+                    <p id="quota-updated-at">Synced provider quota buckets; exhausted providers are skipped automatically.</p>
+                  </div>
+                  <button type="button" id="btn-sync-quota" class="btn-secondary">Refresh Quota</button>
                 </div>
-                <button type="button" id="btn-sync-quota" class="btn-secondary">Refresh Quota</button>
-              </div>
-              <div id="quota-list" class="dist-list">
-                <div class="muted-xs">No live quota snapshot cached yet — click Refresh Quota to sync.</div>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Fallback Policy</h2>
-                  <p>Automatic retry &amp; cascade thresholds on 429, 503, timeout, or quota errors.</p>
-                </div>
-                <button type="button" id="btn-save-fallback" class="btn-primary">Save Policy</button>
-              </div>
-              <div class="setting-rows">
-                <label class="setting-row">
-                  <span><strong>Enable Automatic Fallback</strong><small>Cascade to eligible secondary models when primary fails</small></span>
-                  <input type="checkbox" class="ag-switch" id="chk-fb-enabled" checked />
-                </label>
-              </div>
-              <div class="thresholds-grid" style="margin-top:12px">
-                <label><span>MAX RETRIES</span><input type="number" id="fb-retries" min="0" max="5" value="1" /></label>
-                <label><span>CIRCUIT THRESHOLD</span><input type="number" id="fb-threshold" min="1" max="20" value="3" /></label>
-                <label><span>COOLDOWN (SEC)</span><input type="number" id="fb-cooldown" min="1" max="600" value="60" /></label>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Model Circuit Breakers &amp; Chains</h2>
-                  <p>Live per-model failure counters and active fallback order.</p>
-                </div>
-                <button type="button" id="btn-reset-circuits" class="btn-secondary">Reset Circuits</button>
-              </div>
-              <div id="circuit-list" class="circuit-list"></div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Synthetic Fault Drill</h2>
-                  <p>Verify fallback cascades safely without calling live APIs.</p>
+                <div id="quota-list" class="dist-list">
+                  <div class="muted-xs">No quota snapshot cached yet — click Refresh Quota to sync.</div>
                 </div>
               </div>
-              <div class="drill-grid">
-                <button type="button" class="btn-secondary drill-btn" data-err="rate_limit_429">SIMULATE 429 RATE LIMIT</button>
-                <button type="button" class="btn-secondary drill-btn" data-err="overloaded_503">SIMULATE 503 OVERLOAD</button>
-                <button type="button" class="btn-secondary drill-btn" data-err="timeout">SIMULATE TIMEOUT</button>
-                <button type="button" class="btn-secondary drill-btn" data-err="quota_exceeded">SIMULATE QUOTA</button>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Fallback Policy</h2>
+                    <p>Automatic retry &amp; cascade thresholds on 429, 503, timeout, or quota errors.</p>
+                  </div>
+                  <button type="button" id="btn-save-fallback" class="btn-primary">Save Policy</button>
+                </div>
+                <div class="setting-rows">
+                  <label class="setting-row">
+                    <span><strong>Enable Automatic Fallback</strong><small>Cascade to eligible secondary models when primary fails</small></span>
+                    <input type="checkbox" class="ag-switch" id="chk-fb-enabled" checked />
+                  </label>
+                </div>
+                <div class="thresholds-grid" style="margin-top:12px">
+                  <label><span>Max Retries</span><input type="number" id="fb-retries" min="0" max="5" value="1" /></label>
+                  <label><span>Circuit Threshold</span><input type="number" id="fb-threshold" min="1" max="20" value="3" /></label>
+                  <label><span>Cooldown (sec)</span><input type="number" id="fb-cooldown" min="1" max="600" value="60" /></label>
+                </div>
               </div>
-              <div id="drill-output" class="drill-output">
-                <span class="muted-xs">Select a fault condition above to inspect the live attempt trace.</span>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Model Circuit Breakers &amp; Chains</h2>
+                    <p>Per-model failure counters and active fallback order.</p>
+                  </div>
+                  <button type="button" id="btn-reset-circuits" class="btn-secondary">Reset Circuits</button>
+                </div>
+                <div id="circuit-list" class="circuit-list"></div>
+              </div>
+
+              <div class="setting-card gfd-expandable" data-open="false">
+                <button type="button" class="gfd-expandable-trigger" aria-expanded="false">
+                  <span class="gfd-expandable-heading">
+                    <span class="gfd-expandable-title">Synthetic Fault Drill</span>
+                    <span class="gfd-expandable-sub">Verify fallback cascades safely without calling external APIs</span>
+                  </span>
+                  <svg class="gfd-expandable-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.125q-.2 0-.375-.062t-.325-.213l-4.6-4.6q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275L12 12.7l3.9-3.9q.275-.275.7-.275t.7.275t.275.7t-.275.7l-4.6 4.6q-.15.15-.325.213t-.375.062"/></svg>
+                </button>
+                <div class="gfd-expandable-panel">
+                  <div class="gfd-expandable-inner">
+                    <div class="drill-grid">
+                      <button type="button" class="btn-secondary drill-btn" data-err="rate_limit_429">Simulate 429 Rate Limit</button>
+                      <button type="button" class="btn-secondary drill-btn" data-err="overloaded_503">Simulate 503 Overload</button>
+                      <button type="button" class="btn-secondary drill-btn" data-err="timeout">Simulate Timeout</button>
+                      <button type="button" class="btn-secondary drill-btn" data-err="quota_exceeded">Simulate Quota</button>
+                    </div>
+                    <div id="drill-output" class="drill-output">
+                      <span class="muted-xs">Select a fault condition above to inspect the attempt trace.</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
 
           <!-- SECTION 4: USAGE & ANALYTICS -->
-          <section id="sec-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden>
-            <header class="sec-header">
-              <h1>Usage &amp; Analytics</h1>
-              <p>Track routed prompt distribution, fallback rate, and estimated savings vs. GEMINI 4 CARBON.</p>
-            </header>
+          <section id="sec-analytics" role="tabpanel" aria-labelledby="tab-analytics" hidden="until-found">
+            <div class="panel-body">
+              <header class="sec-header">
+                <h1>Usage &amp; Analytics</h1>
+                <p>Track routed prompt distribution, fallback rate, and estimated savings vs. Gemini 4 Carbon.</p>
+              </header>
 
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <span>TOTAL ROUTED</span>
-                <strong id="kpi-total" class="mono">0</strong>
-              </div>
-              <div class="kpi-card">
-                <span>AVG SCORE</span>
-                <strong id="kpi-score" class="mono">0</strong>
-              </div>
-              <div class="kpi-card">
-                <span>EST. SAVINGS</span>
-                <strong id="kpi-savings" class="mono good">0%</strong>
-              </div>
-              <div class="kpi-card">
-                <span>FALLBACK RATE</span>
-                <strong id="kpi-fallback" class="mono">0%</strong>
-              </div>
-              <div class="kpi-card">
-                <span>EST. USD SAVED</span>
-                <strong id="kpi-usd" class="mono good">$0.0000</strong>
-              </div>
-              <div class="kpi-card">
-                <span>AVG CONTEXT</span>
-                <strong id="kpi-ctx" class="mono">0 TOK</strong>
-              </div>
-              <div class="kpi-card">
-                <span>OVERRIDE RATE</span>
-                <strong id="kpi-override" class="mono">0%</strong>
-              </div>
-            </div>
-
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Tier Breakdown</h2>
-                  <p>Share of prompts across Lite, Balanced, Frontier, and Deep complexity tiers.</p>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <span>Total Routed</span>
+                  <strong id="kpi-total" class="mono">0</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Avg Score</span>
+                  <strong id="kpi-score" class="mono">0</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Est. Savings</span>
+                  <strong id="kpi-savings" class="mono accent-cyan">0%</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Fallback Rate</span>
+                  <strong id="kpi-fallback" class="mono">0%</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Est. USD Saved</span>
+                  <strong id="kpi-usd" class="mono accent-cyan">$0.0000</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Avg Context</span>
+                  <strong id="kpi-ctx" class="mono">0 tok</strong>
+                </div>
+                <div class="kpi-card">
+                  <span>Override Rate</span>
+                  <strong id="kpi-override" class="mono">0%</strong>
                 </div>
               </div>
-              <div id="analytics-tier-bar" class="tier-stack-bar" aria-label="Analytics Tier Distribution"></div>
-              <div id="analytics-tier-legend" class="tier-legend mono"></div>
-            </div>
 
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Model Distribution</h2>
-                  <p id="live-refresh-note" class="muted-xs mono">LIVE · AUTO-REFRESH 15S</p>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Tier Breakdown</h2>
+                    <p>Share of prompts across Lite, Balanced, Frontier, and Deep complexity tiers.</p>
+                  </div>
                 </div>
-                <button type="button" id="btn-refresh-analytics" class="btn-secondary">Refresh</button>
+                <div id="analytics-tier-bar" class="tier-stack-bar" aria-label="Analytics Tier Distribution"></div>
+                <div id="analytics-tier-legend" class="tier-legend mono"></div>
               </div>
-              <div id="model-dist" class="dist-list"></div>
-            </div>
 
-            <div class="setting-card">
-              <div class="setting-card-head">
-                <div>
-                  <h2>Recent Decisions</h2>
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Model Distribution</h2>
+                    <p id="live-refresh-note" class="muted-xs mono">Auto-refresh 15s</p>
+                  </div>
+                  <button type="button" id="btn-refresh-analytics" class="btn-secondary">Refresh</button>
                 </div>
-                <button type="button" id="btn-clear-history" class="btn-danger">Clear History</button>
+                <div id="model-dist" class="dist-list"></div>
               </div>
-              <div class="table-wrap">
-                <table class="history-table">
-                  <thead>
-                    <tr>
-                      <th>Prompt</th>
-                      <th>Provider</th>
-                      <th>Tier</th>
-                      <th>Score</th>
-                      <th>Savings</th>
-                      <th>Source</th>
-                    </tr>
-                  </thead>
-                  <tbody id="history-tbody"></tbody>
-                </table>
+
+              <div class="setting-card">
+                <div class="setting-card-head">
+                  <div>
+                    <h2>Recent Decisions</h2>
+                    <p>Latest routed turns with tier, composite score, and estimated savings.</p>
+                  </div>
+                  <button type="button" id="btn-clear-history" class="btn-danger">Clear History</button>
+                </div>
+                <div class="table-wrap" tabindex="0" role="region" aria-label="Recent Routing Decisions">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Prompt</th>
+                        <th scope="col">Provider</th>
+                        <th scope="col">Tier</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Savings</th>
+                        <th scope="col">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody id="history-tbody"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </section>

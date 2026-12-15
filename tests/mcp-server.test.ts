@@ -105,7 +105,12 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         expect("text" in first && first.text).toContain("ov-tier-bar");
         expect("text" in first && first.text).toContain("sel-badge-style");
         expect("text" in first && first.text).toContain("kpi-usd");
+        expect("text" in first && first.text).toContain("nav-active-pin");
+        expect("text" in first && first.text).toContain("model-class-badge");
+        expect("text" in first && first.text).toContain("gfd-expandable");
+        expect("text" in first && first.text).toContain("family=Google+Sans");
         expect("text" in first && first.text).not.toContain("composer-pill");
+        expect("text" in first && first.text).not.toContain("right-drawer");
         const scriptMatch = ("text" in first ? first.text : "").match(
           /<script>([\s\S]*)<\/script>/
         );
@@ -125,6 +130,8 @@ describe("MCP Server & MCP App Integration (scripts/mcp-server.mjs)", () => {
         );
         expect("text" in cardFirst && cardFirst.text).toContain("color-scheme");
         expect("text" in cardFirst && cardFirst.text).toContain("card-arch");
+        expect("text" in cardFirst && cardFirst.text).toContain("card-glow");
+        expect("text" in cardFirst && cardFirst.text).toContain("family=Google+Sans");
         const cardScript = ("text" in cardFirst ? cardFirst.text : "").match(
           /<script>([\s\S]*)<\/script>/
         );
