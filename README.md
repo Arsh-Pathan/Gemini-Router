@@ -142,6 +142,12 @@ See **[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)** for full contribution guide
 
 ---
 
+## Disclaimer
+
+Gemini Router is an **independent, unofficial open-source community plugin** built for Google Antigravity users. It is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC or Google DeepMind. *Google*, *Gemini*, and *Antigravity* are trademarks of Google LLC; any visual theme elements or references are solely used to match the host IDE experience and describe compatibility.
+
+---
+
 ## License
 
 [MIT](LICENSE) — Built by [Arsh Pathan](https://github.com/Arsh-Pathan).
