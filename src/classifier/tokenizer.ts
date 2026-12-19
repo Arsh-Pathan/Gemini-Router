@@ -2,6 +2,8 @@ export interface TokenEstimate {
   promptTokens: number;
   transcriptTokens: number;
   attachmentTokens: number;
+  activeContextTokens: number;
+  isTranscriptOnlyContext: boolean;
   totalContextTokens: number;
 }
 
@@ -156,10 +158,16 @@ export function estimateContextTokens(options: {
   prompt: string;
   contextTokens?: number;
   transcriptBytes?: number;
+  transcriptContextTokens?: number;
   attachedFiles?: number;
 }): TokenEstimate {
   const promptTokens = estimateTextTokens(options.prompt);
-  const transcriptTokens = estimateTranscriptTokens(options.transcriptBytes);
+  const transcriptTokens =
+    options.transcriptContextTokens &&
+    Number.isFinite(options.transcriptContextTokens) &&
+    options.transcriptContextTokens > 0
+      ? Math.round(options.transcriptContextTokens)
+      : estimateTranscriptTokens(options.transcriptBytes);
   const attachmentTokens =
     options.attachedFiles && options.attachedFiles > 0
       ? options.attachedFiles * 1_800
@@ -168,6 +176,17 @@ export function estimateContextTokens(options: {
     options.contextTokens && options.contextTokens > 0
       ? options.contextTokens
       : 0;
+
+  const activeContextTokens =
+    explicitContext > 0
+      ? Math.max(explicitContext, promptTokens)
+      : promptTokens + attachmentTokens;
+
+  const isTranscriptOnlyContext =
+    explicitContext === 0 &&
+    attachmentTokens === 0 &&
+    promptTokens < 1_000 &&
+    transcriptTokens > 0;
 
   const totalContextTokens =
     explicitContext > 0
@@ -178,6 +197,8 @@ export function estimateContextTokens(options: {
     promptTokens,
     transcriptTokens,
     attachmentTokens,
+    activeContextTokens,
+    isTranscriptOnlyContext,
     totalContextTokens,
   };
 }

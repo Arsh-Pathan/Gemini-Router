@@ -449,6 +449,7 @@ export function classifyPromptCore(options: {
     prompt: cleanedPrompt,
     contextTokens: input.contextTokens,
     transcriptBytes: input.transcriptBytes,
+    transcriptContextTokens: input.transcriptContextTokens,
     attachedFiles: input.attachedFiles,
   });
 
@@ -457,7 +458,11 @@ export function classifyPromptCore(options: {
     cleanedPrompt,
     tokens.totalContextTokens,
     input.attachedFiles ?? 0,
-    longCtxThreshold
+    longCtxThreshold,
+    {
+      transcriptOnlyContext: tokens.isTranscriptOnlyContext,
+      recentContextText: input.recentContextText,
+    }
   );
   const dims = analysis.dimensions;
   const w = normalizeWeights(prefs.weights);
@@ -545,6 +550,7 @@ export function classifyPromptCore(options: {
     tier = "balanced";
     peakEscalationReason = `Engineering implementation signal (Code:${dims.coding}/100) elevated from lite to balanced`;
   } else if (
+    !(tokens.isTranscriptOnlyContext && !analysis.usesFullTranscriptContext) &&
     (tokens.totalContextTokens >= 180_000 ||
       (dims.context >= 45 && !analysis.isExplicitTrivial)) &&
     tier === "lite"

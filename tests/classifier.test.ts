@@ -165,4 +165,93 @@ describe("Dynamic Prompt Classifier", () => {
     expect(analytics.recentDecisions).toHaveLength(2);
     expect(analytics.averageSavingsPercent).toBeGreaterThan(0);
   });
+
+  it("dampens passive transcript history for short editorial prompts while keeping explicit context escalation", async () => {
+    const router = createTempRouter();
+
+    const editorialWithLiveTokens = await router.classify({
+      prompt: "make it shoter",
+      transcriptContextTokens: 200_000,
+    });
+    expect(editorialWithLiveTokens.tier).toBe("lite");
+    expect(editorialWithLiveTokens.dimensions.context).toBeLessThanOrEqual(25);
+    expect(editorialWithLiveTokens.totalContextTokens).toBeGreaterThanOrEqual(200_000);
+
+    const editorialWithRawBytes = await router.classify({
+      prompt: "make it shoter",
+      transcriptBytes: 5_000_000,
+    });
+    expect(editorialWithRawBytes.tier).toBe("lite");
+    expect(editorialWithRawBytes.dimensions.context).toBeLessThanOrEqual(25);
+
+    const explicitFileSummary = await router.classify({
+      prompt: "Summarize the API routes in this OpenAPI file.",
+      contextTokens: 18_000,
+    });
+    expect(explicitFileSummary.tier).toBe("balanced");
+    expect(explicitFileSummary.dimensions.context).toBeGreaterThanOrEqual(45);
+  });
+
+  it("inherits damped prior-turn context for deictic and continuation prompts only when appropriate", async () => {
+    const router = createTempRouter();
+    const technicalTurn = [
+      "Refactor the rate limiter middleware and circuit breaker state machine in TypeScript with Vitest unit tests.",
+      "Analyze concurrency edge cases and memory leak risks under high throughput.",
+    ].join("\n\n");
+
+    const deicticPrompt = await router.classify({
+      prompt: "Can you suggest me some actual improvements for this prompt?",
+      transcriptContextTokens: 150_000,
+      recentContextText: technicalTurn,
+    });
+    expect(["balanced", "frontier"]).toContain(deicticPrompt.tier);
+    expect(deicticPrompt.dimensions.context).toBeLessThanOrEqual(25);
+    expect(
+      deicticPrompt.signals.some((s) => s.label.includes("inherited prior turn context"))
+    ).toBe(true);
+
+    const continuationPrompt = await router.classify({
+      prompt: "contniue",
+      transcriptContextTokens: 150_000,
+      recentContextText: technicalTurn,
+    });
+    expect(["balanced", "frontier"]).toContain(continuationPrompt.tier);
+    expect(
+      continuationPrompt.signals.some((s) => s.label.includes("continuation"))
+    ).toBe(true);
+
+    // Editorial tweak must NOT inherit heavy coding signals from prior turn
+    const editorialFollowup = await router.classify({
+      prompt: "make it shoter",
+      transcriptContextTokens: 150_000,
+      recentContextText: technicalTurn,
+    });
+    expect(editorialFollowup.tier).toBe("lite");
+
+    // Continuation after trivial greeting stays lite
+    const trivialContinuation = await router.classify({
+      prompt: "continue",
+      transcriptContextTokens: 150_000,
+      recentContextText: "Hi, how are you?\n\nDoing great! How can I help today?",
+    });
+    expect(trivialContinuation.tier).toBe("lite");
+  });
+
+  it("uses full transcript context when prompt explicitly asks to synthesize the entire conversation", async () => {
+    const router = createTempRouter();
+    const simpleSynth = await router.classify({
+      prompt: "Synthesize the entire conversation across all modules.",
+      transcriptContextTokens: 200_000,
+    });
+    expect(simpleSynth.dimensions.context).toBeGreaterThanOrEqual(80);
+    expect(simpleSynth.tier).toBe("balanced");
+
+    const deepSynth = await router.classify({
+      prompt:
+        "Analyze and synthesize the entire conversation across all modules, compare trade-offs, and propose a migration plan.",
+      transcriptContextTokens: 200_000,
+    });
+    expect(deepSynth.dimensions.context).toBeGreaterThanOrEqual(80);
+    expect(["frontier", "deep"]).toContain(deepSynth.tier);
+  });
 });

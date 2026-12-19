@@ -8,7 +8,7 @@ Thank you for contributing to **Gemini Router**! This guide covers repository la
 
 ```text
 gemini-router/
-├── plugin.json                # Antigravity plugin manifest (v2.2.0)
+├── plugin.json                # Antigravity plugin manifest (v2.2.1)
 ├── hooks.json                 # SessionStart & PreInvocation lifecycle hook wiring
 ├── mcp_config.json            # Stdio MCP server launcher using ${PLUGIN_ROOT}/${PLUGIN_DATA}
 ├── build.mjs                  # esbuild bundler for Node scripts & single-file MCP App HTML

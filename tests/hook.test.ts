@@ -226,4 +226,88 @@ describe("Antigravity Lifecycle Hook (scripts/router-hook.mjs)", () => {
     });
     expect(runHook(oversizedPayload, dataDir)).toEqual({});
   });
+
+  it("reads bounded transcript tail for live token usage and deictic context inheritance", () => {
+    const dataDir = makeDataDir();
+    const transcriptPath = path.join(dataDir, "transcript.jsonl");
+
+    // Pad with > 4.5 MB of historical tool output (would previously pin Ctx:95)
+    const padChunk = JSON.stringify({
+      type: "GENERIC",
+      content: "x".repeat(16_000),
+    });
+    const lines: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      lines.push(padChunk);
+    }
+    lines.push(
+      JSON.stringify({
+        type: "USER_INPUT",
+        content:
+          "<USER_REQUEST>Refactor the TypeScript rate limiter middleware and circuit breaker with Vitest unit tests.</USER_REQUEST>",
+      })
+    );
+    lines.push(
+      JSON.stringify({
+        type: "PLANNER_RESPONSE",
+        content:
+          "Updated the middleware state machine and added concurrency edge-case tests for race conditions.",
+        input_tokens: 140_000,
+        cache_read_tokens: 15_000,
+      })
+    );
+    fs.writeFileSync(transcriptPath, `${lines.join("\n")}\n`, "utf8");
+
+    const editorial = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-tail-1",
+        invocationNum: 0,
+        initialNumSteps: 1,
+        transcriptPath,
+        lastUserInput: "make it shoter",
+      },
+      dataDir
+    );
+    const editorialMsg = (
+      editorial.injectSteps as Array<{ systemMessage: { systemMessage: string } }>
+    )[0]?.systemMessage.systemMessage ?? "";
+    expect(editorialMsg).toContain("Tier=LITE");
+    expect(editorialMsg).toContain("gemini-4-hydrogen-low");
+    expect(editorialMsg).not.toContain("Ctx:95");
+
+    const deictic = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-tail-2",
+        invocationNum: 0,
+        initialNumSteps: 2,
+        transcriptPath,
+        lastUserInput: "Can you suggest actual improvements for this?",
+      },
+      dataDir
+    );
+    const deicticMsg = (
+      deictic.injectSteps as Array<{ systemMessage: { systemMessage: string } }>
+    )[0]?.systemMessage.systemMessage ?? "";
+    expect(deicticMsg).toMatch(/Tier=(BALANCED|FRONTIER)/);
+    expect(deicticMsg).not.toContain("Ctx:95");
+
+    const cont = runHook(
+      {
+        hookEventName: "PreInvocation",
+        conversationId: "conv-tail-3",
+        invocationNum: 0,
+        initialNumSteps: 3,
+        transcriptPath,
+        lastUserInput: "contniue",
+      },
+      dataDir
+    );
+    const contMsg = (
+      cont.injectSteps as Array<{ systemMessage: { systemMessage: string } }>
+    )[0]?.systemMessage.systemMessage ?? "";
+    expect(contMsg).toMatch(/Tier=(BALANCED|FRONTIER)/);
+    expect(contMsg).not.toContain("Ctx:95");
+  });
 });

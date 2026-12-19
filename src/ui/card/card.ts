@@ -29,7 +29,7 @@ interface CardResult {
   };
 }
 
-const app = new App({ name: "Gemini Router Card", version: "2.2.0" }, {});
+const app = new App({ name: "Gemini Router Card", version: "2.2.1" }, {});
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);

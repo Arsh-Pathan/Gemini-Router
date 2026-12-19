@@ -187,6 +187,59 @@ describe("Session Hysteresis & Momentum", () => {
     expect(outsideMargin.applied).toBe(false);
     expect(outsideMargin.tier).toBe("lite");
   });
+
+  it("never holds back upward escalation from lite to balanced inside the boundary margin", async () => {
+    const nowMs = 4_000_000;
+    const upward = applySessionHysteresis({
+      computedTier: "balanced",
+      weightedScore: 25,
+      thresholds: { balanced: 24, frontier: 52, deep: 76 },
+      config: {
+        enabled: true,
+        scoreMargin: 6,
+        stickyTurns: 2,
+        shortFollowUpMaxWords: 18,
+        sessionTtlMs: 600_000,
+      },
+      previous: {
+        lastTier: "lite",
+        lastModel: "gemini-4-hydrogen",
+        lastScore: 4,
+        stickyRemaining: 2,
+        updatedAt: new Date(nowMs - 1_000).toISOString(),
+      },
+      wordCount: 1,
+      isExplicitTrivial: false,
+      nowMs,
+    });
+    expect(upward.applied).toBe(false);
+    expect(upward.tier).toBe("balanced");
+
+    const dir = createTempDir();
+    const router = new GeminiRouter({ dataDir: dir });
+    const sessionId = "sess-upward-after-lite";
+    const technicalContext = [
+      "Refactor the TypeScript rate limiter middleware and circuit breaker state machine with Vitest unit tests.",
+      "Updated concurrency edge-case tests for race conditions.",
+    ].join("\n\n");
+
+    const turn1 = await router.classify({
+      sessionId,
+      prompt: "make it shoter",
+      transcriptContextTokens: 150_000,
+      recentContextText: technicalContext,
+    });
+    expect(turn1.tier).toBe("lite");
+
+    const turn2 = await router.classify({
+      sessionId,
+      prompt: "continue",
+      transcriptContextTokens: 150_000,
+      recentContextText: technicalContext,
+    });
+    expect(turn2.hysteresisApplied).toBe(false);
+    expect(turn2.tier).toBe("balanced");
+  });
 });
 
 describe("Declarative Rules, Category Routes & Custom JS Hooks", () => {

@@ -1,9 +1,9 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
 import { LightweightGeminiRouter } from "../router/lightweight.js";
 import type { ClassificationResult, RoutingBadgeStyle } from "../types.js";
 import { log } from "../utils/logger.js";
 import { sanitizeSessionId } from "../utils/security.js";
+import { readTranscriptTailContext } from "./transcript.js";
 
 const MAX_STDIN_BYTES = 2 * 1024 * 1024;
 const STDIN_TIMEOUT_MS = 3_000;
@@ -72,16 +72,6 @@ function readStdin(): Promise<string> {
     process.stdin.on("end", onEnd);
     process.stdin.on("error", onError);
   });
-}
-
-function getTranscriptBytes(transcriptPath?: string): number {
-  if (!transcriptPath) return 0;
-  try {
-    const stat = fs.statSync(transcriptPath);
-    return stat.isFile() ? stat.size : 0;
-  } catch {
-    return 0;
-  }
 }
 
 function formatHookSystemMessage(res: ClassificationResult): string {
@@ -327,11 +317,13 @@ async function main(): Promise<void> {
     return;
   }
 
-  const transcriptBytes = getTranscriptBytes(payload.transcriptPath);
+  const tailCtx = readTranscriptTailContext(payload.transcriptPath, prompt);
   const result = await router.classifyLocal(
     {
       prompt,
-      transcriptBytes,
+      transcriptContextTokens: tailCtx.liveContextTokens,
+      transcriptBytes: tailCtx.fallbackTranscriptBytes,
+      recentContextText: tailCtx.recentContextText,
       sessionId: conversationId,
     },
     {

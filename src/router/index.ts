@@ -268,7 +268,7 @@ export class GeminiRouter extends LightweightGeminiRouter {
 
     const promise = (async () => {
       const status = await checkForPluginUpdate({
-        currentVersion: options?.currentVersion ?? "2.2.0",
+        currentVersion: options?.currentVersion ?? "2.2.1",
         fetchFn: options?.fetchFn,
       });
       return this.store.saveUpdateStatus(status);

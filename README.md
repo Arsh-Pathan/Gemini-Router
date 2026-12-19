@@ -1,8 +1,8 @@
 # Gemini Router
 
 [![CI](https://github.com/Arsh-Pathan/Gemini-Router/actions/workflows/ci.yml/badge.svg)](https://github.com/Arsh-Pathan/Gemini-Router/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-2.2.0-4285F4)
-![Tests](https://img.shields.io/badge/tests-105%20passed-34A853)
+![Version](https://img.shields.io/badge/version-2.2.1-4285F4)
+![Tests](https://img.shields.io/badge/tests-110%20passed-34A853)
 ![Eval Accuracy](https://img.shields.io/badge/eval%20accuracy-95.83%25-34A853)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 

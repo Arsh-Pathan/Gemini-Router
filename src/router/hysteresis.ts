@@ -77,8 +77,13 @@ export function applySessionHysteresis(params: {
   const prevRank = TIER_RANK[previous.lastTier];
   const currRank = TIER_RANK[computedTier];
 
+  // Never hold back an upward escalation (only dampen downward transitions)
+  if (currRank >= prevRank) {
+    return { tier: computedTier, applied: false };
+  }
+
   // Keep session momentum on short conversational follow-ups that don't escalate higher
-  if (wordCount <= cfg.shortFollowUpMaxWords && currRank < prevRank) {
+  if (wordCount <= cfg.shortFollowUpMaxWords) {
     return {
       tier: previous.lastTier,
       applied: true,
@@ -86,7 +91,7 @@ export function applySessionHysteresis(params: {
     };
   }
 
-  // Prevent boundary oscillation within +/- scoreMargin around an adjacent tier cutoff
+  // Prevent premature downward drops within scoreMargin below an adjacent tier cutoff
   const boundary = boundaryBetween(computedTier, previous.lastTier, thresholds);
   if (boundary !== undefined && Math.abs(weightedScore - boundary) <= cfg.scoreMargin) {
     return {

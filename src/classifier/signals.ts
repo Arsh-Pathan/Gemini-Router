@@ -1,6 +1,12 @@
 import type { DimensionBreakdown, RouteCategory, SignalMatch } from "../types.js";
 import { isDenseScriptCharCode, splitCodeAndProse } from "./tokenizer.js";
 
+export interface SignalExtractOptions {
+  transcriptOnlyContext?: boolean;
+  recentContextText?: string;
+  _allowContextInheritance?: boolean;
+}
+
 export interface SignalAnalysis {
   dimensions: DimensionBreakdown;
   signals: SignalMatch[];
@@ -9,6 +15,8 @@ export interface SignalAnalysis {
   expectsLongOutput: boolean;
   wordCount: number;
   isExplicitTrivial: boolean;
+  isEditorialTrivial: boolean;
+  usesFullTranscriptContext: boolean;
   routeCategory: RouteCategory;
   proseText: string;
   codeText: string;
@@ -256,7 +264,16 @@ const META_PREFIX_REGEX =
   /^\s*(translate|define|what does|how do you spell|format|rephrase)\b/i;
 
 const EDITORIAL_TRIVIAL_REGEX =
-  /\b(fix\s+(?:a\s+|the\s+)?typo|typos?\s+in|spelling\s+(?:error|mistake)|grammar\s+check|comment\s+above|update\s+readme|commit\s+message)\b/i;
+  /\b(fix\s+(?:a\s+|the\s+)?typo|typos?\s+in|spelling\s+(?:error|mistake)|grammar\s+check|comment\s+above|update\s+readme|commit\s+message|make\s+(?:it|this|that)\s+sho(?:r)?ter|sho(?:r)?ter\s+version|more\s+concise|trim\s+(?:it|this)\s+down)\b/i;
+
+const CONTINUATION_PROMPT_REGEX =
+  /^\s*(?:continue|contniue|go\s+on|proceed|keep\s+going|carry\s+on|next(?:\s+step)?|resume)[!.,?\s]*$/i;
+
+const DEICTIC_REFERENCE_REGEX =
+  /\b(this|that|it|above|previous|these|those|what\s+about|same\s+thing|for\s+the\s+case\s+of\s+this|actual\s+improvements?)\b/i;
+
+const FULL_TRANSCRIPT_SYNTHESIS_REGEX =
+  /\b(entire\s+(?:codebase|conversation|chat|thread|transcript)|whole\s+(?:repo|conversation|chat|transcript)|all\s+files|across\s+the\s+repository|long\s+document|full\s+log|synthesize\s+all|every\s+module|summarize\s+the\s+(?:conversation|transcript|thread))\b/i;
 
 const EXPLICIT_TRIVIAL_REGEX =
   /^\s*(hi|hello|hey|yo|sup|thanks|thank you|thx|ok|okay|cool|got it|sounds good|bye|goodbye|ping|test)[!.,?\s]*$/i;
@@ -426,7 +443,8 @@ export function extractSignals(
   prompt: string,
   totalContextTokens: number,
   attachedFiles = 0,
-  longContextThreshold = 60_000
+  longContextThreshold = 60_000,
+  options?: SignalExtractOptions
 ): SignalAnalysis {
   const trimmed = prompt.trim();
   const signals: SignalMatch[] = [];
@@ -560,8 +578,25 @@ export function extractSignals(
     context += 10;
   }
 
+  const usesFullTranscriptContext = FULL_TRANSCRIPT_SYNTHESIS_REGEX.test(instructionProse);
+  const dampenTranscriptContext =
+    Boolean(options?.transcriptOnlyContext) && !usesFullTranscriptContext;
+
   // Token curve for context length (0 -> 100 across 0 -> 1M tokens)
-  if (totalContextTokens >= 500_000) {
+  if (dampenTranscriptContext) {
+    const passiveBonus = Math.min(
+      24,
+      Math.round(Math.log10(Math.max(10, totalContextTokens)) * 4.2)
+    );
+    context += passiveBonus;
+    if (passiveBonus >= 14) {
+      signals.push({
+        dimension: "context",
+        label: `passive conversation history (~${totalContextTokens.toLocaleString()} tokens, dampened)`,
+        impact: passiveBonus,
+      });
+    }
+  } else if (totalContextTokens >= 500_000) {
     context += 95;
     signals.push({
       dimension: "context",
@@ -678,10 +713,65 @@ export function extractSignals(
     reasoning += 12;
   }
 
+  // Inherit damped topical signals from the most recent substantive turn for
+  // deictic / continuation prompts that otherwise sit at baseline defaults.
+  const allowInherit = options?._allowContextInheritance !== false;
+  const recentText = options?.recentContextText?.trim();
+  const isContinuation = CONTINUATION_PROMPT_REGEX.test(trimmed);
+  const isDeictic = isContinuation || DEICTIC_REFERENCE_REGEX.test(instructionProse);
+  const isNearBaseline = complexity <= 18 && reasoning <= 18 && coding <= 18;
+  if (
+    allowInherit &&
+    recentText &&
+    isDeictic &&
+    isNearBaseline &&
+    !isExplicitTrivial &&
+    !isEditorialTrivial &&
+    !isMetaQuery &&
+    !hasCodeContent &&
+    !hasStackTrace
+  ) {
+    const prior = extractSignals(recentText, 0, 0, longContextThreshold, {
+      _allowContextInheritance: false,
+    });
+    const factor = isContinuation ? 0.6 : 0.5;
+    const boostC = Math.min(
+      32,
+      Math.max(0, Math.round((prior.dimensions.complexity - 12) * factor))
+    );
+    const boostR = Math.min(
+      34,
+      Math.max(0, Math.round((prior.dimensions.reasoning - 10) * factor))
+    );
+    const boostCode = Math.min(
+      34,
+      Math.max(0, Math.round((prior.dimensions.coding - 8) * factor))
+    );
+    if (boostC > 0 || boostR > 0 || boostCode > 0) {
+      complexity += boostC;
+      reasoning += boostR;
+      coding += boostCode;
+      const maxBoost = Math.max(boostC, boostR, boostCode);
+      const topDim =
+        boostCode >= boostR && boostCode >= boostC
+          ? "coding"
+          : boostR >= boostC
+            ? "reasoning"
+            : "complexity";
+      signals.push({
+        dimension: topDim,
+        label: isContinuation
+          ? "inherited prior turn context (continuation)"
+          : "inherited prior turn context (referential prompt)",
+        impact: maxBoost,
+      });
+    }
+  }
+
   const routeCategory = detectRouteCategory(
     proseText,
     effectiveCodeText,
-    totalContextTokens,
+    dampenTranscriptContext ? Math.min(totalContextTokens, 10_000) : totalContextTokens,
     longContextThreshold
   );
 
@@ -700,6 +790,8 @@ export function extractSignals(
     expectsLongOutput,
     wordCount,
     isExplicitTrivial,
+    isEditorialTrivial,
+    usesFullTranscriptContext,
     routeCategory,
     proseText,
     codeText: effectiveCodeText,

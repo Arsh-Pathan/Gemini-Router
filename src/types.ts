@@ -246,6 +246,8 @@ export interface PromptAnalysisInput {
   prompt: string;
   contextTokens?: number;
   transcriptBytes?: number;
+  transcriptContextTokens?: number;
+  recentContextText?: string;
   attachedFiles?: number;
   sessionId?: string;
   explicitOverride?: {

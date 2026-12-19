@@ -232,13 +232,18 @@ export class LightweightGeminiRouter {
         prompt: cleanedPrompt,
         contextTokens: input.contextTokens,
         transcriptBytes: input.transcriptBytes,
+        transcriptContextTokens: input.transcriptContextTokens,
         attachedFiles: input.attachedFiles,
       });
       const signals = extractSignals(
         cleanedPrompt,
         tokens.totalContextTokens,
         input.attachedFiles ?? 0,
-        prefs.longContextThreshold
+        prefs.longContextThreshold,
+        {
+          transcriptOnlyContext: tokens.isTranscriptOnlyContext,
+          recentContextText: input.recentContextText,
+        }
       );
 
       if (prefs.customRouterPath) {
